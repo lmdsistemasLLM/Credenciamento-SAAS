@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link
-  href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@300;400;600;700;800&display=swap"
-  rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="https://assets.dg5.com.br/sicredi-conecta/icons/fav-sicredi.svg">
-<link rel="stylesheet" href="css/style.css" />
-<link rel="stylesheet" href="css/credenciamento.css" />
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sicredi Conecta | Credenciamento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@300;400;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="https://assets.dg5.com.br/sicredi-conecta/icons/fav-sicredi.svg">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/credenciamento.css" />
 </head>
 
 <body>
@@ -18,7 +22,7 @@
     <div class="navbar-brand">
       <img src="https://assets.dg5.com.br/sicredi-conecta/icons/fav-sicredi.svg" alt="Icon"
         style="width:30px;height:30px;margin-right:10px">
-      Sicredi Conecta
+      <span>Sicredi Conecta</span>
     </div>
   </nav>
 
@@ -204,6 +208,11 @@
           Seu ingresso foi confirmado. Até breve na Sicredi Conecta 2024!
         </p>
         <div class="success-ticket mt-3" id="success-ticket"></div>
+        <div id="qrcode-container" class="mt-3"
+          style="background: white; padding: 15px; border-radius: 12px; display: inline-block; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+          <div id="qrcode"></div>
+          <p style="color: #666; font-size: 0.8rem; margin-top: 10px; font-weight: 600;"></p>
+        </div>
         <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
           <button class="btn btn-outline" onclick="location.reload()">← Novo Cadastro</button>
           <button class="btn btn-primary" onclick="window.print()">🖨️ Imprimir Comprovante</button>
@@ -236,6 +245,7 @@
     <p>Desenvolvido por <strong>LMD SISTEMAS</strong> &copy; 2026 | Todos os direitos reservados</p>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/credenciamento.js"></script>
 </body>

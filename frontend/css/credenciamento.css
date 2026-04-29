@@ -140,20 +140,58 @@
 .ticket-label { color: var(--text-muted); }
 .ticket-value { color: var(--text-primary); font-weight: 600; }
 
+#qrcode-container {
+  display: inline-block;
+  background: #fff;
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  margin-top: 1.5rem;
+}
+
+#qrcode img {
+  display: block;
+  margin: 0 auto;
+}
+
 /* Responsive */
+@media (max-width: 768px) {
+  .cred-main { padding: 5rem 1rem 3rem; }
+  .cred-container { gap: 0; }
+  .cred-card { padding: 1.5rem; }
+  .progress-line { max-width: 40px; }
+  .progress-step span { font-size: 0.7rem; }
+}
+
 @media (max-width: 600px) {
-  .cred-main { padding: 6rem 1rem 3rem; }
-  .cred-card { padding: 1.25rem; }
-  .step-actions { flex-wrap: wrap; }
-  .step-actions .btn { flex: 1; min-width: 120px; }
-  .review-row { flex-direction: column; gap: 2px; }
+  .progress-step span { display: none; }
+  .progress-line { max-width: 60px; min-width: 20px; }
+  .step-circle { width: 40px; height: 40px; font-size: 1rem; }
+  
+  .step-actions { flex-direction: column-reverse; gap: 0.75rem; }
+  .step-actions .btn { width: 100%; }
+  
+  .review-row { flex-direction: column; gap: 4px; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
   .review-value { text-align: left; }
+  
+  .success-ticket .ticket-row { flex-direction: column; gap: 2px; }
+  .success-ticket .ticket-value { text-align: left; }
+
+  #qrcode-container { width: 100%; padding: 1rem; }
+  #qrcode canvas, #qrcode img { max-width: 100%; height: auto !important; }
+}
+
+@media (max-width: 400px) {
+  .cred-card { padding: 1rem; }
+  .section-title { font-size: 1.5rem; }
+  .step-title { font-size: 1.15rem; }
 }
 
 /* Print styles */
 @media print {
   .navbar, .cred-header, .progress-bar, #form-card, .step-actions, .btn { display: none !important; }
-  #success-card { display: block !important; }
+  #success-card { display: block !important; position: static; width: 100%; padding: 0; }
   body { background: white; color: black; }
-  .glass-card { border: 1px solid #ccc; background: white; }
+  .glass-card { border: 1px solid #ccc; background: white; box-shadow: none; backdrop-filter: none; }
+  #qrcode-container { box-shadow: none; border: 1px solid #eee; }
 }

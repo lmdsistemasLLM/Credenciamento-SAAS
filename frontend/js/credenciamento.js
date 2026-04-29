@@ -389,4 +389,17 @@ function showSuccess(result) {
     <div class="ticket-row"><span class="ticket-label">Documento:</span><span class="ticket-value">${Utils.maskDoc(d.cpf_cnpj)}</span></div>
     <div class="ticket-row"><span class="ticket-label">Data:</span><span class="ticket-value">${new Date().toLocaleDateString()}</span></div>
   `;
+
+  // Gerar QR Code com o celular
+  const qrContainer = document.getElementById('qrcode');
+  qrContainer.innerHTML = ''; // Limpa se houver anterior
+  
+  new QRCode(qrContainer, {
+    text: Utils.maskPhone(d.telefone),
+    width: 128,
+    height: 128,
+    colorDark: "#2c3e50",
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
 }
