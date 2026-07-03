@@ -239,7 +239,7 @@ export default function Settings({ onLogout }) {
       <div className="preview">
         <h3>Preview</h3>
         <div className="preview-header" style={{ background: preview.brandingSettings?.primaryColor }}>
-          {preview.logoUrl ? <img src={preview.logoUrl} alt="logo" style={{ height: 48 }} /> : <div className="logo-placeholder">Logo</div>}
+          {preview.logoUrl ? <img src={preview.logoUrl} alt="logo" style={{ height: 48 }} onError={(e)=>{ e.currentTarget.onerror = null; e.currentTarget.src='/src/assets/vite.svg' }} /> : <div className="logo-placeholder">Logo</div>}
           <div className="title">{preview.brandingSettings?.companyName || 'Nome da Empresa'}</div>
         </div>
         <div className="preview-body">

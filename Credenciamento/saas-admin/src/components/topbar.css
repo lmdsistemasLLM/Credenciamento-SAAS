@@ -11,3 +11,15 @@
 	.topbar-search{min-width:80px}
 	.profile-menu{top:56px}
 }
+
+/* small screens: search popover */
+@media (max-width:420px){
+	.topbar-search{display:none}
+	.search-popover{position:absolute;right:48px;top:52px;z-index:60}
+	.topbar-search.popover{display:block;min-width:180px}
+}
+
+/* ensure profile menu and popover fit small screens */
+@media (max-width:420px){
+  .profile-menu{right:8px;top:48px}
+}

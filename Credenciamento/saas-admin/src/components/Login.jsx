@@ -60,7 +60,7 @@ export default function Login({ onLogin }) {
     <div className="login-root" style={{ background: theme?.backgroundGradient }}>
       <div className="login-card" style={{ background: theme?.surface, color: theme?.text }}>
         <div className="login-brand">
-          <img src={logoSrc} alt={tenant?.name || 'logo'} className="login-logo" />
+          <img src={logoSrc} alt={tenant?.name || 'logo'} className="login-logo" onError={(e)=>{ e.currentTarget.onerror = null; e.currentTarget.src = '/src/assets/vite.svg' }} />
           <div className="brand-text">
             <h2>{tenant?.name || tenant?.settings?.companyName || 'Bem-vindo'}</h2>
             {tenant?.currentEvent && <p className="muted">{tenant.currentEvent.name}</p>}
