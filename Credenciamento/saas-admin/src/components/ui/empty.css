@@ -1,0 +1,5 @@
+.ds-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:transparent;color:var(--muted)}
+.ds-empty-icon{font-size:36px;margin-bottom:8px}
+.ds-empty-title{font-size:18px;margin:6px 0}
+.ds-empty-desc{font-size:14px;text-align:center;color:var(--muted)}
+.ds-empty-action{margin-top:12px}

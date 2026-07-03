@@ -1,0 +1,6 @@
+.ds-toast-root{position:fixed;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.ds-toast{background:var(--surface);border:1px solid var(--border);padding:10px 12px;border-radius:8px;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;min-width:180px}
+.ds-toast-info{border-left:4px solid var(--primary)}
+.ds-toast-success{border-left:4px solid #16a34a}
+.ds-toast-error{border-left:4px solid #ef4444}
+.ds-toast-close{margin-left:auto;background:transparent;border:0;cursor:pointer}

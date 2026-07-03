@@ -1,0 +1,4 @@
+.ds-select{position:relative;display:inline-block}
+.ds-select select{appearance:none;padding:10px 36px 10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);min-width:160px}
+.ds-select .ds-select-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.ds-select select:disabled{opacity:0.6}
