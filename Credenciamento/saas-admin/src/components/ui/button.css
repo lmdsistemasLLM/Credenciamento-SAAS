@@ -1,0 +1,5 @@
+.ui-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:600}
+.ui-btn:disabled{opacity:0.6;cursor:not-allowed}
+.ui-btn-primary{background:var(--primary);color:#fff;box-shadow:0 6px 18px rgba(30,111,255,0.08);transition:transform 120ms ease}
+.ui-btn-primary:hover:not(:disabled){transform:translateY(-2px)}
+.ui-btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}

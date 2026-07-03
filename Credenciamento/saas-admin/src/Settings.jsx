@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import Layout from './components/Layout'
 
 const DEFAULTS = {
   brandingSettings: { companyName: '', primaryColor: '#1E90FF', secondaryColor: '#FF8C00' },
@@ -193,7 +194,8 @@ export default function Settings({ onLogout }) {
   }
 
   return (
-    <div className="settings-root">
+    <Layout title="Configurações">
+      <div className="settings-root">
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
         <button onClick={() => {
           window.localStorage.removeItem('ADMIN_TOKEN')
@@ -245,6 +247,7 @@ export default function Settings({ onLogout }) {
         </div>
         <footer style={{ background: preview.brandingSettings?.secondaryColor }}>{preview.footerText || 'Rodapé'}</footer>
       </div>
-    </div>
+      </div>
+    </Layout>
   )
 }
