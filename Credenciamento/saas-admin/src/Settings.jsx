@@ -10,7 +10,7 @@ const DEFAULTS = {
 
 const tenantSlug = window.__TENANT_SLUG__ || 'empresa-demo'
 
-export default function Settings() {
+export default function Settings({ onLogout }) {
   const [loading, setLoading] = useState(true)
   const [settings, setSettings] = useState(DEFAULTS)
   const [preview, setPreview] = useState(DEFAULTS)
@@ -194,6 +194,15 @@ export default function Settings() {
 
   return (
     <div className="settings-root">
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+        <button onClick={() => {
+          window.localStorage.removeItem('ADMIN_TOKEN')
+          window.localStorage.removeItem('ADMIN_USER')
+          window.localStorage.removeItem('ADMIN_TENANT')
+          if (typeof onLogout === 'function') onLogout()
+          else window.location.reload()
+        }}>Sair</button>
+      </div>
       <div className="form">
         {alert && <div className={`alert ${alert.type}`}>{alert.text}</div>}
         <label>Nome da empresa</label>
