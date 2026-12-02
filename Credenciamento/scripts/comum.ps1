@@ -17,7 +17,7 @@ $script:BackupDir = Join-Path (Split-Path -Parent $script:GitRoot) 'backups'
 $script:PortaBackend = 3002
 $script:NomeTarefaInicio = 'Credenciamento-Backend'
 $script:CaddyDir = 'C:\Projetos\caddy'
-$script:CaddyConfig = 'CaddyFile.production'
+$script:CaddyConfig = 'Caddyfile.production'
 $script:UrlPainel = 'https://admincredenciamento.lmdsistemasdev.qzz.io'
 
 New-Item -ItemType Directory -Force -Path $script:LogsDir | Out-Null

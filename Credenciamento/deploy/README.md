@@ -4,7 +4,7 @@ O Credenciamento sobe do mesmo jeito que o License Control e o P.I.G.O:
 
 - **Backend Node** (`backend/server.js`) roda em segundo plano na porta **3002**, sem nodemon.
 - **Fronts** (`saas-admin`, `saas-public`, `totem-public`) são gerados com `npm run build` e o
-  **Caddy compartilhado** (`C:\Projetos\caddy\CaddyFile.production`) serve as pastas `dist`
+  **Caddy compartilhado** (`C:\Projetos\caddy\Caddyfile.production`) serve as pastas `dist`
   e encaminha `/api/*` para a porta 3002. Não é mais preciso deixar o Vite dev rodando.
 - **Início automático**: tarefa agendada `Credenciamento-Backend` (conta SYSTEM) sobe o backend
   quando o Windows liga e reinicia se ele cair.
@@ -53,11 +53,11 @@ powershell -ExecutionPolicy Bypass -File .\scripts\backup.ps1
    Isso instala as dependências, gera os 3 builds, aplica as migrations e sobe o backend.
 
 4. **Caddy**: copie os blocos de [`Caddyfile.credenciamento.example`](Caddyfile.credenciamento.example)
-   para `C:\Projetos\caddy\CaddyFile.production`, ajuste o caminho da pasta se for outro e recarregue:
+   para `C:\Projetos\caddy\Caddyfile.production`, ajuste o caminho da pasta se for outro e recarregue:
 
    ```powershell
    cd C:\Projetos\caddy
-   .\caddy.exe reload --config CaddyFile.production --adapter caddyfile
+   .\caddy.exe reload --config Caddyfile.production --adapter caddyfile
    ```
 
    Se esses domínios hoje apontam para as portas 5173/5174/5175 (Vite dev), substitua esses blocos

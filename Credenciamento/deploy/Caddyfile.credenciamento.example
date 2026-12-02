@@ -1,10 +1,10 @@
 # Trecho do Credenciamento para o Caddy compartilhado da VPS
-# (C:\Projetos\caddy\CaddyFile.production, o mesmo do License Control e do P.I.G.O).
+# (C:\Projetos\caddy\Caddyfile.production, o mesmo do License Control e do P.I.G.O).
 #
-# Copie os blocos abaixo para o CaddyFile.production, ajuste o caminho da pasta
+# Copie os blocos abaixo para o Caddyfile.production, ajuste o caminho da pasta
 # do projeto se for diferente e recarregue o Caddy sem derrubar os outros sites:
 #   cd C:\Projetos\caddy
-#   .\caddy.exe reload --config CaddyFile.production --adapter caddyfile
+#   .\caddy.exe reload --config Caddyfile.production --adapter caddyfile
 #
 # Cada front e servido a partir do build estatico (dist) gerado pelo "Atualizar sistema".
 # As chamadas /api/* de cada dominio vao para o backend Node na porta 3002.
