@@ -195,7 +195,8 @@ function Update-Status {
     Set-Status $lblSite 'Parado' $corVermelha
   }
 
-  $semBuild = Get-FrontendsSemBuild
+  # @() garante um array: com StrictMode, um resultado vazio vira $null e nao tem .Count
+  $semBuild = @(Get-FrontendsSemBuild)
   if ($semBuild.Count -eq 0) {
     Set-Status $lblFronts 'Build gerado (dist) nos 3 fronts' $corVerde
   } else {
