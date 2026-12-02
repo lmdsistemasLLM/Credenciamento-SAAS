@@ -5,3 +5,9 @@ android-totem/local.properties
 android-totem/*.iml
 android-totem/.idea/
 backend/.license-cache/
+
+# Logs do Painel do Servidor e do backend em producao
+logs/
+
+# Cliente do Prisma e gerado no servidor (npx prisma generate)
+backend/generated/

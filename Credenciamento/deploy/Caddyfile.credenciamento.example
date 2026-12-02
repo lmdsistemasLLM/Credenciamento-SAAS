@@ -1,0 +1,47 @@
+# Trecho do Credenciamento para o Caddy compartilhado da VPS
+# (C:\Projetos\caddy\Caddyfile.production, o mesmo do License Control e do P.I.G.O).
+#
+# Copie os blocos abaixo para o Caddyfile.production, ajuste o caminho da pasta
+# do projeto se for diferente e recarregue o Caddy sem derrubar os outros sites:
+#   cd C:\Projetos\caddy
+#   .\caddy.exe reload --config Caddyfile.production --adapter caddyfile
+#
+# Cada front e servido a partir do build estatico (dist) gerado pelo "Atualizar sistema".
+# As chamadas /api/* de cada dominio vao para o backend Node na porta 3002.
+
+(credenciamento_front) {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3002
+	}
+
+	handle {
+		# SPA: qualquer rota que nao seja arquivo cai no index.html
+		try_files {path} /index.html
+		file_server
+	}
+
+	# So os arquivos de /assets (com hash no nome) ficam em cache; o resto sempre
+	# revalida, para o navegador pegar o build novo logo apos atualizar
+	@semHash not path /assets/* /api/*
+	header @semHash Cache-Control "no-cache"
+}
+
+# Painel administrativo (saas-admin)
+admincredenciamento.lmdsistemasdev.qzz.io, admin.credenciamento.lmdsistemasdev.qzz.io {
+	root * "C:/Projetos/Credenciamento SAS/Credenciamento/saas-admin/dist"
+	import credenciamento_front
+}
+
+# Pagina publica de inscricao (saas-public)
+credenciamento.lmdsistemasdev.qzz.io, publico.credenciamento.lmdsistemasdev.qzz.io {
+	root * "C:/Projetos/Credenciamento SAS/Credenciamento/saas-public/dist"
+	import credenciamento_front
+}
+
+# Totem de autoatendimento (totem-public)
+totemcredenciamento.lmdsistemasdev.qzz.io, totem.credenciamento.lmdsistemasdev.qzz.io {
+	root * "C:/Projetos/Credenciamento SAS/Credenciamento/totem-public/dist"
+	import credenciamento_front
+}
