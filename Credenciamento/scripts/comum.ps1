@@ -1,0 +1,235 @@
+# Funcoes compartilhadas pelos scripts do servidor do Credenciamento (atualizar.ps1,
+# backend.ps1, backup.ps1 e painel-servidor.ps1). Carregar com:
+#   . (Join-Path $PSScriptRoot 'comum.ps1')
+#
+# Mesmo padrao do License Control: backend Node em segundo plano, fronts estaticos
+# (dist) servidos pelo Caddy compartilhado e inicio automatico por tarefa agendada.
+
+# Pasta "Credenciamento" (onde ficam backend, saas-admin, saas-public, totem-public...)
+$script:RepoRoot = Split-Path -Parent $PSScriptRoot
+# Raiz do repositorio git (uma pasta acima de "Credenciamento")
+$script:GitRoot = Split-Path -Parent $script:RepoRoot
+$script:BackendRoot = Join-Path $script:RepoRoot 'backend'
+$script:EnvBackend = Join-Path $script:BackendRoot '.env'
+$script:Frontends = @('saas-admin', 'saas-public', 'totem-public')
+$script:LogsDir = Join-Path $script:RepoRoot 'logs'
+$script:BackupDir = Join-Path (Split-Path -Parent $script:GitRoot) 'backups'
+$script:PortaBackend = 3002
+$script:NomeTarefaInicio = 'Credenciamento-Backend'
+$script:CaddyDir = 'C:\Projetos\caddy'
+$script:CaddyConfig = 'CaddyFile.production'
+$script:UrlPainel = 'https://admincredenciamento.lmdsistemasdev.qzz.io'
+
+New-Item -ItemType Directory -Force -Path $script:LogsDir | Out-Null
+
+function Test-Administrador {
+  $identidade = [Security.Principal.WindowsIdentity]::GetCurrent()
+  return ([Security.Principal.WindowsPrincipal]$identidade).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator
+  )
+}
+
+function Get-ProcessoPorta {
+  param([int]$Porta)
+  $conexao = Get-NetTCPConnection -LocalPort $Porta -State Listen -ErrorAction SilentlyContinue |
+    Select-Object -First 1
+  if (-not $conexao) {
+    return $null
+  }
+  return Get-CimInstance Win32_Process -Filter "ProcessId = $($conexao.OwningProcess)" -ErrorAction SilentlyContinue
+}
+
+function Get-ProcessoBackend {
+  return Get-ProcessoPorta -Porta $script:PortaBackend
+}
+
+function Stop-Backend {
+  $processo = Get-ProcessoBackend
+  if (-not $processo) {
+    Write-Host "Backend nao esta rodando na porta $($script:PortaBackend)."
+    return
+  }
+
+  if ($processo.Name -ne 'node.exe') {
+    throw "A porta $($script:PortaBackend) esta em uso por '$($processo.Name)' (PID $($processo.ProcessId)), nao pelo backend."
+  }
+
+  # Modo desenvolvimento (npm run dev / nodemon): encerra tambem o processo pai,
+  # senao ele sobe o backend de novo
+  $pai = Get-CimInstance Win32_Process -Filter "ProcessId = $($processo.ParentProcessId)" -ErrorAction SilentlyContinue
+  $ids = @($processo.ProcessId)
+  if ($pai -and $pai.CommandLine -match 'nodemon|npm') {
+    $ids += $pai.ProcessId
+  }
+
+  Write-Host "Parando backend (PID $($ids -join ', '))..."
+  try {
+    Stop-Process -Id $ids -Force -ErrorAction Stop
+  } catch {
+    if (-not (Test-Administrador)) {
+      throw 'Acesso negado ao parar o backend. Abra o PowerShell (ou o Painel do Servidor) como Administrador.'
+    }
+    throw
+  }
+
+  $limite = (Get-Date).AddSeconds(15)
+  while ((Get-ProcessoBackend) -and (Get-Date) -lt $limite) {
+    Start-Sleep -Milliseconds 500
+  }
+  if (Get-ProcessoBackend) {
+    throw 'O backend nao parou em 15 segundos.'
+  }
+  # Da tempo ao Windows de liberar a DLL do Prisma
+  Start-Sleep -Seconds 1
+  Write-Host 'Backend parado.'
+}
+
+function Start-Backend {
+  if (Get-ProcessoBackend) {
+    Write-Host "Backend ja esta rodando na porta $($script:PortaBackend)."
+    return
+  }
+
+  if (-not (Test-Path $script:EnvBackend)) {
+    throw "Arquivo de configuracao nao encontrado ($($script:EnvBackend)). Copie backend\.env.example para backend\.env e preencha."
+  }
+
+  $clientePrisma = Join-Path $script:BackendRoot 'generated\prisma-client\index.js'
+  if (-not (Test-Path (Join-Path $script:BackendRoot 'node_modules')) -or -not (Test-Path $clientePrisma)) {
+    throw "Dependencias ou cliente do Prisma nao encontrados em $($script:BackendRoot). Use 'Atualizar sistema' para gerar."
+  }
+
+  $nodeExe = (Get-Command node.exe -ErrorAction Stop).Source
+  $saida = Join-Path $script:LogsDir 'backend.out.log'
+  $erro = Join-Path $script:LogsDir 'backend.err.log'
+
+  Write-Host 'Subindo backend em segundo plano...'
+  Start-Process -FilePath $nodeExe `
+    -ArgumentList 'server.js' `
+    -WorkingDirectory $script:BackendRoot `
+    -WindowStyle Hidden `
+    -RedirectStandardOutput $saida `
+    -RedirectStandardError $erro | Out-Null
+
+  $limite = (Get-Date).AddSeconds(60)
+  while (-not (Get-ProcessoBackend)) {
+    if ((Get-Date) -gt $limite) {
+      Write-Host "Ultimas linhas de ${erro}:"
+      if (Test-Path $erro) { Get-Content $erro -Tail 20 }
+      throw "Backend nao subiu na porta $($script:PortaBackend) em 60 segundos."
+    }
+    Start-Sleep -Seconds 1
+  }
+
+  Write-Host "Backend no ar na porta $($script:PortaBackend)."
+}
+
+function Get-EnvValor {
+  param([string]$Nome)
+  if (-not (Test-Path $script:EnvBackend)) {
+    return ''
+  }
+  $linha = Select-String -Path $script:EnvBackend -Pattern "^\s*$Nome\s*=" | Select-Object -First 1
+  if (-not $linha) {
+    return ''
+  }
+  return ($linha.Line -replace "^\s*$Nome\s*=\s*", '').Trim().Trim('"').Trim("'")
+}
+
+# Backup do banco com pg_dump, usando o DATABASE_URL do backend\.env. Mantem os 15 mais recentes.
+function Invoke-BackupBanco {
+  $pgDump = Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin\pg_dump.exe' -ErrorAction SilentlyContinue |
+    Sort-Object FullName -Descending | Select-Object -First 1
+  if (-not $pgDump) {
+    throw 'pg_dump.exe nao encontrado em C:\Program Files\PostgreSQL.'
+  }
+
+  # O Prisma usa ?schema=public, que o pg_dump nao aceita
+  $url = (Get-EnvValor -Nome 'DATABASE_URL') -replace '\?.*$', ''
+  if (-not $url) {
+    throw 'DATABASE_URL nao encontrado no backend\.env.'
+  }
+
+  New-Item -ItemType Directory -Force -Path $script:BackupDir | Out-Null
+  $destino = Join-Path $script:BackupDir ("credenciamento-{0}.dump" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+
+  Write-Host "Gerando backup em $destino ..."
+  & $pgDump.FullName "--dbname=$url" -F c -f $destino
+  if ($LASTEXITCODE -ne 0 -or -not (Test-Path $destino)) {
+    throw "pg_dump falhou (codigo $LASTEXITCODE)."
+  }
+
+  $tamanho = [math]::Round((Get-Item $destino).Length / 1KB, 1)
+  Write-Host "Backup concluido: $destino ($tamanho KB)"
+
+  # Cache criptografado da licenca: sem ele o sistema depende de validar online ao subir
+  $cacheLicenca = Join-Path $script:BackendRoot '.license-cache'
+  if (Test-Path $cacheLicenca) {
+    $destinoCache = Join-Path $script:BackupDir 'credenciamento-license-cache'
+    New-Item -ItemType Directory -Force -Path $destinoCache | Out-Null
+    Copy-Item -Path (Join-Path $cacheLicenca '*') -Destination $destinoCache -Recurse -Force
+    Write-Host "Cache da licenca copiado para $destinoCache"
+  }
+
+  Get-ChildItem $script:BackupDir -Filter 'credenciamento-*.dump' |
+    Sort-Object LastWriteTime -Descending |
+    Select-Object -Skip 15 |
+    Remove-Item -Force -ErrorAction SilentlyContinue
+
+  return $destino
+}
+
+function Test-InicioAutomatico {
+  return [bool](Get-ScheduledTask -TaskName $script:NomeTarefaInicio -ErrorAction SilentlyContinue)
+}
+
+# Tarefa agendada que sobe o backend quando o Windows liga (mesmo sem ninguem logado)
+function Enable-InicioAutomatico {
+  $nodeExe = (Get-Command node.exe -ErrorAction Stop).Source
+  $saida = Join-Path $script:LogsDir 'backend.out.log'
+  $erro = Join-Path $script:LogsDir 'backend.err.log'
+  $comando = "/c `"`"$nodeExe`" server.js >> `"$saida`" 2>> `"$erro`"`""
+
+  $acao = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument $comando -WorkingDirectory $script:BackendRoot
+  $gatilho = New-ScheduledTaskTrigger -AtStartup
+  $usuario = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+  $config = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) `
+    -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -StartWhenAvailable
+
+  Register-ScheduledTask -TaskName $script:NomeTarefaInicio -Action $acao -Trigger $gatilho `
+    -Principal $usuario -Settings $config -Force | Out-Null
+  Write-Host 'Inicio automatico ativado: o backend sobe sozinho quando o Windows ligar.'
+}
+
+function Disable-InicioAutomatico {
+  Unregister-ScheduledTask -TaskName $script:NomeTarefaInicio -Confirm:$false -ErrorAction SilentlyContinue
+  Write-Host 'Inicio automatico desativado.'
+}
+
+# Mesmo Caddy compartilhado do License Control e do P.I.G.O
+function Start-Caddy {
+  if (Get-ProcessoPorta -Porta 443) {
+    Write-Host 'O site (Caddy) ja esta rodando.'
+    return
+  }
+  $caddyExe = Join-Path $script:CaddyDir 'caddy.exe'
+  if (-not (Test-Path $caddyExe)) {
+    throw "caddy.exe nao encontrado em $($script:CaddyDir)."
+  }
+  Write-Host 'Subindo o site (Caddy)...'
+  Start-Process -FilePath $caddyExe `
+    -ArgumentList "run --config $($script:CaddyConfig) --adapter caddyfile" `
+    -WorkingDirectory $script:CaddyDir -WindowStyle Hidden | Out-Null
+  Start-Sleep -Seconds 3
+  if (Get-ProcessoPorta -Porta 443) {
+    Write-Host 'Site (Caddy) no ar.'
+  } else {
+    throw 'O Caddy nao subiu. Verifique o arquivo de configuracao.'
+  }
+}
+
+function Get-FrontendsSemBuild {
+  return @($script:Frontends | Where-Object {
+    -not (Test-Path (Join-Path $script:RepoRoot "$_\dist\index.html"))
+  })
+}
