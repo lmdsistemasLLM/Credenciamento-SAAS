@@ -1,0 +1,55 @@
+﻿12C2.2 - RESULTADO DE DEPLOY
+
+========================================================================
+12C2.2 - CORRIGIR VISIBLEFIELDS DOS CAMPOS IMPORTADOS
+========================================================================
+PROJECT_ROOT=C:\Projetos\Credenciamento SAS\Credenciamento
+CAUSA_CONFIRMADA=VISIBLEFIELDS_VAZIO_PARA_CAMPO_IMPORTADO_SEM_FIELDID
+MIGRATION=NAO
+ADMIN=SEM_ALTERACAO
+HELPER=SEM_ALTERACAO
+QR_BITMAP=SEM_ALTERACAO
+
+========================================================================
+1. VALIDAR BASELINE REAL
+========================================================================
+BASELINE labelBuilder.js=2DA004B380042C84E1A39B3947B11A1BB0F0A6ED596972B883B64181B596AD46
+BASELINE totemService.js=9ADF834059F2003E6A50CD527EA285253792D02AFD43EA1DFA9A213E366D30A1
+BASELINE_12C2_2=OK
+
+========================================================================
+2. VALIDAR INTEGRIDADE DOS ARQUIVOS DO PATCH
+========================================================================
+HASH_ASSETS=OK
+
+========================================================================
+3. BACKUP
+========================================================================
+BACKUP_ROOT=C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\_PRODUCTION_DEPLOY\12C2_2_20260924-124140\backup
+BACKUP=OK
+
+========================================================================
+4. APLICAR REPARO DE VISIBLEFIELDS
+========================================================================
+NODE_SCRIPT=C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_2_CORRIGE_VISIBLEFIELDS_IMPORTADOS\patch-label-builder.js
+STDERR: C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_2_CORRIGE_VISIBLEFIELDS_IMPORTADOS\patch-label-builder.js:77
+STDERR:   throw new Error('DECLARACAO_CONST_VISIBLEFIELDS_NAO_ENCONTRADA_EM_BUILD_LABEL_MODEL');
+STDERR:   ^
+STDERR: Error: DECLARACAO_CONST_VISIBLEFIELDS_NAO_ENCONTRADA_EM_BUILD_LABEL_MODEL
+STDERR:     at Object.<anonymous> (C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_2_CORRIGE_VISIBLEFIELDS_IMPORTADOS\patch-label-builder.js:77:9)
+STDERR:     at Module._compile (node:internal/modules/cjs/loader:1871:14)
+STDERR:     at Object..js (node:internal/modules/cjs/loader:2002:10)
+STDERR:     at Module.load (node:internal/modules/cjs/loader:1594:32)
+STDERR:     at Module._load (node:internal/modules/cjs/loader:1396:12)
+STDERR:     at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+STDERR:     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+STDERR:     at node:internal/main/run_main_module:33:47
+STDERR: Node.js v24.18.0
+ERRO=patch falhou com exit code 1
+
+========================================================================
+ROLLBACK AUTOMATICO
+========================================================================
+MOTIVO=patch falhou com exit code 1
+LABEL_BUILDER_RESTAURADO=SIM
+ROLLBACK=OK

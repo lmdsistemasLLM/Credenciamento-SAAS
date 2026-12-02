@@ -1,0 +1,18 @@
+
+> totem-public@0.0.0 dev
+> vite
+
+
+Totem:
+- Local: http://localhost:5175
+- Rede: http://51.222.183.109:5175
+
+  VITE v8.1.3  ready in 509 ms
+
+  ➜  Local:   http://localhost:5175/
+  ➜  Network: http://51.222.183.109:5175/
+07:27:42 [vite] (client) page reload src/tenantLoader.js
+07:29:05 [vite] (client) page reload src/tenantLoader.js
+08:12:31 [vite] (client) page reload src/tenantLoader.js
+08:12:31 [vite] (client) hmr update /src/App.jsx
+08:13:04 [vite] (client) page reload src/tenantLoader.js

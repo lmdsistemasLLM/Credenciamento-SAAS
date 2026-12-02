@@ -1,0 +1,92 @@
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://51.222.183.109:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 0
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '4dec0c37-41ff-4e20-a405-2738f50ae6da',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 213,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '4dec0c37-41ff-4e20-a405-2738f50ae6da',
+  jobId: 'f6e04027-bc0a-41d3-9357-8970598b4032',
+  language: 'TSPL'
+}

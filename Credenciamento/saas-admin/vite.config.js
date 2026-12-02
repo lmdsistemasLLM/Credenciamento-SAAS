@@ -1,15 +1,20 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import {
+  createNetworkServerConfig,
+  createStartupLoggerPlugin,
+  resolveApiTarget
+} from '../scripts/vite.network.mjs'
 
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    proxy: {
-      '/api': {
-        target: 'http://localhost:3002',
-        changeOrigin: true,
-        secure: false
-      }
-    }
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const apiTarget = resolveApiTarget(env)
+
+  return {
+    plugins: [
+      react(),
+      createStartupLoggerPlugin('Admin', 5173)
+    ],
+    server: createNetworkServerConfig(5173, apiTarget)
   }
 })

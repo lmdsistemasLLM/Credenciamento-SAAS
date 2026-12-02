@@ -1,0 +1,15 @@
+.ds-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.ds-textarea.error {
+  border-color: #e11d48;
+}

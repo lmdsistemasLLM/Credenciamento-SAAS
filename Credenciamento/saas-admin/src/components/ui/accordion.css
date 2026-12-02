@@ -1,0 +1,60 @@
+.ds-accordion {
+  display: grid;
+  gap: 14px;
+}
+
+.ds-accordion-item {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(249, 251, 255, 0.96) 100%);
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.ds-accordion-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-accordion-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.ds-accordion-title {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ds-accordion-description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ds-accordion-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ds-accordion-content {
+  padding: 0 20px 20px;
+}

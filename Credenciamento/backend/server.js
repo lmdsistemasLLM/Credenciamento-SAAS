@@ -10,6 +10,16 @@ const requestContextMiddleware = require('./src/shared/http/requestContextMiddle
 const notFoundHandler = require('./src/shared/http/notFoundHandler');
 const errorHandler = require('./src/shared/http/errorHandler');
 const {
+  getNetworkIpv4Addresses
+} = require('./src/shared/net/networkUtils');
+const {
+  isAllowedCorsOrigin
+} = require('./src/shared/http/urlResolver');
+const {
+  getDatabaseSchemaHealth,
+  assertDatabaseSchemaIsReady
+} = require('./src/shared/database/schemaHealthService');
+const {
   initializeLicenseModule,
   licenseMiddleware,
   licenseRoutes
@@ -17,10 +27,60 @@ const {
 const registerSaasEventListeners = require('./src/saas/events/registerSaasEventListeners');
 
 const app = express();
-app.use(cors());
-// Ensure request context (and requestId) is created before body parsing
+// A aplicacao recebe trafego externo por um unico reverse proxy (Caddy).
+// Deve ser configurado antes de CORS, contexto, cookies e rotas.
+app.set('trust proxy', 1);
 app.use(requestContextMiddleware);
-app.use(express.json());
+
+const technicalFrontendOrigins = [
+  'https://admincredenciamento.lmdsistemasdev.qzz.io',
+  'https://credenciamento.lmdsistemasdev.qzz.io',
+  'https://totemcredenciamento.lmdsistemasdev.qzz.io',
+  'https://admin.credenciamento.lmdsistemasdev.qzz.io',
+  'https://publico.credenciamento.lmdsistemasdev.qzz.io',
+  'https://totem.credenciamento.lmdsistemasdev.qzz.io'
+];
+const extraAllowedCorsOrigins = [
+  ...technicalFrontendOrigins,
+  ...String(process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((entry) => entry.trim())
+  .filter(Boolean)
+];
+
+app.use(cors({
+  origin(origin, callback) {
+    if (isAllowedCorsOrigin(origin, extraAllowedCorsOrigins)) {
+      callback(null, true);
+      return;
+    }
+
+    callback(new Error(`Origin ${origin} nao permitido pelo CORS.`));
+  },
+  credentials: true
+}));
+
+app.use((req, res, next) => {
+  if (req.method === 'POST' && req.path === '/api/v1/auth/login') {
+    res.once('finish', () => {
+      console.info('[AuthProxyDiagnostic]', {
+        requestId: req.context?.requestId || null,
+        ip: req.ip || null,
+        ips: req.ips || [],
+        protocol: req.protocol,
+        secure: req.secure,
+        effectiveClientIp: req.context?.ip || null,
+        cloudflareClientIp: req.headers['cf-connecting-ip'] || null,
+        forwardedFor: req.headers['x-forwarded-for'] || null,
+        forwardedProto: req.headers['x-forwarded-proto'] || null,
+        statusCode: res.statusCode
+      });
+    });
+  }
+  next();
+});
+
+app.use(express.json({ limit: '10mb' }));
 app.use('/api/v1/license', licenseRoutes);
 app.use(licenseMiddleware);
 
@@ -574,15 +634,55 @@ app.get('/api/ingresso-colunas', async (req, res) => {
 const authRoutes = require('./src/saas/routes/authRoutes');
 const adminRoutes = require('./src/saas/routes/adminRoutes');
 const publicRoutes = require('./src/saas/routes/publicRoutes');
+const totemRoutes = require('./src/saas/routes/totemRoutes');
 
 registerSaasEventListeners();
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/public', publicRoutes);
+app.use('/api/v1/totem', totemRoutes);
+
+app.get('/api/health', async (req, res) => {
+  let firebird = {
+    status: 'ok',
+    message: 'Conexao com Firebird estabelecida com sucesso.'
+  };
+  let databaseSchema = {
+    status: 'ok'
+  };
+
+  try {
+    await queryFirebird('SELECT 1 FROM RDB$DATABASE', []);
+  } catch (error) {
+    firebird = {
+      status: 'error',
+      message: `Falha na conexao com Firebird: ${error.message}`
+    };
+  }
+
+  try {
+    databaseSchema = await getDatabaseSchemaHealth();
+  } catch (error) {
+    databaseSchema = {
+      status: 'error',
+      message: error.message
+    };
+  }
+
+  const isHealthy = firebird.status === 'ok' && databaseSchema.status === 'ok';
+
+  res.status(isHealthy ? 200 : 503).json({
+    status: isHealthy ? 'ok' : 'error',
+    services: {
+      firebird,
+      databaseSchema
+    }
+  });
+});
 
 // ─── Health check ─────────────────────────────────────────────────────────────
-app.get('/api/health', async (req, res) => {
+app.get('/api/health-legacy-disabled', async (req, res) => {
   try {
     console.log('Health recebido:', {
       endpoint: '/api/health',
@@ -602,19 +702,26 @@ const HTTPS_PORT = Number(process.env.HTTPS_PORT || 3443);
 const HTTPS_KEY_PATH = process.env.HTTPS_KEY_PATH || '';
 const HTTPS_CERT_PATH = process.env.HTTPS_CERT_PATH || '';
 const HTTPS_CA_PATH = process.env.HTTPS_CA_PATH || '';
+const SERVER_HOST = process.env.SERVER_HOST || '0.0.0.0';
 
 function startServers() {
-  const logStartup = (protocol, port) => {
-    console.log(`\nServidor rodando em ${protocol}://localhost:${port}`);
-    console.log(`Health check: ${protocol}://localhost:${port}/api/health`);
-    console.log(`Totem: ${protocol}://localhost:${port}/index.html`);
-    console.log(`Empresa: ${process.env.ING_EMPRESA || 1}`);
-    console.log(`Tipo Ingresso: ${process.env.ING_TIPO_INGRESSO || 1}`);
-    console.log(`Conectando ao Firebird em ${fbOptions.host}:${fbOptions.port}...`);
+  const logStartup = (label, protocol, port) => {
+    const localUrl = `${protocol}://localhost:${port}`;
+    const networkUrls = getNetworkIpv4Addresses().map((address) => `${protocol}://${address}:${port}`);
+
+    console.log(`\n${label} iniciado:`);
+    console.log(`- Local: ${localUrl}`);
+    for (const networkUrl of networkUrls) {
+      console.log(`- Rede: ${networkUrl}`);
+    }
+    console.log(`- Health: ${localUrl}/api/health`);
+    console.log(`- Empresa: ${process.env.ING_EMPRESA || 1}`);
+    console.log(`- Tipo Ingresso: ${process.env.ING_TIPO_INGRESSO || 1}`);
+    console.log(`- Firebird: ${fbOptions.host}:${fbOptions.port}`);
   };
 
-  http.createServer(app).listen(HTTP_PORT, () => {
-    logStartup('http', HTTP_PORT);
+  http.createServer(app).listen(HTTP_PORT, SERVER_HOST, () => {
+    logStartup('Backend', 'http', HTTP_PORT);
   });
 
   if (!HTTPS_KEY_PATH || !HTTPS_CERT_PATH) {
@@ -639,8 +746,8 @@ function startServers() {
     httpsOptions.ca = fs.readFileSync(HTTPS_CA_PATH);
   }
 
-  https.createServer(httpsOptions, app).listen(HTTPS_PORT, () => {
-    logStartup('https', HTTPS_PORT);
+  https.createServer(httpsOptions, app).listen(HTTPS_PORT, SERVER_HOST, () => {
+    logStartup('Backend HTTPS', 'https', HTTPS_PORT);
   });
 }
 
@@ -648,11 +755,16 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 async function bootstrapApplication() {
+  const schemaHealth = await assertDatabaseSchemaIsReady();
+  console.log(`[DatabaseSchema] OK - ${schemaHealth.requiredColumns} colunas criticas validadas.`);
   await initializeLicenseModule();
   startServers();
 }
 
 bootstrapApplication().catch((error) => {
+  if (error?.code === 'DATABASE_SCHEMA_OUTDATED' && error?.details) {
+    console.error('[DatabaseSchema]', JSON.stringify(error.details, null, 2));
+  }
   console.error('[BootstrapError]', error);
   process.exit(1);
 });

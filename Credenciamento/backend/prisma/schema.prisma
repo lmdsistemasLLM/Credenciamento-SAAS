@@ -1,0 +1,481 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id            Int            @id @default(autoincrement())
+  publicId      String         @unique @default(uuid()) @map("public_id") @db.Uuid
+  slug          String         @unique
+  customDomain  String?        @unique @map("custom_domain")
+  subdomain     String?        @unique
+  name          String         @map("name")
+  isActive      Boolean        @default(true) @map("is_active")
+  planCode      String?        @map("plan_code")
+  planStatus    String?        @map("plan_status")
+  planExpiresAt DateTime?      @map("plan_expires_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  deletedAt     DateTime?      @map("deleted_at")
+  createdById   Int?           @map("created_by")
+  updatedById   Int?           @map("updated_by")
+  deletedById   Int?           @map("deleted_by")
+  settings      TenantSetting?
+  users         User[]
+  sessions      UserSession[]
+  events        Event[]
+  layouts       EventLayout[]
+  totemSettings TotemSetting[]
+  forms         Form[]
+  registrants   Registrant[]
+  checkins      Checkin[]
+  auditLogs     AuditLog[]
+  importJobs    ImportJob[]
+
+  @@map("tenants")
+}
+
+model TenantSetting {
+  id               Int       @id @default(autoincrement())
+  publicId         String    @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId         Int       @unique @map("tenant_id")
+  tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  brandingSettings Json?     @map("branding_settings")
+  logoUrl          String?   @map("logo_url")
+  faviconUrl       String?   @map("favicon_url")
+  footerText       String?   @map("footer_text")
+  showWhiteLabel   Boolean   @default(true) @map("show_white_label")
+  senderEmail      String?   @map("sender_email")
+  whatsapp         String?   @map("whatsapp")
+  socialLinks      Json?     @map("social_links")
+  timezone         String?   @map("timezone")
+  locale           String?   @map("locale")
+  currency         String?   @map("currency")
+  dateFormat       String?   @map("date_format")
+  timeFormat       String?   @map("time_format")
+  nameFormat       String?   @map("name_format")
+  theme            String?   @map("theme")
+  customSettings   Json?     @map("custom_settings")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+  createdById      Int?      @map("created_by")
+  updatedById      Int?      @map("updated_by")
+  deletedById      Int?      @map("deleted_by")
+
+  @@map("tenant_settings")
+}
+
+model Role {
+  id          Int              @id @default(autoincrement())
+  publicId    String           @unique @default(uuid()) @map("public_id") @db.Uuid
+  name        String           @map("name")
+  slug        String           @unique @map("slug")
+  description String?          @map("description")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  deletedAt   DateTime?        @map("deleted_at")
+  createdById Int?             @map("created_by")
+  updatedById Int?             @map("updated_by")
+  deletedById Int?             @map("deleted_by")
+  users       User[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          Int              @id @default(autoincrement())
+  publicId    String           @unique @default(uuid()) @map("public_id") @db.Uuid
+  name        String           @map("name")
+  code        String           @unique @map("code")
+  description String?          @map("description")
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  deletedAt   DateTime?        @map("deleted_at")
+  createdById Int?             @map("created_by")
+  updatedById Int?             @map("updated_by")
+  deletedById Int?             @map("deleted_by")
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           Int        @id @default(autoincrement())
+  roleId       Int        @map("role_id")
+  permissionId Int        @map("permission_id")
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  publicId     String        @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId     Int?          @map("tenant_id")
+  tenant       Tenant?       @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  roleId       Int           @map("role_id")
+  role         Role          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  name         String        @map("name")
+  email        String        @map("email")
+  passwordHash String        @map("password_hash")
+  isActive     Boolean       @default(true) @map("is_active")
+  lastLoginAt  DateTime?     @map("last_login_at")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  deletedAt    DateTime?     @map("deleted_at")
+  createdById  Int?          @map("created_by")
+  updatedById  Int?          @map("updated_by")
+  deletedById  Int?          @map("deleted_by")
+  sessions     UserSession[]
+  auditLogs    AuditLog[]
+  checkins     Checkin[]
+  importJobs   ImportJob[]
+
+  @@unique([tenantId, email])
+  @@index([email])
+  @@map("usuarios")
+}
+
+model UserSession {
+  id               Int        @id @default(autoincrement())
+  publicId         String     @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId         Int?       @map("tenant_id")
+  tenant           Tenant?    @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  userId           Int        @map("user_id")
+  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash String     @unique @map("refresh_token_hash")
+  device           String?    @map("device")
+  browser          String?    @map("browser")
+  operatingSystem  String?    @map("operating_system")
+  ip               String?    @map("ip")
+  userAgent        String?    @map("user_agent")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+  deletedAt        DateTime?  @map("deleted_at")
+  createdById      Int?       @map("created_by")
+  updatedById      Int?       @map("updated_by")
+  deletedById      Int?       @map("deleted_by")
+  lastActivity     DateTime   @default(now()) @map("last_activity")
+  expiresAt        DateTime   @map("expires_at")
+  revokedAt        DateTime?  @map("revoked_at")
+  auditLogs        AuditLog[]
+
+  @@index([tenantId])
+  @@index([userId])
+  @@map("user_sessions")
+}
+
+model Event {
+  id                       Int           @id @default(autoincrement())
+  publicId                 String        @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId                 Int           @map("tenant_id")
+  tenant                   Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name                     String        @map("name")
+  description              String?       @map("description")
+  status                   String        @default("active") @map("status")
+  startsAt                 DateTime?     @map("starts_at")
+  endsAt                   DateTime?     @map("ends_at")
+  isActive                 Boolean       @default(true) @map("is_active")
+  eventMode                String        @default("in_person") @map("event_mode")
+  postalCode               String?       @map("postal_code")
+  addressLine              String?       @map("address_line")
+  addressNumber            String?       @map("address_number")
+  district                 String?       @map("district")
+  city                     String?       @map("city")
+  state                    String?       @map("state")
+  addressJson              Json?         @map("address_json")
+  contactJson              Json?         @map("contact_json")
+  eventImageUrl            String?       @map("event_image_url")
+  onlineUrl                String?       @map("online_url")
+  registrationsEnabled     Boolean       @default(true) @map("registrations_enabled")
+  registrationStartsAt     DateTime?     @map("registration_starts_at")
+  registrationEndsAt       DateTime?     @map("registration_ends_at")
+  participantLimit         Int?          @map("participant_limit")
+  autoApproveRegistrations Boolean       @default(false) @map("auto_approve_registrations")
+  cancelReason             String?       @map("cancel_reason")
+  cancelInternalNote       String?       @map("cancel_internal_note")
+  cancelledAt              DateTime?     @map("cancelled_at")
+  cancelledById            Int?          @map("cancelled_by")
+  createdAt                DateTime      @default(now()) @map("created_at")
+  updatedAt                DateTime      @updatedAt @map("updated_at")
+  deletedAt                DateTime?     @map("deleted_at")
+  createdById              Int?          @map("created_by")
+  updatedById              Int?          @map("updated_by")
+  deletedById              Int?          @map("deleted_by")
+  layout                   EventLayout?
+  totemSetting             TotemSetting?
+  forms                    Form[]
+  registrants              Registrant[]
+  checkins                 Checkin[]
+  importJobs               ImportJob[]
+
+  @@map("eventos")
+}
+
+model EventLayout {
+  id            Int       @id @default(autoincrement())
+  publicId      String    @unique @default(uuid()) @map("public_id") @db.Uuid
+  eventId       Int       @unique @map("event_id")
+  event         Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  tenantId      Int       @map("tenant_id")
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  configuration Json      @map("configuration")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+  createdById   Int?      @map("created_by")
+  updatedById   Int?      @map("updated_by")
+  deletedById   Int?      @map("deleted_by")
+
+  @@map("evento_layouts")
+}
+
+model TotemSetting {
+  id                Int       @id @default(autoincrement())
+  publicId          String    @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId          Int       @map("tenant_id")
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  eventId           Int       @unique @map("event_id")
+  event             Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  layoutJson        Json      @map("layout_json")
+  useLabelPrint     Boolean   @default(false) @map("use_label_print")
+  labelConfigJson   Json?     @map("label_config_json")
+  printerConfigJson Json?     @map("printer_config_json")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+  deletedAt         DateTime? @map("deleted_at")
+  createdById       Int?      @map("created_by")
+  updatedById       Int?      @map("updated_by")
+  deletedById       Int?      @map("deleted_by")
+
+  @@map("totem_settings")
+}
+
+model Form {
+  id            Int          @id @default(autoincrement())
+  publicId      String       @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId      Int          @map("tenant_id")
+  tenant        Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  eventId       Int          @map("event_id")
+  event         Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name          String       @map("name")
+  structureJson Json         @map("structure_json")
+  isActive      Boolean      @default(true) @map("is_active")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  deletedAt     DateTime?    @map("deleted_at")
+  createdById   Int?         @map("created_by")
+  updatedById   Int?         @map("updated_by")
+  deletedById   Int?         @map("deleted_by")
+  registrants   Registrant[]
+
+  @@map("formularios")
+}
+
+model Registrant {
+  id             Int       @id @default(autoincrement())
+  publicId       String    @unique @default(uuid()) @map("public_id") @db.Uuid
+  checkinToken   String    @unique @default(uuid()) @map("checkin_token") @db.Uuid
+  tenantId       Int       @map("tenant_id")
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  eventId        Int       @map("event_id")
+  event          Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  formId         Int       @map("form_id")
+  form           Form      @relation(fields: [formId], references: [id], onDelete: Restrict)
+  dataJson       Json      @map("data_json")
+  normalizedJson Json?     @map("normalized_json")
+  document       String?   @map("document")
+  documentType   String?   @map("document_type")
+  cpf            String?   @map("cpf")
+  cnpj           String?   @map("cnpj")
+  phone          String?   @map("phone")
+  email          String?   @map("email")
+  name           String?   @map("name")
+  company        String?   @map("company")
+  city           String?   @map("city")
+  state          String?   @map("state")
+  status         String    @default("pending") @map("status")
+  source         String    @default("public_form") @map("source")
+  registeredAt   DateTime  @default(now()) @map("registered_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+  createdById    Int?      @map("created_by")
+  updatedById    Int?      @map("updated_by")
+  deletedById    Int?      @map("deleted_by")
+  checkins       Checkin[]
+
+  @@index([tenantId, eventId, document])
+  @@index([tenantId, eventId, cpf])
+  @@index([tenantId, eventId, cnpj])
+  @@index([tenantId, eventId, phone])
+  @@index([tenantId, eventId, email])
+  @@index([tenantId, eventId, name])
+  @@map("credenciados")
+}
+
+model ImportJob {
+  id              Int            @id @default(autoincrement())
+  publicId        String         @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId        Int            @map("tenant_id")
+  tenant          Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  eventId         Int            @map("event_id")
+  event           Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId          Int?           @map("user_id")
+  user            User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fileName        String         @map("file_name")
+  fileSize        Int            @map("file_size")
+  totalRows       Int            @default(0) @map("total_rows")
+  validRows       Int            @default(0) @map("valid_rows")
+  invalidRows     Int            @default(0) @map("invalid_rows")
+  duplicateRows   Int            @default(0) @map("duplicate_rows")
+  importedRows    Int            @default(0) @map("imported_rows")
+  updatedRows     Int            @default(0) @map("updated_rows")
+  skippedRows     Int            @default(0) @map("skipped_rows")
+  status          String         @default("uploaded")
+  duplicatePolicy String?        @map("duplicate_policy")
+  errorReportJson Json?          @map("error_report_json")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  startedAt       DateTime?      @map("started_at")
+  completedAt     DateTime?      @map("completed_at")
+  rows            ImportJobRow[]
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, eventId])
+  @@map("import_jobs")
+}
+
+model ImportJobRow {
+  id             Int       @id @default(autoincrement())
+  importJobId    Int       @map("import_job_id")
+  importJob      ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+  rowNumber      Int       @map("row_number")
+  status         String
+  normalizedJson Json      @map("normalized_json")
+  errorsJson     Json?     @map("errors_json")
+  duplicateOfId  Int?      @map("duplicate_of_id")
+  registrantId   Int?      @map("registrant_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@unique([importJobId, rowNumber])
+  @@index([importJobId, status])
+  @@map("import_job_rows")
+}
+
+model Checkin {
+  id           Int        @id @default(autoincrement())
+  publicId     String     @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId     Int        @map("tenant_id")
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  eventId      Int        @map("event_id")
+  event        Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrantId Int        @map("registrant_id")
+  registrant   Registrant @relation(fields: [registrantId], references: [id], onDelete: Cascade)
+  userId       Int?       @map("user_id")
+  user         User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  device       String?    @map("device")
+  source       String?    @map("source")
+  printedLabel Boolean    @default(false) @map("printed_label")
+  checkedInAt  DateTime   @default(now()) @map("checked_in_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+  deletedAt    DateTime?  @map("deleted_at")
+  createdById  Int?       @map("created_by")
+  updatedById  Int?       @map("updated_by")
+  deletedById  Int?       @map("deleted_by")
+
+  @@map("checkins")
+}
+
+model AuditLog {
+  id              Int          @id @default(autoincrement())
+  publicId        String       @unique @default(uuid()) @map("public_id") @db.Uuid
+  tenantId        Int?         @map("tenant_id")
+  tenant          Tenant?      @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  userId          Int?         @map("user_id")
+  user            User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  sessionId       Int?         @map("session_id")
+  session         UserSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+  action          String       @map("action")
+  entityName      String       @map("entity_name")
+  entityPublicId  String?      @map("entity_public_id")
+  beforeData      Json?        @map("before_data")
+  afterData       Json?        @map("after_data")
+  requestId       String?      @map("request_id")
+  endpoint        String?      @map("endpoint")
+  httpMethod      String?      @map("http_method")
+  statusCode      Int?         @map("status_code")
+  durationMs      Int?         @map("duration_ms")
+  ip              String?      @map("ip")
+  userAgent       String?      @map("user_agent")
+  browser         String?      @map("browser")
+  operatingSystem String?      @map("operating_system")
+  createdAt       DateTime     @default(now()) @map("created_at")
+
+  @@index([requestId])
+  @@map("audit_logs")
+}
+
+model LicenseConfig {
+  id                        Int      @id @default(autoincrement())
+  publicId                  String   @unique @default(uuid()) @map("public_id") @db.Uuid
+  licenseApiUrl             String   @map("license_api_url")
+  licenseKey                String   @unique @map("license_key")
+  licenseCnpj               String   @map("license_cnpj")
+  licenseProjectSlug        String   @map("license_project_slug")
+  licenseCacheEncryptionKey String   @map("license_cache_encryption_key")
+  licenseOfflineMaxHours    Int      @default(72) @map("license_offline_max_hours")
+  environment               String   @map("environment")
+  createdAt                 DateTime @default(now()) @map("created_at")
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+
+  @@map("license_config")
+}
+
+model LicenseData {
+  id                   Int       @id @default(autoincrement())
+  publicId             String    @unique @default(uuid()) @map("public_id") @db.Uuid
+  licenseKey           String    @unique @map("license_key")
+  status               String    @map("status")
+  token                String?   @map("token")
+  expiresAt            DateTime? @map("expires_at")
+  effectiveBlockAt     DateTime? @map("effective_block_at")
+  graceDays            Int?      @map("grace_days")
+  lastOnlineValidation DateTime? @map("last_online_validation")
+  lastKnownStatus      String?   @map("last_known_status")
+  offlineUntil         DateTime? @map("offline_until")
+  lastLocalCheckAt     DateTime? @map("last_local_check_at")
+  clockTamperedAt      DateTime? @map("clock_tampered_at")
+  rawResponse          Json?     @map("raw_response")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  @@map("license_data")
+}
+
+model LicenseLog {
+  id        Int      @id @default(autoincrement())
+  publicId  String   @unique @default(uuid()) @map("public_id") @db.Uuid
+  eventType String   @map("event_type")
+  status    String?  @map("status")
+  source    String   @default("system") @map("source")
+  message   String?  @map("message")
+  details   Json?    @map("details")
+  requestId String?  @map("request_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([eventType])
+  @@index([createdAt])
+  @@map("license_logs")
+}

@@ -1,0 +1,18 @@
+12C2.3 - CORRECAO DOS CAMPOS IMPORTADOS NA ETIQUETA
+
+Causa confirmada:
+- o formulario atual possui um fieldId para Empresa;
+- o registro importado por Excel possui Empresa=UNIFARMA, mas fieldId=null e fieldKey=empresa;
+- a etiqueta estava retornando visibleFields vazio.
+
+Diferenca desta versao:
+- corrige o parser do patch para funcoes com parametro desestruturado: function buildLabelModel({ ... });
+- nao depende de existir "const visibleFields" dentro da funcao;
+- reconstrui diretamente os campos configurados antes do retorno do buildLabelModel;
+- faz match por fieldId, key/fieldKey, label e dados normalizados;
+- preserva o fieldId configurado do formulario para o editor FREE localizar o elemento correto;
+- valida o caso sintetico THIAGO LEMOS / UNIFARMA;
+- valida o registro real Regional NE 2026 / THIAGO LEMOS;
+- gera o comando real da impressora e exige que UNIFARMA esteja no comando antes de concluir.
+
+Nao altera banco, Admin, Helper ou qrBitmap.

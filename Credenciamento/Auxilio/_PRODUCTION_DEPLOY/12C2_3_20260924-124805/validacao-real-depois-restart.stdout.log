@@ -1,0 +1,18 @@
+REAL_NAME= THIAGO LEMOS
+REAL_COMPANY= UNIFARMA
+REAL_VISIBLE_FIELDS= [{"key":"nome_completo","role":"primary","label":"Nome completo","order":1,"source":"form","fieldId":"d3f4767a-6acc-472f-b90a-629bc19d25db","visible":true,"dataType":"text","optional":true,"showLabel":false,"labelPosition":"above","value":"THIAGO LEMOS"},{"key":"texto","role":"secondary","label":"Empresa","order":2,"source":"form","fieldId":"65148534-4080-4cee-8f4f-78c3381916f5","visible":true,"dataType":"short_text","optional":true,"showLabel":false,"labelPosition":"above","value":"UNIFARMA"}]
+VALIDACAO_REAL_EMPRESA_UNIFARMA=OK
+VALIDACAO_REAL_VISIBLEFIELDS=OK
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+REAL_PRINT_LANGUAGE= TSPL
+REAL_PRINT_HAS_UNIFARMA= true
+REAL_PRINT_COMMAND_TRECHO= SIZE 100 mm, 40 mm | GAP 3 mm, 0 mm | SPEED 4 | DENSITY 8 | REFERENCE 0,0 | DIRECTION 1 | CLS | BOX 16,16,144,120,2 | TEXT 21,61,"0",0,1,1,"RN" | TEXT 207,87,"0",0,2,3,"THIAGO LEMOS" | TEXT 335,212,"3",0,1,1,"UNIFARMA" | PRINT 1,1 | 
+VALIDACAO_REAL_COMANDO_IMPRESSAO_UNIFARMA=OK

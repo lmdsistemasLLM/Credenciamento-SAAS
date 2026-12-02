@@ -1,0 +1,7 @@
+SELFTEST_NAME= THIAGO LEMOS
+SELFTEST_COMPANY= UNIFARMA
+SELFTEST_VISIBLE_FIELDS= [{"key":"nome_completo","role":"primary","label":"Nome completo","order":1,"source":"form","fieldId":"d3f4767a-6acc-472f-b90a-629bc19d25db","visible":true,"dataType":"text","optional":true,"showLabel":false,"labelPosition":"above","value":"THIAGO LEMOS"},{"key":"texto","role":"secondary","label":"Empresa","order":2,"source":"form","fieldId":"65148534-4080-4cee-8f4f-78c3381916f5","visible":true,"dataType":"short_text","optional":true,"showLabel":false,"labelPosition":"above","value":"UNIFARMA"}]
+SELFTEST_NOME=OK
+SELFTEST_EMPRESA_UNIFARMA=OK
+SELFTEST_FIELDID_EMPRESA_PRESERVADO=OK
+SELFTEST_VISIBLEFIELDS_REPARADO=OK

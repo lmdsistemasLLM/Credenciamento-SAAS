@@ -1,0 +1,88 @@
+.admin-error-boundary {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 32px 20px;
+  background:
+    radial-gradient(circle at top right, rgba(30, 111, 255, 0.1), transparent 24%),
+    linear-gradient(180deg, #f8fbff 0%, #f5f8fd 100%);
+}
+
+.admin-error-boundary__card {
+  width: min(100%, 560px);
+  display: grid;
+  gap: 14px;
+  padding: 30px;
+  border-radius: 28px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background:
+    radial-gradient(circle at top right, rgba(30, 111, 255, 0.08), transparent 34%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 255, 0.98) 100%);
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.1);
+  text-align: left;
+}
+
+.admin-error-boundary__eyebrow {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-error-boundary__card h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.admin-error-boundary__card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.admin-error-boundary__actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.admin-error-boundary__button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-error-boundary__button:hover {
+  transform: translateY(-1px);
+}
+
+.admin-error-boundary__button--primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-600) 100%);
+  box-shadow: 0 16px 28px rgba(30, 111, 255, 0.24);
+}
+
+@media (max-width: 640px) {
+  .admin-error-boundary {
+    padding: 18px 14px;
+  }
+
+  .admin-error-boundary__card {
+    padding: 24px 20px;
+    border-radius: 24px;
+  }
+
+  .admin-error-boundary__actions,
+  .admin-error-boundary__button {
+    width: 100%;
+  }
+}

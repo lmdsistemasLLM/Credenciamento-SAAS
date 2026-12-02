@@ -1,0 +1,235 @@
+
+> feira-conecta-backend@1.0.0 dev
+> npm run prisma:prepare && nodemon server.js
+
+
+> feira-conecta-backend@1.0.0 prisma:prepare
+> prisma migrate deploy && prisma generate
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+Datasource "db": PostgreSQL database "credenciamento_saas", schema "public" at "localhost:5432"
+
+10 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+Environment variables loaded from .env
+Prisma schema loaded from prisma\schema.prisma
+
+✔ Generated Prisma Client (v5.22.0) to .\generated\prisma-client in 558ms
+
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+
+Tip: Want to react to database changes in your app as they happen? Discover how with Pulse: https://pris.ly/tip-1-pulse
+
+[33m[nodemon] 3.1.14[39m
+[33m[nodemon] to restart at any time, enter `rs`[39m
+[33m[nodemon] watching path(s): *.*[39m
+[33m[nodemon] watching extensions: js,mjs,cjs,json[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://51.222.183.109:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+[AuthProxyDiagnostic] {
+  requestId: '0875ef5c-3b8c-4fd3-85c8-1b2a695005c4',
+  ip: '127.0.0.1',
+  ips: [],
+  protocol: 'http',
+  secure: false,
+  forwardedFor: null,
+  forwardedProto: null,
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: '1fc3452a-cf67-4daf-93e7-866bebbbc145',
+  ip: '172.70.50.142',
+  ips: [ '172.70.50.142' ],
+  protocol: 'https',
+  secure: true,
+  forwardedFor: '172.70.50.142',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://51.222.183.109:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+[AuthProxyDiagnostic] {
+  requestId: 'adbbbba4-c48f-47bd-b0c0-65553ba28be0',
+  ip: '127.0.0.1',
+  ips: [],
+  protocol: 'http',
+  secure: false,
+  effectiveClientIp: '127.0.0.1',
+  cloudflareClientIp: null,
+  forwardedFor: null,
+  forwardedProto: null,
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: '9b16e7e7-a9f6-47ce-aa74-615c8d9d249c',
+  ip: '172.69.130.180',
+  ips: [ '172.69.130.180' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '51.222.183.109',
+  cloudflareClientIp: '51.222.183.109',
+  forwardedFor: '172.69.130.180',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: 'cf93e327-55fa-4faa-aa06-e4a0e886dc64',
+  ip: '172.64.222.61',
+  ips: [ '172.64.222.61' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '2804:1b1:ba01:81ff:2cf9:3a2d:d833:f173',
+  cloudflareClientIp: '2804:1b1:ba01:81ff:2cf9:3a2d:d833:f173',
+  forwardedFor: '172.64.222.61',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[TOTEM_PRINT] teste solicitado {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  useLabelPrint: false,
+  connectionType: 'ip',
+  ip: '192.168.15.45',
+  port: 9100,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'ip',
+    transportMode: 'raw',
+    printerLanguage: 'ESC/POS',
+    resolvedPrinterLanguage: 'ESC/POS',
+    languageDetectionMethod: 'configured',
+    host: '192.168.15.45',
+    port: 9100,
+    model: 'ESC/POS',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: '',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'ready',
+    code: null,
+    message: 'Pronto para imprimir pela impressora de rede configurada.',
+    issues: [],
+    warnings: [
+      'IP privado detectado. A comunicacao sera executada pelo servico local no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://51.222.183.109:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://51.222.183.109:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `node server.js`[39m
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m

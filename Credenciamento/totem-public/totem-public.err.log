@@ -1,0 +1,4 @@
+07:28:40 [vite] (client) [console.error] Failed to load totem bootstrap Error
+    at loadTotemBootstrap (https://totemcredenciamento.lmdsistemasdev.qzz.io/src/tenantLoader.js?t=1785234462718:65:10)
+    at https://totemcredenciamento.lmdsistemasdev.qzz.io/src/main.jsx?t=1785234462718:9:26
+    at https://totemcredenciamento.lmdsistemasdev.qzz.io/src/main.jsx?t=1785234462718:22:3

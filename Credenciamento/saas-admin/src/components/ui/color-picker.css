@@ -1,0 +1,106 @@
+.ds-color-picker {
+  display: grid;
+  gap: 10px;
+}
+
+.ds-color-picker__meta {
+  display: grid;
+  gap: 4px;
+}
+
+.ds-color-picker__label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ds-color-picker__description {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ds-color-picker__controls {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.ds-color-picker__swatch {
+  position: relative;
+  width: 58px;
+  height: 48px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+  cursor: pointer;
+}
+
+.ds-color-picker__swatch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ds-color-picker__input {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0 14px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ds-color-picker__input.is-invalid {
+  border-color: rgba(220, 38, 38, 0.46);
+  background: rgba(254, 242, 242, 0.92);
+}
+
+.ds-color-picker__input:focus {
+  outline: 2px solid rgba(30, 111, 255, 0.12);
+  border-color: rgba(30, 111, 255, 0.4);
+}
+
+.ds-color-picker__status {
+  display: grid;
+  gap: 8px;
+  min-height: 18px;
+}
+
+.ds-color-picker__preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ds-color-picker__preview strong {
+  color: var(--text);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.ds-color-picker__preview-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.46);
+}
+
+.ds-color-picker__status-message {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ds-color-picker__status-message--error {
+  color: #b42318;
+}

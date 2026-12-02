@@ -1,0 +1,85 @@
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://51.222.183.109:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+[TOTEM_PRINT] teste solicitado {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  useLabelPrint: true,
+  connectionType: 'windows',
+  ip: null,
+  port: 9100,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'LABEL',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 508,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'REFERENCE', 'DIRECTION',
+    'CLS',       'BOX',
+    'TEXT',      'BAR',
+    'QRCODE',    'PRINT'
+  ],
+  etapaTeste: 5,
+  descricaoEtapa: 'Layout TSPL completo'
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 311,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'REFERENCE', 'DIRECTION',
+    'CLS',       'BOX',
+    'TEXT',      'BAR',
+    'QRCODE',    'PRINT'
+  ]
+}

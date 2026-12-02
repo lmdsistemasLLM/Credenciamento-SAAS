@@ -1,0 +1,6629 @@
+.totem-page {
+  display: grid;
+  gap: 24px;
+}
+
+.totem-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 28px 30px;
+  border-radius: 30px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background:
+    radial-gradient(circle at top right, rgba(30, 111, 255, 0.14), transparent 30%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 255, 0.98) 100%);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+}
+
+.totem-header__copy {
+  display: grid;
+  gap: 8px;
+  max-width: 760px;
+}
+
+.totem-header__copy h1 {
+  margin: 0;
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+
+.totem-header__copy p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.totem-header__kicker,
+.totem-section-head__eyebrow {
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.totem-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.totem-header__select,
+.totem-select-field {
+  display: grid;
+  gap: 8px;
+}
+
+.totem-header__select span,
+.totem-select-field span {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.totem-header__select .ds-select select {
+  min-width: 240px;
+}
+
+.totem-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(340px, 0.86fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.totem-column {
+  display: grid;
+  gap: 20px;
+}
+
+.totem-column--preview {
+  position: sticky;
+  top: 0;
+  gap: 0;
+}
+
+.totem-shell-card.ds-card,
+.totem-preview-card.ds-card {
+  border-radius: 24px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 255, 0.98) 100%);
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+}
+
+.totem-shell-card .ds-card-body,
+.totem-preview-card .ds-card-body {
+  padding: 24px;
+}
+
+.totem-section-head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.totem-section-head h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.totem-section-head p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.totem-form-grid {
+  display: grid;
+  gap: 16px;
+}
+
+.totem-form-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.totem-color-grid {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0;
+}
+
+.totem-color-grid--triple {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.totem-event-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.totem-event-link {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 250, 252, 0.92);
+}
+
+.totem-event-link strong {
+  color: var(--text);
+}
+
+.totem-event-link span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.totem-checkbox-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.totem-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 250, 252, 0.92);
+}
+
+.totem-checkbox input {
+  margin-top: 3px;
+}
+
+.totem-checkbox__content {
+  display: grid;
+  gap: 4px;
+}
+
+.totem-checkbox__content strong {
+  color: var(--text);
+}
+
+.totem-checkbox__content small {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.totem-field-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.totem-field-pick {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  background: rgba(248, 250, 252, 0.92);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.totem-field-pick strong {
+  color: var(--text);
+}
+
+.totem-field-pick span {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 13px;
+}
+
+.totem-field-pick:hover {
+  transform: translateY(-1px);
+  border-color: rgba(30, 111, 255, 0.18);
+  background: rgba(30, 111, 255, 0.06);
+}
+
+.totem-field-pick.is-selected {
+  border-color: rgba(30, 111, 255, 0.22);
+  background: rgba(30, 111, 255, 0.1);
+}
+
+.totem-label-field-groups,
+.totem-selected-label-fields {
+  display: grid;
+  gap: 10px;
+}
+
+.totem-label-field-groups details,
+.totem-selected-label-fields {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.totem-label-field-groups summary,
+.totem-label-fields-title,
+.totem-selected-label-fields__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--surface) 92%, var(--primary));
+}
+
+.totem-label-field-groups summary span,
+.totem-selected-label-fields__head span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.totem-label-field-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.totem-label-field-row:hover,
+.totem-label-field-row.is-selected {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.totem-label-field-row.is-disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.totem-label-field-row span {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-label-field-row small,
+.totem-selected-label-field small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.totem-label-field-row b {
+  color: var(--muted);
+  text-align: center;
+}
+
+.totem-selected-label-field {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.totem-selected-label-field summary {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.totem-selected-label-field__order {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.totem-selected-label-field__actions {
+  display: flex;
+  gap: 5px;
+}
+
+.totem-selected-label-field__actions button {
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.totem-selected-label-field__preferences {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 10px 12px 12px 48px;
+  background: color-mix(in srgb, var(--surface) 96%, var(--primary));
+}
+
+.totem-selected-label-field__preferences label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.totem-selected-label-field__preferences select {
+  min-height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.totem-selected-label-fields__empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.totem-label-fields-adjusted {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #92400e;
+  background: #fffbeb;
+  font-size: 13px;
+}
+
+.totem-printer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.totem-helper-status {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 18px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 20px;
+  background: rgba(254, 242, 242, 0.82);
+}
+
+.totem-helper-status.is-connected {
+  border-color: rgba(34, 197, 94, 0.22);
+  background: rgba(240, 253, 244, 0.86);
+}
+
+.totem-helper-status__head,
+.totem-helper-status__head > div,
+.totem-helper-status__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.totem-helper-status__head {
+  justify-content: space-between;
+}
+
+.totem-helper-status__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+}
+
+.totem-helper-status.is-connected .totem-helper-status__dot {
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
+}
+
+.totem-helper-status dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.totem-helper-status dl > div {
+  display: grid;
+  gap: 4px;
+}
+
+.totem-helper-status dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.totem-helper-status dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.totem-helper-status__actions {
+  flex-wrap: wrap;
+}
+
+.totem-discovery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.totem-discovery > div,
+.totem-diagnostic-item {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 250, 252, 0.92);
+}
+
+.totem-discovery strong,
+.totem-diagnostic-item strong {
+  color: var(--text);
+}
+
+.totem-discovery span,
+.totem-diagnostic-item span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.totem-printer-diagnostics {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 250, 252, 0.94);
+}
+
+.totem-printer-diagnostics__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.totem-printer-diagnostics__head > div {
+  display: grid;
+  gap: 4px;
+}
+
+.totem-printer-diagnostics__head strong,
+.totem-printer-diagnostics__grid strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.totem-printer-diagnostics__head span,
+.totem-printer-diagnostics__grid span,
+.totem-printer-diagnostics__messages span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.totem-printer-diagnostics__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.totem-printer-diagnostics__grid > div,
+.totem-printer-diagnostics__messages {
+  display: grid;
+  gap: 4px;
+}
+
+.totem-printer-diagnostics__messages {
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+
+.totem-printer-diagnostics__messages.is-error {
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.totem-printer-diagnostics__messages.is-warning {
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.totem-printer-diagnostics__messages.is-guide {
+  background: rgba(30, 111, 255, 0.08);
+}
+
+.totem-inline-note {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(30, 111, 255, 0.12);
+  background: rgba(239, 246, 255, 0.88);
+}
+
+.totem-inline-note strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.totem-inline-note span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.totem-preview {
+  display: grid;
+  gap: 18px;
+}
+
+.totem-preview__viewport {
+  display: grid;
+  gap: 16px;
+  min-height: 620px;
+  padding: 18px;
+  border-radius: 28px;
+  background-color: var(--totem-preview-background, #081120);
+  background:
+    radial-gradient(circle at top, rgba(255, 255, 255, 0.08), transparent 44%),
+    linear-gradient(180deg, var(--totem-preview-secondary) 0%, var(--totem-preview-background, rgba(15, 23, 42, 0.96)) 100%);
+  color: var(--totem-preview-text);
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+
+.totem-preview__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 82px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)),
+    var(--totem-preview-header);
+}
+
+.totem-preview__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.totem-preview__brand img,
+.totem-preview__brand span {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  object-fit: contain;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--totem-preview-logo-surface, rgba(255, 255, 255, 0.14));
+  color: #0f172a;
+  font-weight: 800;
+  font-size: 22px;
+  overflow: hidden;
+}
+
+.totem-preview__brand div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.totem-preview__brand strong {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.totem-preview__brand small,
+.totem-preview__copy p,
+.totem-preview__footer span {
+  color: rgba(248, 250, 252, 0.8);
+}
+
+.totem-preview__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  white-space: nowrap;
+}
+
+.totem-preview__status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--totem-preview-status, #22c55e);
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.16);
+}
+
+.totem-preview__stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  flex: 1;
+  padding: 10px 10px 0;
+  text-align: center;
+}
+
+.totem-preview__copy {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+}
+
+.totem-preview__eyebrow {
+  color: rgba(191, 219, 254, 0.92);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.totem-preview__copy h3 {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.totem-preview__copy p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.totem-preview__scanner {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 460px);
+  min-height: 250px;
+  padding: 24px;
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at top, rgba(59, 130, 246, 0.18), transparent 34%),
+    rgba(2, 6, 23, 0.94);
+  overflow: hidden;
+}
+
+.totem-preview__scanner strong {
+  font-size: 24px;
+  line-height: 1.08;
+}
+
+.totem-preview__scanner p {
+  margin: 0;
+  font-size: 18px;
+  color: rgba(248, 250, 252, 0.76);
+}
+
+.totem-preview__scanner small {
+  color: rgba(226, 232, 240, 0.72);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.totem-preview__scanner-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.totem-preview__scanner-corners span {
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  border-style: solid;
+  border-color: var(--totem-preview-frame);
+}
+
+.totem-preview__scanner-corners span:nth-child(1) {
+  top: 18px;
+  left: 18px;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 16px;
+}
+
+.totem-preview__scanner-corners span:nth-child(2) {
+  top: 18px;
+  right: 18px;
+  border-width: 3px 3px 0 0;
+  border-top-right-radius: 16px;
+}
+
+.totem-preview__scanner-corners span:nth-child(3) {
+  right: 18px;
+  bottom: 18px;
+  border-width: 0 3px 3px 0;
+  border-bottom-right-radius: 16px;
+}
+
+.totem-preview__scanner-corners span:nth-child(4) {
+  bottom: 18px;
+  left: 18px;
+  border-width: 0 0 3px 3px;
+  border-bottom-left-radius: 16px;
+}
+
+.totem-preview__scanner-line {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 20%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--totem-preview-frame), transparent);
+  box-shadow: 0 0 16px rgba(147, 197, 253, 0.6);
+}
+
+.totem-preview__scanner.is-minimal .totem-preview__scanner-corners span {
+  width: 40px;
+  height: 40px;
+}
+
+.totem-preview__manual {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 520px);
+}
+
+.totem-preview__separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.totem-preview__separator::before,
+.totem-preview__separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.06), rgba(148, 163, 184, 0.3), rgba(148, 163, 184, 0.06));
+}
+
+.totem-preview__manual-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.totem-preview__input {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.96);
+  color: #64748b;
+  text-align: left;
+}
+
+.totem-preview__manual-row button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--totem-preview-button);
+  color: #fff;
+  font-weight: 700;
+}
+
+.totem-preview__footer {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  padding: 0 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  text-align: center;
+}
+
+.totem-preview__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.totem-preview__metric {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.totem-preview__metric span {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.totem-preview__metric strong {
+  color: var(--text);
+}
+
+.totem-preview__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.totem-label-preview-card {
+  overflow: hidden;
+}
+
+.totem-label-preview-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.totem-label-preview-card__notice {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(245, 158, 11, 0.18);
+  background: rgba(255, 251, 235, 0.92);
+}
+
+.totem-label-preview-card__notice strong {
+  color: #92400e;
+}
+
+.totem-label-preview-card__warning {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(245, 158, 11, 0.18);
+  background: rgba(255, 247, 237, 0.96);
+}
+
+.totem-label-preview-card__warning strong {
+  color: #b45309;
+}
+
+.totem-label-preview-card__notice span,
+.totem-label-preview-card__warning span,
+.totem-label-preview-card__legend span {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.totem-label-preview-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.totem-label-preview-viewport {
+  position: relative;
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.totem-label-preview-scale {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+.totem-label-preview-card__legend {
+  position: static;
+  margin: 0;
+}
+
+.totem-label-canvas {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--totem-label-qr-column, 110px);
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.98) 100%);
+  color: var(--totem-label-text, #111111);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+}
+
+.totem-label-canvas.has-no-qr {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.totem-label-canvas.is-portrait {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.totem-label-canvas__main {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.totem-label-canvas__header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  min-width: 0;
+}
+
+.totem-label-canvas__logo {
+  width: 36px;
+  height: 22px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.totem-label-canvas__logo img,
+.totem-label-canvas__logo span {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.totem-label-canvas__title {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.totem-label-canvas__title strong,
+.totem-label-canvas__field strong,
+.totem-label-canvas__field span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.totem-label-canvas__title strong {
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.totem-label-canvas__fields {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.totem-label-canvas__field {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.totem-label-canvas__field span {
+  color: #64748b;
+  font-size: 7px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.totem-label-canvas__field strong {
+  color: #0f172a;
+  font-size: 10px;
+  line-height: 1.1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.totem-label-canvas__field.is-empty {
+  align-content: center;
+  min-height: 100%;
+}
+
+.totem-label-canvas__qr-panel {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.totem-label-canvas__qr-grid {
+  display: grid;
+  gap: 0;
+  width: var(--totem-label-qr-size, 58px);
+  height: var(--totem-label-qr-size, 58px);
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 0;
+  background: #ffffff;
+  border: 0;
+}
+
+.totem-label-canvas__qr-grid span {
+  border-radius: 0;
+  background: transparent;
+}
+
+.totem-label-canvas__qr-grid span.is-filled {
+  background: #0f172a;
+}
+
+.totem-diagnostic-list {
+  display: grid;
+  gap: 12px;
+}
+
+.totem-error-state {
+  display: grid;
+  gap: 10px;
+}
+
+.totem-error-state p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 1180px) {
+  .totem-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-column--preview {
+    position: static;
+  }
+}
+
+@media (max-width: 900px) {
+  .totem-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .totem-header__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .totem-header__actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .totem-header__select {
+    width: 100%;
+  }
+
+  .totem-header__select .ds-select select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .totem-form-grid--two,
+  .totem-color-grid--triple,
+  .totem-field-picks,
+  .totem-preview__summary,
+  .totem-discovery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-preview__manual-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-preview-card__meta {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .totem-header,
+  .totem-shell-card .ds-card-body,
+  .totem-preview-card .ds-card-body {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .totem-printer-toolbar .btn,
+  .totem-header__actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .totem-preview__viewport {
+    min-height: 0;
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .totem-preview__header {
+    padding: 14px;
+    border-radius: 18px;
+  }
+
+  .totem-preview__scanner {
+    min-height: 220px;
+    padding: 18px;
+  }
+
+  .totem-label-preview-viewport {
+    max-width: 100%;
+  }
+}
+
+
+/* ============================================================
+   02A - NOVA FUNDACAO DO EDITOR DO TOTEM
+   Apenas reorganizacao visual/UX. Nao altera contrato de dados.
+   ============================================================ */
+
+.totem-header--editor {
+  align-items: center;
+  padding: 26px 28px;
+}
+
+.totem-header__title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.totem-header__title-row h1 {
+  margin: 0;
+}
+
+.totem-header__actions--editor {
+  align-items: flex-end;
+}
+
+.totem-workspace {
+  display: grid;
+  gap: 18px;
+}
+
+.totem-context-card.ds-card {
+  border-radius: 22px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+.totem-context-card .ds-card-body {
+  display: grid;
+  gap: 18px;
+  padding: 20px 22px;
+}
+
+.totem-context-card__main,
+.totem-context-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.totem-context-card__main > div:first-child {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.totem-context-card__main h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
+
+.totem-context-card__main p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.totem-context-card__footer {
+  padding-top: 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-event-link--compact {
+  flex: 1 1 320px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.totem-context-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.totem-editor-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  padding: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.05);
+}
+
+.totem-editor-nav__item {
+  appearance: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.totem-editor-nav__item:hover {
+  border-color: rgba(30, 111, 255, 0.16);
+  background: rgba(30, 111, 255, 0.045);
+}
+
+.totem-editor-nav__item.is-active {
+  border-color: rgba(30, 111, 255, 0.22);
+  background: rgba(30, 111, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(30, 111, 255, 0.04);
+}
+
+.totem-editor-nav__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.totem-editor-nav__item.is-active .totem-editor-nav__step {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.totem-editor-nav__copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.totem-editor-nav__copy strong {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.totem-editor-nav__copy small {
+  display: none;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.totem-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(360px, 0.8fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.totem-editor-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.totem-editor-preview {
+  position: sticky;
+  top: 18px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.totem-editor-section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4px 2px 0;
+}
+
+.totem-editor-section-heading > div {
+  display: grid;
+  gap: 5px;
+}
+
+.totem-editor-section-heading span {
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.totem-editor-section-heading h2 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.035em;
+}
+
+.totem-editor-section-heading p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.totem-editor-panel.ds-card {
+  overflow: hidden;
+}
+
+.totem-editor-subsection {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-editor-subsection:first-of-type {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+.totem-editor-subsection__head {
+  display: grid;
+  gap: 4px;
+}
+
+.totem-editor-subsection__head strong {
+  font-size: 15px;
+}
+
+.totem-editor-subsection__head span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.totem-mode-foundation {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(30, 111, 255, 0.14);
+  border-radius: 18px;
+  background: rgba(30, 111, 255, 0.045);
+}
+
+.totem-mode-foundation__label {
+  display: grid;
+  gap: 4px;
+}
+
+.totem-mode-foundation__label span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.totem-mode-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.totem-mode-card {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.totem-mode-card > span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.totem-mode-card strong {
+  font-size: 14px;
+}
+
+.totem-mode-card small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-mode-card.is-current {
+  border-color: rgba(30, 111, 255, 0.28);
+  background: rgba(30, 111, 255, 0.08);
+}
+
+.totem-mode-card.is-current > span {
+  color: var(--primary);
+}
+
+.totem-editor-preview__hint {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 13px 14px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.totem-editor-preview__hint > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(30, 111, 255, 0.09);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.totem-editor-preview__hint > div {
+  display: grid;
+  gap: 3px;
+}
+
+.totem-editor-preview__hint strong {
+  font-size: 13px;
+}
+
+.totem-editor-preview__hint small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+@media (min-width: 1380px) {
+  .totem-editor-nav__copy small {
+    display: block;
+  }
+}
+
+@media (max-width: 1180px) {
+  .totem-editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-editor-preview {
+    position: static;
+  }
+
+  .totem-editor-nav {
+    grid-template-columns: repeat(5, minmax(128px, 1fr));
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .totem-context-card__main,
+  .totem-context-card__footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .totem-context-card__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .totem-context-card__actions .btn {
+    flex: 1 1 180px;
+  }
+
+  .totem-mode-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .totem-editor-nav {
+    grid-template-columns: repeat(5, 142px);
+    margin-inline: -2px;
+  }
+
+  .totem-editor-nav__item {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+
+  .totem-editor-nav__step {
+    width: 28px;
+    height: 28px;
+  }
+
+  .totem-editor-section-heading h2 {
+    font-size: 24px;
+  }
+
+  .totem-context-card__actions .btn {
+    width: 100%;
+  }
+}
+
+/* ============================================================
+   02B - VIEWPORT NATURAL + IDENTIFICACAO COMO PRIMEIRA ETAPA
+   Corrige o recorte/area invisivel inferior observado no editor
+   em zoom 100%, sem alterar o layout global das demais paginas.
+   ============================================================ */
+
+/*
+  O layout base do Admin usa body com overflow:hidden e .app-content
+  como um scroller interno de altura fixa. No editor longo do Totem,
+  essa combinacao cria uma faixa de recorte visual na parte inferior
+  e passa a sensacao de que uma camada invisivel esta cobrindo campos.
+
+  Nesta pagina somente, devolvemos a rolagem ao documento e retiramos
+  a altura fixa do scroller interno.
+*/
+html:has(.totem-page),
+body:has(.totem-page),
+#root:has(.totem-page) {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.app-main:has(.totem-page) {
+  min-height: 100vh;
+  padding-top: 72px;
+}
+
+.app-content.container:has(.totem-page) {
+  height: auto;
+  min-height: calc(100vh - 72px);
+  margin-top: 0;
+  overflow: visible;
+  padding-bottom: 56px;
+}
+
+/*
+  O preview deixava de caber integralmente no viewport em zoom 100%
+  enquanto permanecia sticky. Ele passa a acompanhar a rolagem normal
+  da pagina, evitando outro recorte vertical.
+*/
+.totem-editor-preview {
+  position: static;
+  top: auto;
+}
+
+/* Evita qualquer corte de conteudo dentro do workspace. */
+.totem-workspace,
+.totem-editor-layout,
+.totem-editor-main {
+  min-height: 0;
+  overflow: visible;
+}
+
+/* A etapa principal agora e Identificacao; damos um destaque discreto
+   ao bloco de modos sem mudar ainda o contrato funcional do Totem. */
+.totem-mode-foundation {
+  border-color: rgba(30, 111, 255, 0.18);
+  background:
+    linear-gradient(180deg, rgba(239, 246, 255, 0.72), rgba(248, 250, 252, 0.92));
+}
+
+@media (max-width: 640px) {
+  .app-main:has(.totem-page) {
+    padding-top: 64px;
+  }
+
+  .app-content.container:has(.totem-page) {
+    min-height: calc(100vh - 64px);
+    padding-bottom: 40px;
+  }
+}
+
+/* ============================================================
+   02C - REFINAMENTO VISUAL DO EDITOR DO TOTEM
+   Escopo: topo compacto + Etiqueta + Impressora.
+   Nenhuma regra de impressao, QR, Helper ou backend e alterada.
+   ============================================================ */
+
+/* ---------- TOPO MAIS COMPACTO ---------- */
+
+.totem-page {
+  gap: 16px;
+}
+
+.totem-header--editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border-radius: 22px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+
+.totem-header--editor .totem-header__copy {
+  gap: 4px;
+  max-width: 720px;
+}
+
+.totem-header--editor .totem-header__kicker {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+}
+
+.totem-header--editor .totem-header__title-row {
+  gap: 9px;
+}
+
+.totem-header--editor .totem-header__copy h1 {
+  font-size: clamp(28px, 2.8vw, 34px);
+}
+
+.totem-header--editor .totem-header__copy p {
+  max-width: 680px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.totem-header__actions--editor {
+  flex-wrap: nowrap;
+  align-items: end;
+  gap: 10px;
+}
+
+.totem-header__actions--editor .totem-header__select {
+  gap: 5px;
+}
+
+.totem-header__actions--editor .totem-header__select > span {
+  font-size: 11px;
+}
+
+.totem-header__actions--editor .totem-header__select .ds-select select {
+  min-width: 220px;
+}
+
+.totem-workspace {
+  gap: 14px;
+}
+
+.totem-context-card.ds-card {
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.totem-context-card .ds-card-body {
+  grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+}
+
+.totem-context-card__main {
+  gap: 12px;
+}
+
+.totem-context-card__main > div:first-child {
+  gap: 3px;
+}
+
+.totem-context-card__main h2 {
+  font-size: 19px;
+}
+
+.totem-context-card__main p {
+  overflow: hidden;
+  max-width: 420px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-context-card__footer {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 0 18px;
+  border-top: 0;
+  border-left: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-event-link--compact {
+  gap: 3px;
+}
+
+.totem-event-link--compact strong {
+  font-size: 12px;
+}
+
+.totem-event-link--compact span {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-context-card__actions {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.totem-context-card__actions .btn {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ---------- HEADERS INTERNOS MAIS LEVES ---------- */
+
+.totem-section-head--compact {
+  gap: 5px;
+  margin-bottom: 16px;
+}
+
+.totem-section-head--compact h2 {
+  font-size: 22px;
+}
+
+.totem-section-head--compact p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- ETIQUETA: EDITOR VISUAL ---------- */
+
+.totem-editor-layout:has(.totem-label-editor-card) {
+  grid-template-columns: minmax(0, 1.12fr) minmax(400px, 0.88fr);
+  gap: 20px;
+}
+
+.totem-label-editor-card .ds-card-body {
+  padding: 22px;
+}
+
+.totem-label-editor-section {
+  display: grid;
+  gap: 14px;
+  padding: 18px 0 0;
+  margin-top: 18px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-label-editor-section:first-of-type {
+  padding-top: 0;
+  margin-top: 0;
+  border-top: 0;
+}
+
+.totem-label-editor-section__head,
+.totem-printer-primary__head,
+.totem-printer-actions-section__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.totem-label-editor-section__head > div,
+.totem-printer-primary__head > div,
+.totem-printer-actions-section__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-label-editor-section__head strong,
+.totem-printer-primary__head strong,
+.totem-printer-actions-section__head strong,
+.totem-printer-status-section__head strong {
+  color: var(--text);
+  font-size: 15px;
+}
+
+.totem-label-editor-section__head small,
+.totem-printer-primary__head small,
+.totem-printer-actions-section__head small,
+.totem-printer-status-section__head small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.totem-label-editor-section__step,
+.totem-printer-primary__step {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, white);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.totem-label-selection-count {
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, white);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.totem-label-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.totem-label-toggle-grid .totem-checkbox {
+  min-height: 88px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: rgba(248, 250, 252, 0.78);
+}
+
+.totem-label-toggle-grid .totem-checkbox__content {
+  gap: 3px;
+}
+
+.totem-label-toggle-grid .totem-checkbox__content strong {
+  font-size: 13px;
+}
+
+.totem-label-toggle-grid .totem-checkbox__content span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.totem-label-phone-field {
+  max-width: 440px;
+}
+
+.totem-label-builder-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.totem-label-pool,
+.totem-selected-label-fields--modern {
+  overflow: hidden;
+  min-width: 0;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.totem-label-pool__head,
+.totem-selected-label-fields--modern .totem-selected-label-fields__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 58px;
+  padding: 11px 13px;
+  background: rgba(248, 250, 252, 0.9);
+}
+
+.totem-label-pool__head > div,
+.totem-selected-label-fields--modern .totem-selected-label-fields__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-label-pool__head strong,
+.totem-selected-label-fields--modern .totem-selected-label-fields__head strong {
+  font-size: 13px;
+}
+
+.totem-label-pool__head small,
+.totem-selected-label-fields--modern .totem-selected-label-fields__head small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.totem-label-pool__head > span,
+.totem-selected-label-fields--modern .totem-selected-label-fields__head > span {
+  display: inline-grid;
+  min-width: 28px;
+  height: 28px;
+  place-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: white;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.totem-label-field-groups--modern {
+  gap: 0;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.totem-label-field-groups--modern .totem-label-field-row {
+  grid-template-columns: 18px minmax(0, 1fr) 24px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.055);
+  background: #fff;
+}
+
+.totem-label-field-groups--modern .totem-label-field-row:first-child {
+  border-top: 0;
+}
+
+.totem-label-field-groups--modern .totem-label-field-row b {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--muted);
+  background: rgba(15, 23, 42, 0.04);
+  font-size: 12px;
+}
+
+.totem-label-field-groups--modern .totem-label-field-row.is-selected b {
+  color: #fff;
+  background: var(--primary);
+}
+
+.totem-selected-label-fields--modern {
+  gap: 0;
+}
+
+.totem-selected-label-fields--modern .totem-selected-label-field {
+  min-height: 50px;
+  padding: 8px 11px;
+  border-top-color: rgba(15, 23, 42, 0.055);
+}
+
+.totem-selected-label-field__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.totem-selected-label-field__actions button {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 8px;
+  color: var(--text);
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.totem-selected-label-field__actions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.totem-selected-label-field__actions button.is-remove {
+  color: #b42318;
+}
+
+.totem-selected-label-fields__empty {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  min-height: 210px;
+  padding: 24px;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.totem-selected-label-fields__empty-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  margin-bottom: 3px;
+  border-radius: 12px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, white);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.totem-selected-label-fields__empty strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.totem-selected-label-fields__empty small {
+  max-width: 270px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-label-empty-state {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  min-height: 170px;
+  padding: 24px 18px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.totem-label-empty-state strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.totem-label-empty-state span {
+  max-width: 270px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card) .totem-editor-preview {
+  gap: 10px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card) .totem-editor-preview > .ds-card {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+/* ---------- IMPRESSORA: CONFIGURACAO PRIMEIRO ---------- */
+
+.totem-printer-editor-card .ds-card-body {
+  padding: 22px;
+}
+
+.totem-printer-primary,
+.totem-printer-actions-section,
+.totem-printer-status-section {
+  display: grid;
+  gap: 14px;
+}
+
+.totem-printer-primary {
+  padding: 16px;
+  border: 1px solid rgba(30, 111, 255, 0.16);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(239, 246, 255, 0.66), rgba(255, 255, 255, 0.92));
+}
+
+.totem-printer-actions-section,
+.totem-printer-status-section {
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-printer-selection-state {
+  overflow: hidden;
+  max-width: 260px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: #8a4b08;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-printer-selection-state.is-ready {
+  color: #067647;
+  background: #ecfdf3;
+  border-color: #abefc6;
+}
+
+.totem-printer-config-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.totem-printer-name-field {
+  grid-column: 1 / -1;
+}
+
+.totem-printer-name-field .ds-input input,
+.totem-printer-name-field .ds-select select,
+.totem-printer-name-field > .ds-select select {
+  min-height: 46px;
+  border-color: rgba(30, 111, 255, 0.32);
+  box-shadow: 0 0 0 3px rgba(30, 111, 255, 0.055);
+  font-weight: 700;
+}
+
+.totem-field-help {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.totem-printer-toolbar--primary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.totem-printer-toolbar--primary .btn {
+  width: 100%;
+  min-height: 40px;
+  justify-content: center;
+  padding-inline: 10px;
+  font-size: 12px;
+}
+
+.totem-printer-status-section__head > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.totem-printer-status-section__head > div > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-helper-status--compact {
+  gap: 10px;
+  margin: 0;
+  padding: 13px 14px;
+  border-radius: 16px;
+}
+
+.totem-helper-status--compact dl {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.totem-helper-status--compact dl > div {
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.54);
+}
+
+.totem-helper-status--compact dt {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.totem-helper-status--compact dd {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-helper-status--compact .totem-helper-status__url {
+  grid-column: span 1;
+}
+
+.totem-helper-status__message {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.totem-helper-status--compact .totem-helper-status__actions {
+  gap: 7px;
+}
+
+.totem-helper-status--compact .totem-helper-status__actions .btn {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 11px;
+}
+
+.totem-discovery--compact {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+}
+
+.totem-discovery--compact > div {
+  gap: 3px;
+  min-height: 64px;
+  padding: 10px 11px;
+  border-radius: 13px;
+}
+
+.totem-discovery--compact strong {
+  font-size: 11px;
+}
+
+.totem-discovery--compact span {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.totem-printer-editor-card .totem-printer-diagnostics {
+  gap: 10px;
+  margin-top: 0;
+  padding: 14px;
+  border-radius: 16px;
+}
+
+/* ---------- RESPONSIVIDADE 02C ---------- */
+
+@media (max-width: 1180px) {
+  .totem-context-card .ds-card-body {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .totem-context-card__footer {
+    padding: 10px 0 0;
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+    border-left: 0;
+  }
+
+  .totem-context-card__main p {
+    max-width: none;
+  }
+
+  .totem-editor-layout:has(.totem-label-editor-card) {
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 0.82fr);
+  }
+
+  .totem-printer-toolbar--primary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .totem-helper-status--compact dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .totem-discovery--compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .totem-header--editor {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .totem-header__actions--editor {
+    justify-content: stretch;
+  }
+
+  .totem-header__actions--editor .totem-header__select {
+    flex: 1 1 auto;
+  }
+
+  .totem-header__actions--editor .totem-header__select .ds-select select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .totem-context-card__footer {
+    grid-template-columns: 1fr;
+  }
+
+  .totem-context-card__actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .totem-editor-layout:has(.totem-label-editor-card) {
+    grid-template-columns: 1fr;
+  }
+
+  .totem-label-builder-grid,
+  .totem-label-toggle-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .totem-printer-selection-state {
+    grid-column: 2;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .totem-printer-primary__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .totem-header--editor {
+    padding: 14px;
+  }
+
+  .totem-header__actions--editor {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .totem-context-card .ds-card-body {
+    padding: 12px 14px;
+  }
+
+  .totem-printer-config-grid,
+  .totem-printer-toolbar--primary,
+  .totem-helper-status--compact dl,
+  .totem-discovery--compact {
+    grid-template-columns: 1fr;
+  }
+
+  .totem-printer-name-field {
+    grid-column: auto;
+  }
+
+  .totem-label-editor-section__head,
+  .totem-printer-primary__head,
+  .totem-printer-actions-section__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .totem-label-selection-count,
+  .totem-printer-selection-state {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* ============================================================
+   02D - REFINAMENTO VISUAL DA ETAPA IDENTIFICACAO
+   Somente layout do Admin. Nenhuma regra funcional e persistida.
+   ============================================================ */
+
+.totem-identification-editor {
+  display: grid;
+  gap: 18px;
+}
+
+.totem-identification-section {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  border-radius: 20px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.92));
+}
+
+.totem-identification-section__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.totem-identification-section__head > div {
+  display: grid;
+  gap: 4px;
+}
+
+.totem-identification-section__eyebrow {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.totem-identification-section__head strong {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.totem-identification-section__head small {
+  max-width: 720px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.totem-identification-current-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 0 11px;
+  border: 1px solid rgba(30, 111, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.totem-identification-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.totem-identification-mode-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  min-height: 184px;
+  padding: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.035);
+}
+
+.totem-identification-mode-card.is-current {
+  border-color: rgba(30, 111, 255, 0.34);
+  background:
+    linear-gradient(145deg, rgba(239, 246, 255, 0.96), rgba(255, 255, 255, 0.98));
+  box-shadow:
+    0 0 0 1px rgba(30, 111, 255, 0.05),
+    0 14px 30px rgba(30, 111, 255, 0.08);
+}
+
+.totem-identification-mode-card__status {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.totem-identification-mode-card__icon,
+.totem-identification-config-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: rgba(30, 111, 255, 0.09);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.totem-identification-mode-card__copy {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  padding-right: 2px;
+}
+
+.totem-identification-mode-card__kicker {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.totem-identification-mode-card__copy strong {
+  font-size: 14px;
+  line-height: 1.28;
+}
+
+.totem-identification-mode-card__copy small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.totem-identification-mode-card__meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.totem-identification-mode-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 999px;
+  background: rgba(248, 250, 252, 0.95);
+  color: #475569;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.totem-identification-config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 12px;
+}
+
+.totem-identification-config-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 17px;
+  background: rgba(248, 250, 252, 0.72);
+}
+
+.totem-identification-config-card__head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.totem-identification-config-card__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-identification-config-card__head strong {
+  font-size: 14px;
+}
+
+.totem-identification-config-card__head small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-identification-next-step {
+  display: grid;
+  gap: 3px;
+  padding: 12px 13px;
+  border: 1px dashed rgba(30, 111, 255, 0.24);
+  border-radius: 14px;
+  background: rgba(239, 246, 255, 0.58);
+}
+
+.totem-identification-next-step > span {
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.totem-identification-next-step strong {
+  font-size: 12px;
+}
+
+.totem-identification-next-step small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-identification-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 14px;
+  border: 1px solid rgba(15, 23, 42, 0.065);
+  border-radius: 15px;
+  background: rgba(248, 250, 252, 0.88);
+}
+
+.totem-identification-note > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: rgba(30, 111, 255, 0.09);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.totem-identification-note > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-identification-note strong {
+  font-size: 12px;
+}
+
+.totem-identification-note small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+@media (max-width: 1100px) {
+  .totem-identification-mode-grid,
+  .totem-identification-config-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-identification-mode-card {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .totem-identification-section {
+    padding: 14px;
+  }
+
+  .totem-identification-section__head {
+    flex-direction: column;
+  }
+
+  .totem-identification-current-badge {
+    align-self: flex-start;
+  }
+}
+
+/* ============================================================
+   02D.1 - IDENTIFICACAO SIMPLIFICADA
+   Menos caixas, menos bordas e hierarquia mais leve.
+   ============================================================ */
+
+.totem-identification-simple {
+  display: grid;
+  gap: 18px;
+}
+
+.totem-identification-mode-line {
+  display: grid;
+  gap: 12px;
+}
+
+.totem-identification-mode-line__title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.totem-identification-mode-line__title > span {
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.totem-identification-mode-line__title > small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.totem-identification-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.totem-identification-mode-option {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 72px;
+  padding: 12px 16px;
+  color: #475569;
+}
+
+.totem-identification-mode-option + .totem-identification-mode-option {
+  border-left: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.totem-identification-mode-option.is-current {
+  color: #0f172a;
+  background: rgba(30, 111, 255, 0.045);
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+.totem-identification-mode-option__dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #cbd5e1;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.totem-identification-mode-option.is-current .totem-identification-mode-option__dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  box-shadow: 0 0 0 3px rgba(30, 111, 255, 0.12);
+}
+
+.totem-identification-mode-option > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-identification-mode-option strong {
+  font-size: 13px;
+}
+
+.totem-identification-mode-option small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.totem-identification-mode-option__status {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  color: var(--primary);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.totem-identification-simple__divider {
+  height: 1px;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.totem-identification-simple__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
+  gap: 0;
+}
+
+.totem-identification-simple__column {
+  min-width: 0;
+  padding-right: 22px;
+}
+
+.totem-identification-simple__column--search {
+  padding-right: 0;
+  padding-left: 22px;
+  border-left: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.totem-identification-simple__column-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.totem-identification-simple__column-head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-identification-simple__column-head strong {
+  font-size: 14px;
+}
+
+.totem-identification-simple__column-head small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.totem-identification-simple__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.totem-identification-simple__next {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.totem-identification-simple__next strong {
+  color: #334155;
+}
+
+.totem-identification-simple__footnote {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Neutraliza a sensação de blocos muito encaixotados dentro da Identificação. */
+.totem-identification-simple .totem-form-grid {
+  gap: 12px;
+}
+
+@media (max-width: 1100px) {
+  .totem-identification-simple__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-identification-simple__column {
+    padding-right: 0;
+  }
+
+  .totem-identification-simple__column--search {
+    margin-top: 18px;
+    padding-top: 18px;
+    padding-left: 0;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .totem-identification-mode-line__title {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .totem-identification-mode-line__title > small {
+    text-align: left;
+  }
+
+  .totem-identification-mode-switch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-identification-mode-option + .totem-identification-mode-option {
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    border-left: 0;
+  }
+}
+
+/* ============================================================
+   02D.2 - AJUSTE FINO DE ESPACAMENTO DA IDENTIFICACAO
+   Mantem a estrutura simplificada e adiciona apenas respiro.
+   ============================================================ */
+
+.totem-identification-mode-switch {
+  margin-bottom: 16px;
+}
+
+.totem-identification-simple__divider {
+  margin-top: 2px;
+  margin-bottom: 14px;
+}
+
+.totem-identification-simple__content {
+  padding-top: 4px;
+}
+
+.totem-identification-simple__column-head {
+  margin-top: 2px;
+  margin-bottom: 16px;
+}
+
+.totem-identification-simple__footnote {
+  margin-top: 4px;
+}
+
+/* ============================================================
+   02E - REFINAMENTO VISUAL DA ETAPA EXPERIENCIA
+   Hierarquia leve, sem card dentro de card.
+   ============================================================ */
+
+.totem-experience-editor {
+  display: grid;
+  gap: 18px;
+}
+
+.totem-experience-section {
+  display: grid;
+  gap: 14px;
+}
+
+.totem-experience-section__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.totem-experience-section__head > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.totem-experience-section__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-experience-section__head strong {
+  font-size: 14px;
+}
+
+.totem-experience-section__head small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-experience-divider {
+  height: 1px;
+  margin: 10px 0 14px;
+  background: rgba(15, 23, 42, 0.075);
+}
+
+.totem-experience-divider + .totem-experience-section {
+  padding-top: 2px;
+}
+
+.totem-experience-intro-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.6fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.totem-experience-feedback-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+}
+
+.totem-experience-feedback-field {
+  display: grid;
+  gap: 6px;
+}
+
+.totem-experience-feedback-field__type {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.totem-experience-feedback-field__type::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.totem-experience-feedback-field__type.is-processing::before {
+  background: #64748b;
+}
+
+.totem-experience-feedback-field__type.is-success::before {
+  background: #22c55e;
+}
+
+.totem-experience-feedback-field__type.is-duplicate::before {
+  background: #f59e0b;
+}
+
+.totem-experience-feedback-field__type.is-error::before {
+  background: #ef4444;
+}
+
+.totem-experience-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.totem-experience-footer-toggle {
+  padding-top: 22px;
+}
+
+.totem-experience-section--footer {
+  padding-bottom: 2px;
+}
+
+@media (max-width: 980px) {
+  .totem-experience-intro-grid,
+  .totem-experience-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-experience-footer-toggle {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .totem-experience-feedback-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============================================================
+   02F - REFINAMENTO VISUAL DA ETAPA APARENCIA
+   Organiza identidade, imagens e cores sem cards aninhados.
+   ============================================================ */
+
+.totem-appearance-editor {
+  display: grid;
+  gap: 18px;
+}
+
+.totem-appearance-section {
+  display: grid;
+  gap: 14px;
+}
+
+.totem-appearance-section__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.totem-appearance-section__head > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.totem-appearance-section__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-appearance-section__head strong {
+  font-size: 14px;
+}
+
+.totem-appearance-section__head small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-appearance-divider {
+  height: 1px;
+  margin: 10px 0 14px;
+  background: rgba(15, 23, 42, 0.075);
+}
+
+.totem-appearance-divider + .totem-appearance-section {
+  padding-top: 2px;
+}
+
+.totem-appearance-assets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.totem-appearance-assets__item {
+  min-width: 0;
+}
+
+.totem-appearance-assets__item--wide {
+  grid-column: 1 / -1;
+}
+
+.totem-appearance-color-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+
+.totem-appearance-color-group {
+  min-width: 0;
+  padding-right: 18px;
+}
+
+.totem-appearance-color-group + .totem-appearance-color-group {
+  padding-right: 18px;
+  padding-left: 18px;
+  border-left: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.totem-appearance-color-group:last-child {
+  padding-right: 0;
+}
+
+.totem-appearance-color-group__head {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.totem-appearance-color-group__head strong {
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.totem-appearance-color-group__head small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.totem-appearance-color-group__fields {
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 1080px) {
+  .totem-appearance-color-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-appearance-color-group,
+  .totem-appearance-color-group + .totem-appearance-color-group,
+  .totem-appearance-color-group:last-child {
+    padding: 0;
+    border-left: 0;
+  }
+
+  .totem-appearance-color-group + .totem-appearance-color-group {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+  }
+}
+
+@media (max-width: 720px) {
+  .totem-appearance-assets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-appearance-assets__item--wide {
+    grid-column: auto;
+  }
+}
+
+/* ============================================================
+   02G - REDESENHO VISUAL DA ETAPA ETIQUETA
+   Menos caixas, editor mais claro e preview com maior prioridade.
+   ============================================================ */
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) {
+  grid-template-columns: minmax(0, 0.98fr) minmax(440px, 1.02fr);
+  gap: 22px;
+}
+
+.totem-label-editor-card--clean {
+  min-width: 0;
+}
+
+.totem-label-editor-card--clean .ds-card-body {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+}
+
+.totem-label-clean-section {
+  display: grid;
+  gap: 14px;
+}
+
+.totem-label-clean-section__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.totem-label-clean-section__head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.totem-label-clean-section__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-label-clean-section__head strong {
+  font-size: 14px;
+}
+
+.totem-label-clean-section__head small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-label-clean-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 42px;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.totem-label-clean-divider {
+  height: 1px;
+  margin: 8px 0 12px;
+  background: rgba(15, 23, 42, 0.075);
+}
+
+.totem-label-clean-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-label-clean-options .totem-checkbox {
+  min-height: 82px;
+  margin: 0;
+  padding: 14px 14px 14px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.totem-label-clean-options .totem-checkbox + .totem-checkbox {
+  padding-left: 18px;
+  border-left: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-label-clean-options .totem-checkbox__content strong {
+  font-size: 13px;
+}
+
+.totem-label-clean-options .totem-checkbox__content small,
+.totem-label-clean-options .totem-checkbox__content span {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-label-clean-phone {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.totem-label-clean-phone > small {
+  padding-bottom: 7px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.totem-label-clean-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 0;
+  min-height: 300px;
+}
+
+.totem-label-clean-column {
+  min-width: 0;
+  padding-right: 18px;
+}
+
+.totem-label-clean-column--selected {
+  padding-right: 0;
+  padding-left: 18px;
+  border-left: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.totem-label-clean-column__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 42px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.075);
+}
+
+.totem-label-clean-column__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-label-clean-column__head strong {
+  font-size: 12px;
+}
+
+.totem-label-clean-column__head small,
+.totem-label-clean-column__head > span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.totem-label-clean-pool,
+.totem-label-clean-selected {
+  display: grid;
+  align-content: start;
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.totem-label-clean-field {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+  cursor: pointer;
+}
+
+.totem-label-clean-field input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.totem-label-clean-field__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  color: #fff;
+  background: #fff;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.totem-label-clean-field.is-selected .totem-label-clean-field__check {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.totem-label-clean-field.is-selected {
+  color: #0f172a;
+}
+
+.totem-label-clean-field.is-disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.totem-label-clean-field__copy,
+.totem-label-clean-selected-row__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.totem-label-clean-field__copy strong,
+.totem-label-clean-selected-row__copy strong {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-label-clean-field__copy small,
+.totem-label-clean-selected-row__copy small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-label-clean-selected-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: center;
+  min-height: 52px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.055);
+}
+
+.totem-label-clean-selected-row__order {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.totem-label-clean-selected-row__actions {
+  display: flex;
+  gap: 3px;
+}
+
+.totem-label-clean-selected-row__actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, 0.045);
+  color: #334155;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.totem-label-clean-selected-row__actions button:hover:not(:disabled) {
+  background: rgba(30, 111, 255, 0.09);
+  color: var(--primary);
+}
+
+.totem-label-clean-selected-row__actions button:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.totem-label-clean-selected-row__actions button.is-remove {
+  color: #b42318;
+}
+
+.totem-label-clean-empty {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+  min-height: 170px;
+  padding: 20px 4px;
+  color: var(--muted);
+}
+
+.totem-label-clean-empty--selected {
+  justify-items: center;
+  text-align: center;
+}
+
+.totem-label-clean-empty strong {
+  color: #334155;
+  font-size: 11px;
+}
+
+.totem-label-clean-empty span {
+  max-width: 280px;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.totem-label-clean-footnote {
+  margin: 0;
+  padding-top: 11px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* Preview recebe mais area e perde peso visual ao redor da etiqueta. */
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card .ds-card-body {
+  padding: 20px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card .totem-section-head {
+  margin-bottom: 12px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card .totem-section-head h2 {
+  font-size: 20px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card__meta {
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card__notice,
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card__warning {
+  gap: 2px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card__notice strong,
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card__warning strong {
+  font-size: 11px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card__notice span,
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card__warning span {
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-wrapper {
+  padding-top: 4px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card__legend {
+  margin-top: 10px;
+  font-size: 10px;
+}
+
+@media (max-width: 1180px) {
+  .totem-editor-layout:has(.totem-label-editor-card--clean) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-clean-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-clean-column {
+    padding-right: 0;
+  }
+
+  .totem-label-clean-column--selected {
+    margin-top: 18px;
+    padding-top: 18px;
+    padding-left: 0;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .totem-label-clean-options,
+  .totem-label-clean-phone {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-clean-options .totem-checkbox + .totem-checkbox {
+    padding-left: 4px;
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+    border-left: 0;
+  }
+}
+
+/* ============================================================
+   02H - REFINAMENTO VISUAL DA ETAPA IMPRESSORA
+   Configuracao primeiro, testes em fluxo e diagnostico secundario.
+   ============================================================ */
+
+.totem-printer-editor-card--clean .ds-card-body {
+  display: grid;
+  gap: 18px;
+  padding: 22px;
+}
+
+.totem-printer-clean-section {
+  display: grid;
+  gap: 14px;
+}
+
+.totem-printer-clean-section__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.totem-printer-clean-section__head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.totem-printer-clean-section__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-printer-clean-section__head strong {
+  font-size: 14px;
+}
+
+.totem-printer-clean-section__head small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.totem-printer-clean-divider {
+  height: 1px;
+  margin: 10px 0 14px;
+  background: rgba(15, 23, 42, 0.075);
+}
+
+.totem-printer-clean-state {
+  overflow: hidden;
+  max-width: 250px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #8a4b08;
+  background: #fff7ed;
+  font-size: 9px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-printer-clean-state.is-ready {
+  color: #067647;
+  background: #ecfdf3;
+}
+
+.totem-printer-clean-main {
+  display: grid;
+  gap: 14px;
+}
+
+.totem-printer-clean-name {
+  max-width: none;
+}
+
+.totem-printer-clean-name .ds-input input,
+.totem-printer-clean-name .ds-select select,
+.totem-printer-clean-name > .ds-select select {
+  min-height: 50px;
+  border-color: rgba(30, 111, 255, 0.32);
+  box-shadow: 0 0 0 3px rgba(30, 111, 255, 0.055);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.totem-printer-clean-name > span,
+.totem-printer-clean-name .ds-input-label {
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.totem-printer-clean-basics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 760px;
+}
+
+.totem-printer-clean-unc {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.totem-printer-clean-unc strong {
+  color: #334155;
+}
+
+.totem-printer-clean-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-printer-clean-action {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 6px 9px;
+  align-items: center;
+  min-width: 0;
+  padding: 14px;
+}
+
+.totem-printer-clean-action + .totem-printer-clean-action {
+  border-left: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-printer-clean-action > span {
+  display: inline-flex;
+  grid-row: 1;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.totem-printer-clean-action > div {
+  display: grid;
+  grid-row: 1;
+  gap: 2px;
+}
+
+.totem-printer-clean-action strong {
+  font-size: 11px;
+}
+
+.totem-printer-clean-action small {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.35;
+}
+
+.totem-printer-clean-action .btn {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  min-height: 34px;
+  padding-inline: 8px;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.totem-printer-clean-status {
+  display: grid;
+  gap: 12px;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-printer-clean-status__lead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.totem-printer-clean-status__lead > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-printer-clean-status__lead strong {
+  font-size: 12px;
+}
+
+.totem-printer-clean-status__lead small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.totem-printer-clean-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+}
+
+.totem-printer-clean-summary > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-left: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-printer-clean-summary > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.totem-printer-clean-summary dt {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.totem-printer-clean-summary dd {
+  overflow: hidden;
+  margin: 0;
+  color: #0f172a;
+  font-size: 10px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-printer-clean-support {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.totem-printer-clean-support > span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.totem-printer-clean-support > div {
+  display: flex;
+  gap: 6px;
+}
+
+.totem-printer-clean-support .btn {
+  min-height: 32px;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+
+.totem-printer-clean-details {
+  margin-top: 2px;
+  border-top: 1px solid rgba(15, 23, 42, 0.065);
+}
+
+.totem-printer-clean-details summary {
+  padding: 12px 0 4px;
+  color: #475569;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.totem-printer-clean-technical {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 14px;
+  padding: 12px 0;
+}
+
+.totem-printer-clean-technical > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.totem-printer-clean-technical strong {
+  color: #64748b;
+  font-size: 8px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.totem-printer-clean-technical span {
+  overflow: hidden;
+  color: #334155;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-printer-diagnostics--inside-details {
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 14px;
+}
+
+@media (max-width: 1180px) {
+  .totem-printer-clean-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .totem-printer-clean-action:nth-child(3) {
+    border-left: 0;
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+  }
+
+  .totem-printer-clean-action:nth-child(4) {
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+  }
+
+  .totem-printer-clean-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .totem-printer-clean-summary > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .totem-printer-clean-summary > div:nth-child(4) {
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+  }
+}
+
+@media (max-width: 760px) {
+  .totem-printer-clean-section__head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .totem-printer-clean-state,
+  .totem-printer-clean-section__head > .ds-badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .totem-printer-clean-basics,
+  .totem-printer-clean-steps,
+  .totem-printer-clean-summary,
+  .totem-printer-clean-technical {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-printer-clean-action + .totem-printer-clean-action,
+  .totem-printer-clean-action:nth-child(3),
+  .totem-printer-clean-action:nth-child(4) {
+    border-top: 1px solid rgba(15, 23, 42, 0.07);
+    border-left: 0;
+  }
+
+  .totem-printer-clean-summary > div,
+  .totem-printer-clean-summary > div:first-child,
+  .totem-printer-clean-summary > div:nth-child(3),
+  .totem-printer-clean-summary > div:nth-child(4) {
+    padding: 8px 0;
+    border-top: 1px solid rgba(15, 23, 42, 0.06);
+    border-left: 0;
+  }
+
+  .totem-printer-clean-summary > div:first-child {
+    border-top: 0;
+  }
+
+  .totem-printer-clean-support {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* ============================================================
+   03B - MODOS FUNCIONAIS DE IDENTIFICACAO
+   Scanner / Busca / Hibrido com campo numerico configuravel.
+   ============================================================ */
+
+.totem-identification-mode-option {
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.totem-identification-mode-option:hover {
+  background: rgba(30, 111, 255, 0.028);
+}
+
+.totem-identification-mode-option:focus-visible {
+  outline: 2px solid rgba(30, 111, 255, 0.45);
+  outline-offset: -2px;
+}
+
+.totem-identification-mode-option__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.totem-identification-simple__content.is-scanner,
+.totem-identification-simple__content.is-search {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.totem-identification-simple__content.is-scanner .totem-identification-simple__column,
+.totem-identification-simple__content.is-search .totem-identification-simple__column {
+  padding-right: 0;
+}
+
+.totem-identification-simple__column--search.is-only {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.totem-identification-search-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.totem-identification-search-field > small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.totem-identification-search-warning {
+  margin: 0 0 14px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(245, 158, 11, 0.18);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.18);
+  color: #92400e;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.totem-identification-search-warning strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #78350f;
+}
+
+.totem-identification-simple__footnote strong {
+  color: #334155;
+}
+
+/* ============================================================
+   03B.1 - PREVIEW DO ADMIN RESPEITA O MODO DE IDENTIFICACAO
+   ============================================================ */
+
+.totem-preview__manual.is-search-only {
+  width: min(100%, 470px);
+  gap: 12px;
+}
+
+.totem-preview__manual.is-search-only .totem-preview__separator {
+  margin-bottom: 2px;
+}
+
+.totem-preview__numeric-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  width: min(100%, 330px);
+  margin: 2px auto 0;
+}
+
+.totem-preview__numeric-keypad span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 11px;
+  background: rgba(248, 250, 252, 0.1);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.totem-preview__numeric-keypad span.is-action {
+  color: #bfdbfe;
+  font-size: 10px;
+}
+
+.totem-preview__search-hint {
+  color: rgba(226, 232, 240, 0.72);
+  font-size: 9px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.totem-preview:has(.totem-preview__manual.is-search-only) .totem-preview__stage {
+  gap: 15px;
+}
+
+.totem-preview:has(.totem-preview__manual.is-search-only) .totem-preview__copy {
+  max-width: 390px;
+}
+
+.totem-preview:has(.totem-preview__manual.is-search-only) .totem-preview__copy h3 {
+  font-size: clamp(26px, 2.7vw, 34px);
+}
+
+@media (max-width: 760px) {
+  .totem-preview__numeric-keypad {
+    width: min(100%, 300px);
+  }
+}
+
+/* ============================================================
+   03B.2 - PREVIEW HIBRIDO ABRE TECLADO SOMENTE AO CLICAR
+   ============================================================ */
+
+.totem-preview__manual-row .totem-preview__input {
+  width: 100%;
+  border: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.totem-preview__manual-row .totem-preview__input.is-active {
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.38);
+}
+
+.totem-preview__numeric-keypad-shell {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 330px);
+  margin: 0 auto;
+}
+
+.totem-preview__numeric-keypad-shell .totem-preview__numeric-keypad {
+  width: 100%;
+  margin: 0;
+}
+
+.totem-preview__numeric-keypad-close {
+  justify-self: end;
+  border: 0;
+  background: transparent;
+  color: #bfdbfe;
+  font: inherit;
+  font-size: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.totem-preview__keypad-callout {
+  color: rgba(191, 219, 254, 0.72);
+  font-size: 8px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* ============================================================
+   03C - CORES CONFIGURAVEIS DA BUSCA E DO TECLADO
+   ============================================================ */
+
+.totem-appearance-search-colors {
+  display: grid;
+  gap: 13px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(15, 23, 42, 0.075);
+}
+
+.totem-appearance-search-colors__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.totem-appearance-search-colors__head > div {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-appearance-search-colors__head strong {
+  font-size: 12px;
+}
+
+.totem-appearance-search-colors__head small,
+.totem-appearance-search-colors__head > span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.totem-appearance-search-colors__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.totem-preview__input {
+  background: var(--totem-preview-search-field, rgba(248, 250, 252, 0.96));
+  color: var(--totem-preview-search-text, #0f172a);
+}
+
+.totem-preview__numeric-keypad span {
+  background: var(--totem-preview-keypad-key, rgba(248, 250, 252, 0.96));
+  color: var(--totem-preview-keypad-text, #0f172a);
+}
+
+.totem-preview__numeric-keypad span.is-action {
+  color: var(--totem-preview-keypad-action, #2563eb);
+}
+
+.totem-preview__manual-row .totem-preview__input.is-active {
+  box-shadow: inset 0 0 0 2px var(--totem-preview-keypad-action, #2563eb);
+}
+
+@media (max-width: 980px) {
+  .totem-appearance-search-colors__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .totem-appearance-search-colors__head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .totem-appearance-search-colors__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============================================================
+   04A - FUNDACAO DO EDITOR FISICO DA ETIQUETA
+   Guias em milimetros e margem segura apenas no preview.
+   ============================================================ */
+
+.totem-label-preview-card__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.totem-label-preview-card__toolbar .totem-label-preview-card__meta {
+  margin-bottom: 0;
+}
+
+.totem-label-guides-toggle {
+  flex: 0 0 auto;
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  border-radius: 9px;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.totem-label-guides-toggle:hover {
+  border-color: rgba(30, 111, 255, 0.35);
+  color: var(--primary);
+}
+
+.totem-label-guides-toggle.is-active {
+  border-color: rgba(30, 111, 255, 0.26);
+  background: rgba(30, 111, 255, 0.065);
+  color: var(--primary);
+}
+
+.totem-label-canvas {
+  position: relative;
+  overflow: hidden;
+}
+
+.totem-label-canvas__physical-guides {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(37, 99, 235, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.12) 1px, transparent 1px);
+  background-size:
+    var(--totem-label-grid-step, 18.8976px) var(--totem-label-grid-step, 18.8976px),
+    var(--totem-label-grid-step, 18.8976px) var(--totem-label-grid-step, 18.8976px);
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.24);
+}
+
+.totem-label-canvas__safe-area {
+  position: absolute;
+  inset: var(--totem-label-safe-inset, 7.559px);
+  border: 1px dashed rgba(234, 88, 12, 0.56);
+  border-radius: 3px;
+}
+
+.totem-label-canvas__guide-label {
+  position: absolute;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #fff;
+  font-size: 7px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.totem-label-canvas__guide-label.is-origin {
+  top: 3px;
+  left: 3px;
+}
+
+.totem-label-canvas__guide-label.is-size {
+  right: 3px;
+  bottom: 3px;
+}
+
+.totem-label-canvas__guide-label.is-safe {
+  top: calc(var(--totem-label-safe-inset, 7.559px) + 3px);
+  right: calc(var(--totem-label-safe-inset, 7.559px) + 3px);
+  background: rgba(154, 52, 18, 0.82);
+}
+
+.totem-label-preview-card__legend {
+  display: grid;
+  gap: 3px;
+}
+
+.totem-label-preview-card__legend small {
+  color: #64748b;
+  font-size: 9px;
+}
+
+@media (max-width: 760px) {
+  .totem-label-preview-card__toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* ============================================================
+   04B - EDITOR DE POSICAO LIVRE EM MILIMETROS
+   Sandbox visual: arraste, X/Y, largura/altura, snap e area segura.
+   ============================================================ */
+
+.totem-label-preview-card__toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.totem-label-canvas.has-free-editor .totem-label-canvas__physical-guides {
+  z-index: 40;
+}
+
+.totem-label-canvas__free-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
+
+.totem-label-editor-element {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.88);
+  color: #111827;
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.totem-label-editor-element:hover {
+  border-color: rgba(37, 99, 235, 0.55);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.12);
+}
+
+.totem-label-editor-element:active {
+  cursor: grabbing;
+}
+
+.totem-label-editor-element.is-selected {
+  z-index: 35;
+  border: 1.5px solid #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+}
+
+.totem-label-editor-element__badge {
+  position: absolute;
+  top: -13px;
+  left: 0;
+  padding: 2px 4px;
+  border-radius: 4px 4px 4px 0;
+  background: #2563eb;
+  color: #fff;
+  font-size: 6px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.totem-label-editor-element__logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.totem-label-editor-element__logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.totem-label-editor-element__title {
+  width: 100%;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.08;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-label-editor-element__field {
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-width: 0;
+  line-height: 1.05;
+  text-align: left;
+}
+
+.totem-label-editor-element__field small,
+.totem-label-editor-element__field strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-label-editor-element__field small {
+  color: #64748b;
+  font-size: 6px;
+  font-weight: 700;
+}
+
+.totem-label-editor-element__field strong {
+  color: #111827;
+  font-size: 8px;
+  font-weight: 850;
+}
+
+.totem-label-editor-element__qr {
+  width: 100%;
+  height: 100%;
+}
+
+.totem-label-editor-element__qr .totem-label-canvas__qr-grid {
+  width: 100%;
+  height: 100%;
+}
+
+.totem-label-position-editor {
+  display: grid;
+  gap: 13px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(15, 23, 42, 0.075);
+}
+
+.totem-label-position-editor__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.totem-label-position-editor__head > div:first-child {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-label-position-editor__head strong {
+  font-size: 12px;
+}
+
+.totem-label-position-editor__head small {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.totem-label-position-editor__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.totem-label-position-editor__actions > button {
+  min-height: 31px;
+  padding: 6px 9px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.totem-label-snap-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #475569;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.totem-label-snap-toggle input {
+  accent-color: var(--primary);
+}
+
+.totem-label-position-editor__body {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 2fr);
+  gap: 12px 16px;
+  align-items: end;
+}
+
+.totem-label-position-editor__select {
+  display: grid;
+  gap: 5px;
+}
+
+.totem-label-position-editor__select > span,
+.totem-label-position-editor__metrics label > span {
+  color: #475569;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.totem-label-position-editor__select select {
+  min-height: 38px;
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 9px;
+  background: #fff;
+  color: #0f172a;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 10px;
+}
+
+.totem-label-position-editor__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.totem-label-position-editor__metrics label {
+  display: grid;
+  gap: 5px;
+}
+
+.totem-label-position-editor__metrics label > div {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 9px;
+  background: #fff;
+}
+
+.totem-label-position-editor__metrics input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  padding: 0 8px;
+  color: #0f172a;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.totem-label-position-editor__metrics b {
+  padding-right: 8px;
+  color: #94a3b8;
+  font-size: 8px;
+}
+
+.totem-label-position-editor__status {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.totem-label-position-editor__status span {
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.045);
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 750;
+}
+
+@media (max-width: 900px) {
+  .totem-label-position-editor__head {
+    flex-direction: column;
+  }
+
+  .totem-label-position-editor__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-position-editor__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .totem-label-position-editor__status {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .totem-label-preview-card__toolbar-actions,
+  .totem-label-position-editor__actions {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .totem-label-position-editor__metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============================================================
+   04B.1 - TAMANHOS PRE-DEFINIDOS
+   Remove largura/altura livres do editor para evitar resize instavel.
+   ============================================================ */
+
+.totem-label-position-editor__metrics.is-preset-size {
+  grid-template-columns:
+    minmax(82px, 0.7fr)
+    minmax(82px, 0.7fr)
+    minmax(180px, 1.55fr)
+    minmax(120px, 1fr);
+}
+
+.totem-label-position-editor__size-preset {
+  display: grid;
+  gap: 5px;
+}
+
+.totem-label-position-editor__size-preset > span,
+.totem-label-position-editor__current-size > span {
+  color: #475569;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.totem-label-position-editor__size-preset select {
+  min-height: 38px;
+  width: 100%;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  border-radius: 9px;
+  background: #fff;
+  color: #0f172a;
+  padding: 0 9px;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.totem-label-position-editor__current-size {
+  display: grid;
+  gap: 5px;
+}
+
+.totem-label-position-editor__current-size strong {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.035);
+  color: #334155;
+  font-size: 9px;
+  font-weight: 850;
+}
+
+@media (max-width: 980px) {
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============================================================
+   04B.2 - CORRIGIR CORTE DO EDITOR + QR REALMENTE MAIOR
+   ============================================================ */
+
+.totem-label-position-editor,
+.totem-label-position-editor__body,
+.totem-label-position-editor__metrics,
+.totem-label-position-editor__size-preset {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.totem-label-position-editor__body {
+  grid-template-columns: minmax(150px, 0.75fr) minmax(0, 2fr);
+  overflow: hidden;
+}
+
+.totem-label-position-editor__metrics.is-preset-size {
+  grid-template-columns:
+    minmax(72px, 0.55fr)
+    minmax(72px, 0.55fr)
+    minmax(190px, 1.7fr);
+  width: 100%;
+  min-width: 0;
+}
+
+.totem-label-position-editor__size-preset select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+
+.totem-label-position-editor__size-preset small {
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.totem-label-position-editor__current-size {
+  display: none;
+}
+
+.totem-label-position-editor__select select,
+.totem-label-position-editor__metrics input {
+  min-width: 0;
+}
+
+.totem-label-editor-element.is-qr {
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.totem-label-editor-element.is-qr .totem-label-editor-element__qr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.totem-label-editor-element.is-qr .totem-label-canvas__qr-grid {
+  width: 100%;
+  height: 100%;
+  min-width: 100%;
+  min-height: 100%;
+}
+
+@media (max-width: 1180px) {
+  .totem-label-position-editor__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns:
+      repeat(2, minmax(90px, 0.55fr))
+      minmax(220px, 1.5fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .totem-label-position-editor__size-preset {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 520px) {
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-position-editor__size-preset {
+    grid-column: auto;
+  }
+}
+
+/* ============================================================
+   04B.3 - CAMPOS DE TEXTO AUMENTAM FONTE, NAO LARGURA
+   ============================================================ */
+
+.totem-label-editor-element__title {
+  font-size: inherit;
+  line-height: 1.02;
+}
+
+.totem-label-editor-element__field small {
+  font-size: var(--editor-field-label-size, 6px);
+  line-height: 1;
+}
+
+.totem-label-editor-element__field strong {
+  font-size: var(--editor-field-font-size, 8px);
+  line-height: 1.02;
+}
+
+.totem-label-position-editor__size-preset.is-font-preset select {
+  border-color: rgba(37, 99, 235, 0.28);
+  background: rgba(239, 246, 255, 0.34);
+}
+
+.totem-label-position-editor__size-preset.is-font-preset small {
+  color: #2563eb;
+}
+
+.totem-label-editor-element.is-title,
+.totem-label-editor-element.is-field {
+  overflow: hidden;
+}
+
+.totem-label-editor-element.is-title.is-selected,
+.totem-label-editor-element.is-field.is-selected {
+  overflow: visible;
+}
+
+.totem-label-editor-element__title,
+.totem-label-editor-element__field strong,
+.totem-label-editor-element__field small {
+  max-width: 100%;
+}
+
+/* ============================================================
+   04C - PERSISTENCIA DO LAYOUT DO EDITOR
+   Ao sair do editor, o layout personalizado continua no preview.
+   ============================================================ */
+
+.totem-label-canvas.is-free-preview .totem-label-editor-element {
+  pointer-events: none;
+  cursor: default;
+  border-color: transparent;
+  box-shadow: none;
+  outline: 0;
+}
+
+.totem-label-canvas.is-free-preview .totem-label-editor-element:hover {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.totem-label-canvas.is-free-preview .totem-label-editor-element__badge {
+  display: none;
+}
+
+.totem-label-canvas.is-free-preview .totem-label-canvas__free-layer {
+  z-index: 15;
+}
+
+.totem-label-canvas.is-free-preview .totem-label-canvas__physical-guides {
+  z-index: 20;
+}
+
+/* ============================================================
+   04D - TEXTO ADAPTATIVO / PROTECAO AUTOMATICA CONTRA QR
+   ============================================================ */
+
+.totem-label-editor-element.is-title,
+.totem-label-editor-element.is-field {
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.totem-label-editor-element__title {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.totem-label-editor-element__field {
+  align-content: start;
+  justify-content: stretch;
+  padding: 1px;
+}
+
+.totem-label-editor-element__field small,
+.totem-label-editor-element__field strong {
+  overflow: visible;
+  max-width: 100%;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.totem-label-editor-element__field strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.totem-label-editor-element.is-auto-adjusted {
+  border-color: rgba(14, 165, 233, 0.38);
+}
+
+.totem-label-editor-element.is-auto-adjusted.is-selected {
+  border-color: #0284c7;
+  box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.18);
+}
+
+.totem-label-editor-element__badge.is-auto {
+  background: #0284c7;
+}
+
+.totem-label-editor-element.has-auto-overflow {
+  border-color: rgba(234, 88, 12, 0.62);
+}
+
+.totem-label-canvas.is-free-preview .totem-label-editor-element.is-auto-adjusted,
+.totem-label-canvas.is-free-preview .totem-label-editor-element.has-auto-overflow {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+
+
+/* ============================================================
+   04D.2 - ALINHAMENTO DO TITULO DO EVENTO
+   ============================================================ */
+
+.totem-label-position-editor__size-preset.is-align-preset select,
+.totem-label-position-editor__size-preset.is-align-action button {
+  border-color: rgba(37, 99, 235, 0.22);
+  background: rgba(239, 246, 255, 0.26);
+}
+
+.totem-label-position-editor__size-preset.is-align-action {
+  align-content: start;
+}
+
+.totem-label-position-editor__quick-action {
+  min-height: 38px;
+  width: 100%;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  border-radius: 9px;
+  background: rgba(239, 246, 255, 0.32);
+  color: #1d4ed8;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.totem-label-position-editor__quick-action:hover {
+  border-color: rgba(37, 99, 235, 0.38);
+  background: rgba(219, 234, 254, 0.55);
+  color: #1e40af;
+}
+
+.totem-label-position-editor__quick-action:active {
+  background: rgba(191, 219, 254, 0.6);
+}
+
+
+/* ============================================================
+   04D.3 - CORRIGIR ALINHAMENTO DO TITULO E ORGANIZACAO DO EDITOR
+   ============================================================ */
+
+/* O grid volta a ter somente X, Y e Fonte/Tamanho. */
+.totem-label-position-editor__metrics.is-preset-size {
+  grid-template-columns:
+    minmax(82px, 0.55fr)
+    minmax(82px, 0.55fr)
+    minmax(220px, 1.7fr);
+}
+
+/* A regra do 04D usava stretch nos textos; o alinhamento vertical agora
+   e controlado pelo eixo correto via style inline do elemento. */
+.totem-label-editor-element.is-title,
+.totem-label-editor-element.is-field {
+  justify-content: flex-start;
+}
+
+.totem-label-editor-element__title {
+  align-self: auto;
+}
+
+.totem-label-title-alignment {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding: 10px 0 2px;
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-label-title-alignment__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+}
+
+.totem-label-title-alignment__copy strong {
+  color: #0f172a;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+.totem-label-title-alignment__copy small {
+  color: #64748b;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.totem-label-title-alignment__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.totem-label-title-alignment__actions button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font: inherit;
+  font-size: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.totem-label-title-alignment__actions button:hover {
+  border-color: rgba(37, 99, 235, 0.36);
+  color: #1d4ed8;
+}
+
+.totem-label-title-alignment__actions button.is-primary {
+  border-color: rgba(37, 99, 235, 0.3);
+  background: rgba(37, 99, 235, 0.075);
+  color: #1d4ed8;
+}
+
+@media (max-width: 980px) {
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: repeat(2, minmax(90px, 0.55fr));
+  }
+
+  .totem-label-position-editor__size-preset {
+    grid-column: 1 / -1;
+  }
+
+  .totem-label-title-alignment {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .totem-label-title-alignment__actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-title-alignment__actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-title-alignment__actions button {
+    width: 100%;
+  }
+}
+
+
+/* ============================================================
+   05F - RASCUNHO / PREVIEW / PUBLICAR NO TOTEM
+   ============================================================ */
+
+.totem-header__publication-note {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.totem-header__publish-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.totem-header__publish-actions .btn {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .totem-header__publish-actions {
+    width: 100%;
+  }
+
+  .totem-header__publish-actions .btn {
+    flex: 1 1 0;
+  }
+}
+
+
+/* ============================================================
+   08A - MULTIPLOS CAMPOS NUMERICOS NA BUSCA DO TOTEM
+   ============================================================ */
+.totem-identification-search-fields {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.totem-identification-search-fields__head {
+  display: grid;
+  gap: 3px;
+}
+
+.totem-identification-search-fields__head > span {
+  color: #0f172a;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.totem-identification-search-fields__head > small,
+.totem-identification-search-fields__status {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.totem-identification-search-fields__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.totem-identification-search-field-option {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  min-height: 52px;
+  padding: 9px 10px;
+  border: 1px solid rgba(15, 23, 42, 0.10);
+  border-radius: 10px;
+  background: #fff;
+  color: #334155;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+
+.totem-identification-search-field-option:hover {
+  border-color: rgba(30, 111, 255, 0.35);
+  background: rgba(30, 111, 255, 0.025);
+}
+
+.totem-identification-search-field-option.is-selected {
+  border-color: rgba(30, 111, 255, 0.48);
+  background: rgba(30, 111, 255, 0.055);
+  box-shadow: inset 0 0 0 1px rgba(30, 111, 255, 0.08);
+}
+
+.totem-identification-search-field-option__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.totem-identification-search-field-option.is-selected .totem-identification-search-field-option__check {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.totem-identification-search-field-option__copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.totem-identification-search-field-option__copy strong {
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-identification-search-field-option__copy small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.totem-identification-search-fields__status.is-warning {
+  color: #b45309;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .totem-identification-search-fields__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ============================================================
+   09E - FONTE LIVRE E AMPLIADA NO EDITOR DE ETIQUETA
+   ============================================================ */
+.totem-label-position-editor__font-custom {
+  display: grid;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.totem-label-position-editor__font-custom > span {
+  color: #475569;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.totem-label-position-editor__font-custom > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+}
+
+.totem-label-position-editor__font-custom input {
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid rgba(37, 99, 235, 0.32);
+  border-radius: 9px;
+  background: #fff;
+  color: #0f172a;
+  padding: 0 9px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.totem-label-position-editor__font-custom b {
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 850;
+}
+
+.totem-label-position-editor__font-hint {
+  color: #64748b !important;
+  font-size: 8px !important;
+  line-height: 1.4 !important;
+}
+
+/* ============================================================
+   10A - ESTILO DO CABEÇALHO E TAMANHO FIXO DA LOGO
+   ============================================================ */
+.totem-header-style-editor {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.totem-header-style-editor__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.totem-header-style-editor__head > div {
+  display: grid;
+  gap: 3px;
+}
+
+.totem-header-style-editor__head strong {
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.totem-header-style-editor__head small {
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.totem-header-style-editor__head > span {
+  color: #2563eb;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.totem-header-style-editor__modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.totem-header-style-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  min-height: 78px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 13px;
+  background: #fff;
+  padding: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.totem-header-style-card.is-current {
+  border-color: rgba(37, 99, 235, 0.62);
+  background: rgba(239, 246, 255, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.1);
+}
+
+.totem-header-style-card__mark {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border: 2px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.totem-header-style-card.is-current .totem-header-style-card__mark {
+  border: 5px solid #2563eb;
+}
+
+.totem-header-style-card > span:nth-child(2) {
+  display: grid;
+  gap: 4px;
+}
+
+.totem-header-style-card strong {
+  color: #0f172a;
+  font-size: 11px;
+}
+
+.totem-header-style-card small {
+  color: #64748b;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.totem-header-style-card b {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  color: #2563eb;
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.totem-header-logo-size {
+  display: grid;
+  gap: 10px;
+  padding: 13px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  border-radius: 13px;
+  background: rgba(248, 250, 252, 0.82);
+}
+
+.totem-header-logo-size > div:first-child {
+  display: grid;
+  gap: 3px;
+}
+
+.totem-header-logo-size > div:first-child strong {
+  color: #0f172a;
+  font-size: 11px;
+}
+
+.totem-header-logo-size > div:first-child small {
+  color: #64748b;
+  font-size: 9px;
+}
+
+.totem-header-logo-size__options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.totem-header-logo-size__options button {
+  display: grid;
+  gap: 3px;
+  min-height: 58px;
+  padding: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.totem-header-logo-size__options button.is-current {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.totem-header-logo-size__options strong {
+  color: #0f172a;
+  font-size: 10px;
+}
+
+.totem-header-logo-size__options small {
+  color: #64748b;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.totem-header-logo-size__warning {
+  margin: 0;
+  border-radius: 9px;
+  background: #fff7ed;
+  color: #9a3412;
+  padding: 8px 10px;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.totem-preview__header.is-logo-highlight {
+  position: relative;
+  justify-content: center;
+}
+
+.totem-preview__header.is-logo-highlight .totem-preview__brand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  justify-content: center;
+  width: min(58%, 180px);
+}
+
+.totem-preview__header.is-logo-highlight .totem-preview__brand img {
+  width: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.totem-preview__header.is-logo-highlight .totem-preview__status {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+}
+
+.totem-preview__header.is-logo-highlight.size-small {
+  min-height: 48px;
+}
+
+.totem-preview__header.is-logo-highlight.size-small .totem-preview__brand img {
+  height: 30px;
+}
+
+.totem-preview__header.is-logo-highlight.size-medium {
+  min-height: 60px;
+}
+
+.totem-preview__header.is-logo-highlight.size-medium .totem-preview__brand img {
+  height: 40px;
+}
+
+.totem-preview__header.is-logo-highlight.size-large {
+  min-height: 72px;
+}
+
+.totem-preview__header.is-logo-highlight.size-large .totem-preview__brand img {
+  height: 50px;
+}
+
+.totem-preview__header.is-logo-highlight.size-xlarge {
+  min-height: 84px;
+}
+
+.totem-preview__header.is-logo-highlight.size-xlarge .totem-preview__brand img {
+  height: 60px;
+}
+
+@media (max-width: 760px) {
+  .totem-header-style-editor__modes,
+  .totem-header-logo-size__options {
+    grid-template-columns: 1fr;
+  }
+
+  .totem-header-style-editor__head {
+    display: grid;
+  }
+}
+
+/* ============================================================
+   10B - PREVIEW DO CABEÇALHO REFINADO
+   ============================================================ */
+.totem-preview__header.is-logo-highlight {
+  box-sizing: border-box;
+  padding-block: 5px;
+  overflow: hidden;
+}
+
+.totem-preview__header.is-logo-highlight .totem-preview__brand {
+  width: min(52%, 170px);
+}
+
+.totem-preview__header.is-logo-highlight .totem-preview__status {
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  color: #0f172a;
+  background: rgba(15, 23, 42, 0.07);
+  border: 1px solid rgba(15, 23, 42, 0.10);
+}
+
+.totem-preview__header.is-logo-highlight .totem-preview__status strong {
+  color: #0f172a;
+  font-size: 8px;
+}
+
+.totem-preview__header.is-logo-highlight.size-small {
+  min-height: 40px;
+}
+
+.totem-preview__header.is-logo-highlight.size-small .totem-preview__brand img {
+  height: 23px;
+}
+
+.totem-preview__header.is-logo-highlight.size-medium {
+  min-height: 48px;
+}
+
+.totem-preview__header.is-logo-highlight.size-medium .totem-preview__brand img {
+  height: 31px;
+}
+
+.totem-preview__header.is-logo-highlight.size-large {
+  min-height: 57px;
+}
+
+.totem-preview__header.is-logo-highlight.size-large .totem-preview__brand img {
+  height: 40px;
+}
+
+.totem-preview__header.is-logo-highlight.size-xlarge {
+  min-height: 67px;
+}
+
+.totem-preview__header.is-logo-highlight.size-xlarge .totem-preview__brand img {
+  height: 49px;
+}
+
+/* ============================================================
+   10C - PREVIEW: FUNDO DO CABEÇALHO x FUNDO DA LOGO
+   ============================================================ */
+.totem-preview__header.is-logo-highlight .totem-preview__brand {
+  width: auto;
+  max-width: min(52%, 170px);
+  box-sizing: border-box;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: var(--totem-preview-logo-surface, #ffffff);
+  box-shadow:
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 3px 9px rgba(15, 23, 42, 0.06);
+}
+
+.totem-preview__header.is-logo-highlight .totem-preview__brand img {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+/* ============================================================
+   10D - PREVIEW SEM FUNDO INDEPENDENTE DA LOGO
+   ============================================================ */
+.totem-preview__header.is-logo-highlight .totem-preview__brand {
+  width: min(52%, 170px);
+  max-width: min(52%, 170px);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.totem-preview__header.is-logo-highlight .totem-preview__brand img {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+/* ============================================================
+   11B - VISIBILIDADE DOS ELEMENTOS DA ETIQUETA
+   ============================================================ */
+.totem-label-visibility-panel {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0 16px;
+  padding: 14px;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: 14px;
+  background: rgba(248, 250, 252, 0.86);
+}
+
+.totem-label-visibility-panel__head > div {
+  display: grid;
+  gap: 3px;
+}
+
+.totem-label-visibility-panel__head strong {
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.totem-label-visibility-panel__head small {
+  color: #64748b;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.totem-label-visibility-panel__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.totem-label-visibility-panel__tip {
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.totem-label-clean-selected-row__label-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 7px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.totem-label-clean-selected-row__label-toggle input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: #2563eb;
+}
+
+@media (max-width: 900px) {
+  .totem-label-visibility-panel__options {
+    grid-template-columns: 1fr;
+  }
+
+  .totem-label-clean-selected-row__label-toggle {
+    justify-self: start;
+  }
+}
+
+/* ============================================================
+   11C - ALINHAMENTO HORIZONTAL/VERTICAL DOS TEXTOS DA ETIQUETA
+   ============================================================ */
+.totem-label-text-alignment {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: 12px;
+  background: rgba(248, 250, 252, 0.9);
+}
+
+.totem-label-text-alignment__copy {
+  display: grid;
+  gap: 2px;
+}
+
+.totem-label-text-alignment__copy strong {
+  color: #0f172a;
+  font-size: 11px;
+}
+
+.totem-label-text-alignment__copy small {
+  color: #64748b;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.totem-label-text-alignment__row {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+
+.totem-label-text-alignment__row > span {
+  color: #475569;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.totem-label-text-alignment__row > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.totem-label-text-alignment__row button {
+  min-height: 32px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 8px;
+  background: #fff;
+  color: #475569;
+  font-size: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.totem-label-text-alignment__row button.is-current {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+  box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.08);
+}
+
+@media (max-width: 720px) {
+  .totem-label-text-alignment__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   11C.1 - CENTRALIZAÇÃO REAL NA ETIQUETA + RÓTULOS GLOBAIS
+   ============================================================ */
+.totem-label-text-alignment__full-center {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid #2563eb;
+  border-radius: 9px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 9px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.totem-label-text-alignment__full-center:hover {
+  background: #dbeafe;
+}
+
+.totem-label-text-alignment__full-center-hint {
+  margin-top: -4px;
+  color: #64748b;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.totem-label-clean-selected-row__label-toggle input:disabled + span,
+.totem-label-clean-selected-row__label-toggle:has(input:disabled) {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+
+
+/* ============================================================
+   12B4 - COMPOSICAO HARMONICA DA ETAPA ETIQUETA
+   Corrige espacos mortos, colunas fantasmas e excesso de caixas.
+   ============================================================ */
+
+/* Mantem a previa/editor visivel enquanto a configuracao da esquerda
+   continua descendo. Isso elimina a grande area vazia da coluna direita. */
+@media (min-width: 1181px) {
+  .totem-editor-layout:has(.totem-label-editor-card--clean) .totem-editor-preview {
+    position: sticky;
+    top: 88px;
+    align-self: start;
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-right: 3px;
+  }
+}
+
+/* O editor de posicao tinha quatro colunas reservadas para apenas tres
+   controles em varios elementos. Aqui removemos a coluna vazia. */
+.totem-label-position-editor__body {
+  grid-template-columns: minmax(150px, 0.62fr) minmax(0, 2.38fr);
+  gap: 14px 16px;
+  align-items: start;
+}
+
+.totem-label-position-editor__metrics.is-preset-size {
+  grid-template-columns:
+    minmax(72px, 0.42fr)
+    minmax(72px, 0.42fr)
+    minmax(230px, 2.16fr);
+  gap: 10px;
+}
+
+/* Alinhamento e status passam a usar a largura inteira, em vez de
+   ficarem presos na primeira coluna e deixarem o restante em branco. */
+.totem-label-text-alignment,
+.totem-label-title-alignment,
+.totem-label-position-editor__status {
+  grid-column: 1 / -1;
+}
+
+/* Menos "caixa dentro de caixa" no editor de alinhamento. */
+.totem-label-text-alignment {
+  margin-top: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 0;
+  background: transparent;
+}
+
+.totem-label-text-alignment__row {
+  grid-template-columns: 92px minmax(0, 1fr);
+}
+
+.totem-label-text-alignment__row button,
+.totem-label-text-alignment__full-center {
+  border-radius: 9px;
+  box-shadow: none;
+}
+
+/* Informacoes tecnicas deixam de parecer uma sequencia de chips soltos. */
+.totem-label-position-editor__status {
+  gap: 5px 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.totem-label-position-editor__status span {
+  position: relative;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #64748b;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.totem-label-position-editor__status span:not(:last-child)::after {
+  content: "•";
+  margin-left: 12px;
+  color: #cbd5e1;
+}
+
+/* O bloco de visibilidade vira uma lista unica e leve; o container
+   principal faz o agrupamento visual, sem tres cartoes independentes. */
+.totem-label-visibility-panel {
+  box-shadow: none;
+}
+
+.totem-label-visibility-panel__head {
+  padding-bottom: 3px;
+}
+
+.totem-label-visibility-panel__head strong {
+  font-size: 13px;
+}
+
+.totem-label-visibility-panel__head small {
+  font-size: 10px;
+}
+
+.totem-label-visibility-panel__options .totem-checkbox--feature:last-child {
+  border-bottom: 0 !important;
+}
+
+.totem-label-visibility-panel__options .totem-checkbox__content strong {
+  font-size: 13px !important;
+}
+
+.totem-label-visibility-panel__options .totem-checkbox__content small {
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+/* Lista de campos mais compacta: menos altura artificial e mais ritmo. */
+.totem-label-clean-columns {
+  min-height: 0;
+}
+
+.totem-label-clean-pool,
+.totem-label-clean-selected {
+  max-height: none;
+}
+
+.totem-label-clean-field,
+.totem-label-clean-selected-row {
+  min-height: 44px;
+}
+
+@media (max-width: 1180px) {
+  .totem-label-position-editor__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .totem-label-position-editor__size-preset {
+    grid-column: 1 / -1;
+  }
+}
+
+
+/* ============================================================
+   12B5 - ETIQUETA EM FLUXO VERTICAL, SEM SCROLL INTERNO
+   A etapa Etiqueta deixa de forcar duas colunas principais.
+   ============================================================ */
+
+/* Uma unica coluna principal para a etapa Etiqueta. */
+.totem-editor-layout:has(.totem-label-editor-card--clean) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 18px;
+  align-items: start;
+}
+
+/* Faz os filhos do editor principal participarem diretamente do grid,
+   permitindo colocar a previa entre o titulo da etapa e a configuracao. */
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-editor-main {
+  display: contents;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-editor-section-heading {
+  order: 1;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-editor-preview {
+  order: 2;
+  position: static !important;
+  top: auto !important;
+  align-self: stretch;
+  width: 100%;
+  max-width: none;
+  max-height: none !important;
+  overflow: visible !important;
+  overscroll-behavior: auto;
+  padding-right: 0;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-editor-card--clean {
+  order: 3;
+  width: 100%;
+  min-width: 0;
+}
+
+/* O preview usa toda a largura do fluxo, mas o papel continua com
+   proporcao real e centralizado, sem crescer de forma artificial. */
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card {
+  width: 100%;
+  max-width: none;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card .ds-card-body {
+  padding: 20px 22px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-wrapper,
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-position-editor {
+  width: 100%;
+  max-width: none;
+}
+
+/* Editor de posicao sem altura propria e sem rolagem interna. */
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-position-editor {
+  overflow: visible;
+}
+
+/* Em telas largas, damos mais espaco aos controles sem criar colunas vazias. */
+@media (min-width: 1181px) {
+  .totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-position-editor__body {
+    grid-template-columns: minmax(180px, 0.52fr) minmax(0, 2.48fr);
+  }
+
+  .totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: minmax(90px, 0.42fr) minmax(90px, 0.42fr) minmax(280px, 2.16fr);
+  }
+}
+
+/* O aviso inferior da previa fica discreto para nao parecer outro card principal. */
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-editor-preview__hint {
+  margin-top: 10px;
+}
+
+/* Mantem somente a rolagem natural da pagina. */
+html:has(.totem-page),
+body:has(.totem-page),
+#root:has(.totem-page),
+.app-main:has(.totem-page),
+.app-content.container:has(.totem-page) {
+  overscroll-behavior-y: auto;
+}
+
+
+/* ============================================================
+   12B6 - ORDEM NATURAL DA ETIQUETA + PREVIEW POR ULTIMO
+   Preview volta para o final da etapa, padrao junto da previa,
+   secao 02 mais enxuta e lista "Na etiqueta" sem quebra.
+   ============================================================ */
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 18px;
+  align-items: start;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-editor-main {
+  display: grid !important;
+  gap: 16px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-editor-preview {
+  position: static !important;
+  top: auto !important;
+  order: 2;
+  width: 100%;
+  max-width: none;
+  gap: 14px;
+}
+
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-card,
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-label-preview-defaults,
+.totem-editor-layout:has(.totem-label-editor-card--clean) .totem-editor-preview__hint {
+  width: 100%;
+  max-width: 1024px;
+  margin-inline: auto;
+}
+
+.totem-label-preview-defaults {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.totem-label-preview-defaults__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.totem-label-preview-defaults__head > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(30, 111, 255, 0.08);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.totem-label-preview-defaults__head > div {
+  display: grid;
+  gap: 3px;
+}
+
+.totem-label-preview-defaults__head strong {
+  font-size: 14px;
+}
+
+.totem-label-preview-defaults__head small,
+.totem-label-preview-defaults__status {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.totem-label-preview-defaults__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.totem-label-preview-defaults__status {
+  margin: 0;
+}
+
+.totem-label-visibility-panel {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  gap: 10px !important;
+}
+
+.totem-label-visibility-panel__options {
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-label-visibility-panel__options .totem-checkbox {
+  min-height: 0 !important;
+  padding: 12px 0 12px 2px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.totem-label-visibility-panel__options .totem-checkbox + .totem-checkbox {
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-label-visibility-panel__tip {
+  padding: 6px 0 0 !important;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: 10px !important;
+}
+
+.totem-label-clean-selected-row {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 10px;
+}
+
+.totem-label-clean-selected-row__copy {
+  min-width: 0;
+}
+
+.totem-label-clean-selected-row__label-toggle {
+  justify-self: end;
+}
+
+.totem-label-clean-selected-row__actions {
+  justify-self: end;
+}
+
+@media (max-width: 900px) {
+  .totem-label-clean-selected-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .totem-label-clean-selected-row__label-toggle {
+    grid-column: 2 / 3;
+    justify-self: start;
+    margin-top: 4px;
+  }
+
+  .totem-label-clean-selected-row__actions {
+    grid-column: 3 / 4;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  .totem-label-preview-defaults__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+
+/* ============================================================
+   12B7.1 - 02 NO MESMO ESTILO DO 01 + EDITOR ALINHADO
+   Mantem o 01 como estava e faz apenas o 02 seguir o mesmo padrão.
+   O editor de posição recebe alinhamento e acabamento visual melhor.
+   ============================================================ */
+
+.totem-label-visibility-panel {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  gap: 10px !important;
+}
+
+.totem-label-visibility-panel__head {
+  padding-bottom: 2px;
+}
+
+.totem-label-visibility-panel__head strong {
+  font-size: 13px;
+}
+
+.totem-label-visibility-panel__head small {
+  font-size: 10px;
+}
+
+.totem-label-visibility-panel__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgba(15, 23, 42, 0.07);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.totem-label-visibility-panel__options .totem-checkbox {
+  min-height: 82px !important;
+  margin: 0;
+  padding: 14px 14px 14px 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.totem-label-visibility-panel__options .totem-checkbox:nth-child(even) {
+  padding-left: 18px !important;
+  border-left: 1px solid rgba(15, 23, 42, 0.07) !important;
+}
+
+.totem-label-visibility-panel__options .totem-checkbox:nth-child(3) {
+  grid-column: 1 / -1;
+  padding-left: 4px !important;
+  border-left: 0 !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
+}
+
+.totem-label-visibility-panel__options .totem-checkbox__content strong {
+  font-size: 13px !important;
+}
+
+.totem-label-visibility-panel__options .totem-checkbox__content small,
+.totem-label-visibility-panel__options .totem-checkbox__content span {
+  color: var(--muted);
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+
+.totem-label-visibility-panel__tip {
+  padding: 6px 0 0 !important;
+  margin: 0;
+  background: transparent !important;
+  color: var(--muted) !important;
+  font-size: 10px !important;
+}
+
+.totem-label-position-editor {
+  gap: 14px;
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.totem-label-position-editor__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.totem-label-position-editor__head > div:first-child {
+  gap: 3px;
+}
+
+.totem-label-position-editor__actions {
+  justify-self: end;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.totem-label-position-editor__actions > button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
+.totem-label-position-editor__body {
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2fr);
+  gap: 14px 18px;
+  align-items: end;
+}
+
+.totem-label-position-editor__select select,
+.totem-label-position-editor__size-preset select,
+.totem-label-position-editor__metrics label > div,
+.totem-label-position-editor__current-size strong {
+  min-height: 40px;
+}
+
+.totem-label-position-editor__metrics.is-preset-size {
+  grid-template-columns:
+    minmax(92px, 0.42fr)
+    minmax(92px, 0.42fr)
+    minmax(280px, 1.8fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.totem-label-position-editor__status {
+  gap: 6px 12px;
+  padding-top: 12px;
+  margin-top: 2px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+@media (max-width: 1180px) {
+  .totem-label-position-editor__head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .totem-label-position-editor__actions {
+    justify-self: start;
+    justify-content: flex-start;
+  }
+
+  .totem-label-position-editor__body,
+  .totem-label-clean-phone,
+  .totem-label-clean-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .totem-label-visibility-panel__options {
+    grid-template-columns: 1fr;
+  }
+
+  .totem-label-visibility-panel__options .totem-checkbox,
+  .totem-label-visibility-panel__options .totem-checkbox:nth-child(even),
+  .totem-label-visibility-panel__options .totem-checkbox:nth-child(3) {
+    grid-column: auto;
+    padding-left: 2px !important;
+    border-left: 0 !important;
+  }
+
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .totem-label-position-editor__metrics.is-preset-size {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

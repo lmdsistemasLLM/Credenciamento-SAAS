@@ -1,0 +1,8 @@
+[LABEL_FREE_LAYOUT_FALLBACK] {
+  code: 'FREE_LABEL_LAYOUT_OVERFLOW',
+  message: 'O campo 65148534-4080-4cee-8f4f-78c3381916f5 nao cabe na area segura do layout personalizado.'
+}
+[LABEL_FREE_LAYOUT_FALLBACK] {
+  code: 'FREE_LABEL_LAYOUT_OVERFLOW',
+  message: 'O campo 65148534-4080-4cee-8f4f-78c3381916f5 nao cabe na area segura do layout personalizado.'
+}

@@ -1,0 +1,17 @@
+
+> feira-conecta-backend@1.0.0 start
+> node server.js
+
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://172.22.176.1:3002
+- Rede: http://192.168.15.18:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+Health recebido: { endpoint: '/api/health', method: 'GET', origin: null }
+Health recebido: { endpoint: '/api/health', method: 'GET', origin: null }
+Health recebido: { endpoint: '/api/health', method: 'GET', origin: null }

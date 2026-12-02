@@ -1,0 +1,19 @@
+{
+  "name": "lmd-totem-helper",
+  "version": "1.4.4",
+  "private": true,
+  "description": "Servico local de impressao do Credenciamento SaaS White Label - quebra real de nomes longos",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js",
+    "test": "node --test tests/*.test.js",
+    "build:exe": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-exe.ps1",
+    "build:installer": "npm run build:exe && powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1",
+    "install:startup": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/install-startup.ps1",
+    "uninstall:startup": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall-startup.ps1"
+  },
+  "devDependencies": {
+    "postject": "^1.0.0-alpha.6"
+  }
+}

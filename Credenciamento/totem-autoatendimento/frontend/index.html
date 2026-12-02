@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0d1526">
+  <title>Sicredi Conecta | Totem de Autoatendimento</title>
+  <meta
+    name="description"
+    content="Totem de autoatendimento para check-in na Sicredi Conecta 2026. Escaneie seu QR Code para registrar sua entrada."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700&family=Nunito:wght@300;400;600;700;800&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="icon" type="image/svg+xml" href="https://assets.dg5.com.br/sicredi-conecta/icons/fav-sicredi.svg">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/totem.css">
+</head>
+
+<body data-debug-mode="false">
+  <nav class="navbar totem-navbar">
+    <div class="navbar-brand">
+      <img
+        src="https://assets.dg5.com.br/sicredi-conecta/icons/fav-sicredi.svg"
+        alt="Sicredi"
+        style="width:36px;height:36px;margin-right:12px"
+      >
+      <span>Sicredi Conecta</span>
+    </div>
+    <div class="navbar-status" id="navbar-status">
+      <span class="status-dot online"></span>
+      <span>Online</span>
+    </div>
+  </nav>
+
+  <div class="page-bg"></div>
+
+  <main class="totem-main">
+    <div class="totem-container">
+      <section id="screen-scanner" class="totem-screen active">
+        <div class="totem-header text-center">
+          <div class="section-tag" style="justify-content:center">Autoatendimento</div>
+          <h1 class="section-title mt-2">
+            Escaneie seu <span class="highlight">QR Code</span>
+          </h1>
+          <p class="section-desc mt-2" style="margin:0 auto">
+            Aponte o QR Code gerado no seu credenciamento para a camera abaixo para registrar sua entrada no evento.
+          </p>
+        </div>
+
+        <div class="scanner-wrapper mt-3" id="scanner-wrapper">
+          <div class="scanner-frame">
+            <div id="qr-reader" class="qr-reader-box"></div>
+            <div class="scanner-overlay">
+              <div class="scanner-corners">
+                <span class="corner tl"></span>
+                <span class="corner tr"></span>
+                <span class="corner bl"></span>
+                <span class="corner br"></span>
+              </div>
+              <div class="scan-line"></div>
+            </div>
+          </div>
+          <p class="scanner-hint mt-2">
+            <span class="pulse-icon">QR</span> Posicione o QR Code dentro da area de leitura
+          </p>
+        </div>
+
+        <div class="scanner-tools mt-2">
+          <button type="button" class="btn btn-primary scanner-fallback-btn" id="btn-open-camera">
+            Abrir camera
+          </button>
+          <button type="button" class="btn btn-outline scanner-fallback-btn" id="btn-photo-scan">
+            Usar camera ou foto do celular
+          </button>
+          <input type="file" id="photo-qr-input" accept="image/*" capture="environment" class="hidden">
+          <p class="scanner-status" id="scanner-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="manual-input-section mt-3">
+          <div class="divider-with-text">
+            <span>ou digite seu documento</span>
+          </div>
+          <div class="manual-input-row mt-2">
+            <input
+              type="text"
+              id="manual-cpf"
+              class="form-control manual-input"
+              placeholder="Digite seu CPF ou CNPJ"
+              inputmode="numeric"
+              maxlength="18"
+              autocomplete="off"
+            >
+            <button class="btn btn-primary" id="btn-manual-checkin">
+              Buscar ->
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-processing" class="totem-screen">
+        <div class="processing-content text-center">
+          <div class="loading-ring">
+            <div class="ring-spinner"></div>
+            <div class="ring-icon">QR</div>
+          </div>
+          <h2 class="section-title mt-3">Verificando...</h2>
+          <p class="section-desc mt-2" style="margin:0 auto">
+            Estamos verificando seu credenciamento. Aguarde um momento.
+          </p>
+        </div>
+      </section>
+
+      <section id="screen-success" class="totem-screen">
+        <div class="result-content text-center">
+          <div class="result-icon-wrap success-icon-wrap">
+            <div class="result-circle success-circle-anim">
+              <svg class="checkmark-svg" viewBox="0 0 52 52">
+                <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"></circle>
+                <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"></path>
+              </svg>
+            </div>
+          </div>
+          <h2 class="section-title mt-3" id="success-name">Bem-vindo!</h2>
+          <p class="success-subtitle" id="success-type">Visitante</p>
+
+          <div class="checkin-info-card glass-card mt-3" id="checkin-info"></div>
+
+          <div class="auto-reset-bar mt-3">
+            <div class="reset-progress" id="reset-progress"></div>
+          </div>
+          <p class="reset-hint mt-1" id="reset-hint">Retornando a tela inicial em <span id="countdown">5</span>s</p>
+
+          <div class="success-actions mt-3">
+            <button type="button" class="btn btn-outline hidden" id="btn-print-etiqueta">
+              Imprimir etiqueta
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-error" class="totem-screen">
+        <div class="result-content text-center">
+          <div class="result-icon-wrap error-icon-wrap">
+            <div class="result-circle error-circle-anim">X</div>
+          </div>
+          <h2 class="section-title mt-3" id="error-title">Cadastro nao encontrado</h2>
+          <p class="section-desc mt-2" style="margin:0 auto;max-width:480px" id="error-desc">
+            Nao encontramos seu cadastro no sistema.
+            Por favor, dirija-se ao <strong>balcao de credenciamento</strong> para realizar seu cadastro.
+          </p>
+          <div class="error-actions mt-3">
+            <button class="btn btn-primary btn-lg" id="btn-try-again">
+              Tentar novamente
+            </button>
+          </div>
+
+          <div class="auto-reset-bar mt-3">
+            <div class="reset-progress" id="reset-progress-error"></div>
+          </div>
+          <p class="reset-hint mt-1">Retornando em <span id="countdown-error">5</span>s</p>
+        </div>
+      </section>
+
+      <section id="screen-already" class="totem-screen">
+        <div class="result-content text-center">
+          <div class="result-icon-wrap already-icon-wrap">
+            <div class="result-circle already-circle-anim">i</div>
+          </div>
+          <h2 class="section-title mt-3" id="already-name">Entrada ja registrada!</h2>
+          <p class="section-desc mt-2" style="margin:0 auto" id="already-desc">
+            Seu ingresso para hoje ja foi registrado. Aproveite o evento!
+          </p>
+
+          <div class="checkin-info-card glass-card mt-3" id="already-info"></div>
+
+          <div class="auto-reset-bar mt-3">
+            <div class="reset-progress" id="reset-progress-already"></div>
+          </div>
+          <p class="reset-hint mt-1">Retornando em <span id="countdown-already">5</span>s</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Fonte oficial do layout da credencial: preview e impressao devem partir deste template aprovado. -->
+  <template
+    id="etiqueta-template"
+    data-template-id="sicredi-conecta-credential"
+    data-template-version="approved-html-v2-roboto"
+    data-visual-source="frontend-approved-credential"
+  >
+    <div class="etiqueta" data-etiqueta-reference="approved-html-template">
+      <div class="etiqueta-layout">
+        <div class="etiqueta-content">
+          <div class="etiqueta-header">
+            <img src="https://assets.dg5.com.br/sicredi-conecta/icons/fav-sicredi.svg" alt="Sicredi" class="etiqueta-logo">
+            <div class="etiqueta-evento">
+              <span class="etiqueta-evento-nome" data-etiqueta-field="event-name">SICREDI CONECTA</span>
+              <span class="etiqueta-evento-ano" data-etiqueta-field="event-year">2026</span>
+            </div>
+          </div>
+          <div class="etiqueta-category-strip">
+            <div class="etiqueta-tipo tipo-visitante" data-etiqueta-field="tipo">VISITANTE</div>
+          </div>
+          <div class="etiqueta-body">
+            <div class="etiqueta-nome" data-etiqueta-field="nome">NOME DO PARTICIPANTE</div>
+            <div class="etiqueta-empresa" data-etiqueta-field="empresa">EMPRESA</div>
+            <div class="etiqueta-cidade-row">
+              <svg class="etiqueta-cidade-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2.5C8.41 2.5 5.5 5.41 5.5 9c0 4.64 5.16 10.77 6.01 11.76.27.31.71.31.98 0 .85-.99 6.01-7.12 6.01-11.76 0-3.59-2.91-6.5-6.5-6.5Zm0 9.25A2.75 2.75 0 1 1 12 6.25a2.75 2.75 0 0 1 0 5.5Z" />
+              </svg>
+              <span class="etiqueta-cidade" data-etiqueta-field="cidade">CIDADE</span>
+            </div>
+          </div>
+          <div class="etiqueta-footer">
+            <div class="etiqueta-data-label">Check-in</div>
+            <div class="etiqueta-data" data-etiqueta-field="data">17/06/2026 09:04</div>
+          </div>
+        </div>
+        <div class="etiqueta-side">
+          <div class="etiqueta-qr-wrap">
+            <div class="etiqueta-qr" data-etiqueta-field="qr"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <div
+    id="etiqueta-print"
+    class="etiqueta-container"
+    data-template-source="etiqueta-template"
+    aria-hidden="true"
+  ></div>
+
+  <footer class="footer totem-footer">
+    <p>Desenvolvido por <strong>LMD SISTEMAS</strong> &copy; 2026 | Todos os direitos reservados</p>
+  </footer>
+
+  <script src="vendor/html5-qrcode.min.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/totem.js"></script>
+</body>
+
+</html>

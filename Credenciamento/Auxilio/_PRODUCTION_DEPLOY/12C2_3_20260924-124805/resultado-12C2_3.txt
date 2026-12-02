@@ -1,0 +1,136 @@
+﻿12C2.3 - RESULTADO DE DEPLOY
+
+========================================================================
+12C2.3 - VISIBLEFIELDS DIRETO NO RETORNO DO LABEL BUILDER
+========================================================================
+PROJECT_ROOT=C:\Projetos\Credenciamento SAS\Credenciamento
+CAUSA_CONFIRMADA=PARSER_ANTERIOR_CONFUNDIU_DESESTRUTURACAO_DOS_PARAMETROS
+MIGRATION=NAO
+ADMIN=SEM_ALTERACAO
+HELPER=SEM_ALTERACAO
+QR_BITMAP=SEM_ALTERACAO
+
+========================================================================
+1. VALIDAR BASELINE REAL
+========================================================================
+BASELINE labelBuilder.js=2DA004B380042C84E1A39B3947B11A1BB0F0A6ED596972B883B64181B596AD46
+BASELINE totemService.js=9ADF834059F2003E6A50CD527EA285253792D02AFD43EA1DFA9A213E366D30A1
+BASELINE_12C2_3=OK
+
+========================================================================
+2. VALIDAR INTEGRIDADE DOS ARQUIVOS DO PATCH
+========================================================================
+HASH_ASSETS=OK
+
+========================================================================
+3. BACKUP
+========================================================================
+BACKUP_ROOT=C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\_PRODUCTION_DEPLOY\12C2_3_20260924-124805\backup
+BACKUP=OK
+
+========================================================================
+4. APLICAR CORRECAO DIRETA NO RETORNO
+========================================================================
+NODE_SCRIPT=C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_3_VISIBLEFIELDS_DIRETO_NO_RETORNO\patch-label-builder.js
+PATCH_APLICADO=OK
+LABEL_BUILDER_HASH_ANTES=2DA004B380042C84E1A39B3947B11A1BB0F0A6ED596972B883B64181B596AD46
+LABEL_BUILDER_HASH_DEPOIS=2C01B1B7DE5E4FDD749AC24C44A50A77A3196D7E994C344976468F8CB8B66953
+VISIBLEFIELDS_OVERRIDE=INSTALADO
+LABEL_BUILDER_HASH_PATCH=2C01B1B7DE5E4FDD749AC24C44A50A77A3196D7E994C344976468F8CB8B66953
+VISIBLEFIELDS_OVERRIDE_APLICADO=OK
+
+========================================================================
+5. VALIDAR SINTAXE
+========================================================================
+NODE_CHECK=OK
+
+========================================================================
+6. SELF-TEST EXATO - THIAGO LEMOS / EMPRESA UNIFARMA
+========================================================================
+NODE_SCRIPT=C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_3_VISIBLEFIELDS_DIRETO_NO_RETORNO\selftest-label-fields.js
+SELFTEST_NAME= THIAGO LEMOS
+SELFTEST_COMPANY= UNIFARMA
+SELFTEST_VISIBLE_FIELDS= [{"key":"nome_completo","role":"primary","label":"Nome completo","order":1,"source":"form","fieldId":"d3f4767a-6acc-472f-b90a-629bc19d25db","visible":true,"dataType":"text","optional":true,"showLabel":false,"labelPosition":"above","value":"THIAGO LEMOS"},{"key":"texto","role":"secondary","label":"Empresa","order":2,"source":"form","fieldId":"65148534-4080-4cee-8f4f-78c3381916f5","visible":true,"dataType":"short_text","optional":true,"showLabel":false,"labelPosition":"above","value":"UNIFARMA"}]
+SELFTEST_NOME=OK
+SELFTEST_EMPRESA_UNIFARMA=OK
+SELFTEST_FIELDID_EMPRESA_PRESERVADO=OK
+SELFTEST_VISIBLEFIELDS_REPARADO=OK
+SELFTEST_VISIBLEFIELDS=OK
+
+========================================================================
+7. VALIDACAO REAL + COMANDO DE IMPRESSAO ANTES DO RESTART
+========================================================================
+NODE_SCRIPT=C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_3_VISIBLEFIELDS_DIRETO_NO_RETORNO\validar-real.js
+REAL_NAME= THIAGO LEMOS
+REAL_COMPANY= UNIFARMA
+REAL_VISIBLE_FIELDS= [{"key":"nome_completo","role":"primary","label":"Nome completo","order":1,"source":"form","fieldId":"d3f4767a-6acc-472f-b90a-629bc19d25db","visible":true,"dataType":"text","optional":true,"showLabel":false,"labelPosition":"above","value":"THIAGO LEMOS"},{"key":"texto","role":"secondary","label":"Empresa","order":2,"source":"form","fieldId":"65148534-4080-4cee-8f4f-78c3381916f5","visible":true,"dataType":"short_text","optional":true,"showLabel":false,"labelPosition":"above","value":"UNIFARMA"}]
+VALIDACAO_REAL_EMPRESA_UNIFARMA=OK
+VALIDACAO_REAL_VISIBLEFIELDS=OK
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+REAL_PRINT_LANGUAGE= TSPL
+REAL_PRINT_HAS_UNIFARMA= true
+REAL_PRINT_COMMAND_TRECHO= SIZE 100 mm, 40 mm | GAP 3 mm, 0 mm | SPEED 4 | DENSITY 8 | REFERENCE 0,0 | DIRECTION 1 | CLS | BOX 16,16,144,120,2 | TEXT 21,61,"0",0,1,1,"RN" | TEXT 207,87,"0",0,2,3,"THIAGO LEMOS" | TEXT 335,212,"3",0,1,1,"UNIFARMA" | PRINT 1,1 | 
+VALIDACAO_REAL_COMANDO_IMPRESSAO_UNIFARMA=OK
+VALIDACAO_REAL_ANTES_RESTART=OK
+COMANDO_IMPRESSAO_UNIFARMA_ANTES_RESTART=OK
+
+========================================================================
+8. REINICIAR SOMENTE BACKEND
+========================================================================
+Parando backend PID=17028
+Backend iniciado PID=19548
+BACKEND_PORT_3002=OK
+
+========================================================================
+9. VALIDAR NOVAMENTE APOS RESTART
+========================================================================
+NODE_SCRIPT=C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_3_VISIBLEFIELDS_DIRETO_NO_RETORNO\validar-real.js
+REAL_NAME= THIAGO LEMOS
+REAL_COMPANY= UNIFARMA
+REAL_VISIBLE_FIELDS= [{"key":"nome_completo","role":"primary","label":"Nome completo","order":1,"source":"form","fieldId":"d3f4767a-6acc-472f-b90a-629bc19d25db","visible":true,"dataType":"text","optional":true,"showLabel":false,"labelPosition":"above","value":"THIAGO LEMOS"},{"key":"texto","role":"secondary","label":"Empresa","order":2,"source":"form","fieldId":"65148534-4080-4cee-8f4f-78c3381916f5","visible":true,"dataType":"short_text","optional":true,"showLabel":false,"labelPosition":"above","value":"UNIFARMA"}]
+VALIDACAO_REAL_EMPRESA_UNIFARMA=OK
+VALIDACAO_REAL_VISIBLEFIELDS=OK
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+REAL_PRINT_LANGUAGE= TSPL
+REAL_PRINT_HAS_UNIFARMA= true
+REAL_PRINT_COMMAND_TRECHO= SIZE 100 mm, 40 mm | GAP 3 mm, 0 mm | SPEED 4 | DENSITY 8 | REFERENCE 0,0 | DIRECTION 1 | CLS | BOX 16,16,144,120,2 | TEXT 21,61,"0",0,1,1,"RN" | TEXT 207,87,"0",0,2,3,"THIAGO LEMOS" | TEXT 335,212,"3",0,1,1,"UNIFARMA" | PRINT 1,1 | 
+VALIDACAO_REAL_COMANDO_IMPRESSAO_UNIFARMA=OK
+VALIDACAO_REAL_DEPOIS_RESTART=OK
+COMANDO_IMPRESSAO_UNIFARMA_DEPOIS_RESTART=OK
+
+========================================================================
+10. VALIDAR DOMINIOS
+========================================================================
+HTTP https://admincredenciamento.lmdsistemasdev.qzz.io=200
+HTTP https://credenciamento.lmdsistemasdev.qzz.io=200
+HTTP https://totemcredenciamento.lmdsistemasdev.qzz.io=200
+
+VALIDACAO_FINAL=OK
+DEPLOY_12C2_3_PRODUCAO=OK
+THIAGO_LEMOS_VISIBLEFIELDS=OK
+EMPRESA_UNIFARMA_VISIBLEFIELDS=OK
+EMPRESA_UNIFARMA_COMANDO_IMPRESSAO=OK
+FIELDID_CONFIGURADO_PRESERVADO=OK
+MATCH_FIELDID_FIELDKEY_LABEL=ATIVO
+CAMPOS_IMPORTADOS_SEM_FIELDID=SUPORTADOS
+BANCO=SEM_ALTERACAO
+HELPER=SEM_ALTERACAO
+QR_BITMAP=SEM_ALTERACAO
+12C2_3_FINALIZADO=SIM
+RESULTADO=C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\_PRODUCTION_DEPLOY\12C2_3_20260924-124805\resultado-12C2_3.txt

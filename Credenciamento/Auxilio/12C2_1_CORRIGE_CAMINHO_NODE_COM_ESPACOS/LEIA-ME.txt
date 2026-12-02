@@ -1,0 +1,52 @@
+﻿12C2 - CORRIGIR CAMPOS IMPORTADOS NA ETIQUETA
+
+CAUSA CONFIRMADA PELO DIAGNOSTICO REAL
+- A etiqueta selecionou o campo Empresa do formulario:
+  fieldId=65148534-4080-4cee-8f4f-78c3381916f5
+  key=texto
+  label=Empresa
+- O credenciado THIAGO LEMOS veio da importacao com:
+  fieldId=null
+  fieldKey=empresa
+  label=Empresa
+  value=UNIFARMA
+- O labelBuilder encontrava company=UNIFARMA, mas visibleFields=[].
+
+CORRECAO
+- Os campos de dataJson.fields passam a ser indexados como aliases de impressao.
+- A configuracao da etiqueta e o dado importado sao ligados por:
+  1. fieldId, quando existe;
+  2. fieldKey/key;
+  3. label normalizado, quando a importacao nao possui fieldId.
+- Ao encontrar o valor, ele tambem e registrado sob o fieldId/key configurado da etiqueta.
+
+SEGURANCA
+- Baseline SHA-256 do labelBuilder e do totemService.
+- Backup automatico.
+- node --check.
+- Self-test reproduzindo Empresa=UNIFARMA sem fieldId.
+- Validacao REAL somente leitura no Regional NE 2026 / THIAGO LEMOS antes do restart.
+- Restart somente do backend.
+- Nova validacao real depois do restart.
+- Rollback automatico em qualquer falha.
+- Sem migration, sem Admin, sem Helper e sem qrBitmap.
+
+EXECUTAR
+cd "C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_CORRIGE_CAMPOS_IMPORTADOS_ETIQUETA"
+
+powershell -ExecutionPolicy Bypass `
+  -File ".\12C2_PUBLICAR.ps1" `
+  -ConfirmDeploy PUBLICAR_12C2
+
+
+12C2.1 - CORRECAO DO PUBLICADOR
+- Corrige somente a chamada do Node em caminhos com espacos.
+- Mantem exatamente a mesma correcao funcional do 12C2.
+- Base de producao continua inalterada porque o 12C2 anterior fez rollback antes de aplicar.
+
+Executar:
+cd "C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_1_CORRIGE_CAMINHO_NODE_COM_ESPACOS"
+
+powershell -ExecutionPolicy Bypass `
+  -File ".\12C2_1_PUBLICAR.ps1" `
+  -ConfirmDeploy PUBLICAR_12C2_1

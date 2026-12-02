@@ -1,0 +1,1044 @@
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://51.222.183.109:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+[AuthProxyDiagnostic] {
+  requestId: 'afe805f9-973e-41eb-9652-ea22ae9356a1',
+  ip: '172.70.50.142',
+  ips: [ '172.70.50.142' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '51.222.183.109',
+  cloudflareClientIp: '51.222.183.109',
+  forwardedFor: '172.70.50.142',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: 'b7b46a8c-76b1-4fa0-9123-1e8f42c3665f',
+  ip: '172.69.11.11',
+  ips: [ '172.69.11.11' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.245.4',
+  cloudflareClientIp: '45.162.245.4',
+  forwardedFor: '172.69.11.11',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: '2d26737c-fcf2-4f3f-abb9-6dec3707cbcb',
+  ip: '104.22.10.56',
+  ips: [ '104.22.10.56' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.245.4',
+  cloudflareClientIp: '45.162.245.4',
+  forwardedFor: '104.22.10.56',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: 'e6f12474-c218-4942-87fe-b66f5bfd9992',
+  ip: '172.69.138.96',
+  ips: [ '172.69.138.96' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.245.4',
+  cloudflareClientIp: '45.162.245.4',
+  forwardedFor: '172.69.138.96',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: '69787d76-c654-4cbd-bec7-3096a49bfa65',
+  ip: '104.23.254.218',
+  ips: [ '104.23.254.218' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '2804:14c:e4:8291:7c49:98d8:81cc:c45f',
+  cloudflareClientIp: '2804:14c:e4:8291:7c49:98d8:81cc:c45f',
+  forwardedFor: '104.23.254.218',
+  forwardedProto: 'https',
+  statusCode: 400
+}
+[AuthProxyDiagnostic] {
+  requestId: 'e1ba70ba-7a02-4cc5-a033-c684cee97633',
+  ip: '104.23.254.218',
+  ips: [ '104.23.254.218' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '2804:14c:e4:8291:7c49:98d8:81cc:c45f',
+  cloudflareClientIp: '2804:14c:e4:8291:7c49:98d8:81cc:c45f',
+  forwardedFor: '104.23.254.218',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: '8f6f7983-ef8f-47d6-863c-c689f79289d8',
+  ip: '172.69.11.10',
+  ips: [ '172.69.11.10' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '179.209.142.24',
+  cloudflareClientIp: '179.209.142.24',
+  forwardedFor: '172.69.11.10',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[TOTEM_PRINT] teste solicitado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '7708e81a-5d30-42e6-bf72-a7fc147992a9',
+  useLabelPrint: false,
+  connectionType: 'windows',
+  ip: null,
+  port: 9100,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 149,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'TEXT',
+    'BAR',       'PRINT'
+  ],
+  etapaTeste: 5,
+  descricaoEtapa: 'Layout TSPL completo'
+}
+[TOTEM_PRINT] teste solicitado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '7708e81a-5d30-42e6-bf72-a7fc147992a9',
+  useLabelPrint: false,
+  connectionType: 'windows',
+  ip: null,
+  port: 9100,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 149,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'TEXT',
+    'BAR',       'PRINT'
+  ],
+  etapaTeste: 5,
+  descricaoEtapa: 'Layout TSPL completo'
+}
+[TOTEM_PRINT] teste solicitado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '7708e81a-5d30-42e6-bf72-a7fc147992a9',
+  useLabelPrint: false,
+  connectionType: 'windows',
+  ip: null,
+  port: 9100,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 149,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'TEXT',
+    'BAR',       'PRINT'
+  ],
+  etapaTeste: 5,
+  descricaoEtapa: 'Layout TSPL completo'
+}
+[AuthProxyDiagnostic] {
+  requestId: '4074b3d1-07c7-44b5-a8f4-0d9e79a65845',
+  ip: '172.71.224.150',
+  ips: [ '172.71.224.150' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '200.170.197.14',
+  cloudflareClientIp: '200.170.197.14',
+  forwardedFor: '172.71.224.150',
+  forwardedProto: 'https',
+  statusCode: 401
+}
+[AuthProxyDiagnostic] {
+  requestId: '717a0711-2f51-424d-93fe-e7a06468551a',
+  ip: '172.71.224.150',
+  ips: [ '172.71.224.150' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '200.170.197.14',
+  cloudflareClientIp: '200.170.197.14',
+  forwardedFor: '172.71.224.150',
+  forwardedProto: 'https',
+  statusCode: 401
+}
+[AuthProxyDiagnostic] {
+  requestId: '007b9064-bff1-4da9-aa49-e1754d368cc9',
+  ip: '172.71.224.150',
+  ips: [ '172.71.224.150' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '200.170.197.14',
+  cloudflareClientIp: '200.170.197.14',
+  forwardedFor: '172.71.224.150',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: '670da94f-ce76-4b49-ba3e-5afa0d25ddd2',
+  ip: '172.71.224.150',
+  ips: [ '172.71.224.150' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '200.170.197.14',
+  cloudflareClientIp: '200.170.197.14',
+  forwardedFor: '172.71.224.150',
+  forwardedProto: 'https',
+  statusCode: 400
+}
+[AuthProxyDiagnostic] {
+  requestId: '3e76fb5a-e6fa-4507-99d6-68982a22f07f',
+  ip: '172.71.224.150',
+  ips: [ '172.71.224.150' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '200.170.197.14',
+  cloudflareClientIp: '200.170.197.14',
+  forwardedFor: '172.71.224.150',
+  forwardedProto: 'https',
+  statusCode: 400
+}
+[AuthProxyDiagnostic] {
+  requestId: 'e704dd65-d093-4430-97bd-3a36530b67d9',
+  ip: '172.71.224.150',
+  ips: [ '172.71.224.150' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '200.170.197.14',
+  cloudflareClientIp: '200.170.197.14',
+  forwardedFor: '172.71.224.150',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[TOTEM_PRINT] teste solicitado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  useLabelPrint: true,
+  connectionType: 'windows',
+  ip: null,
+  port: 9100,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[QR_BITMAP_GENERATED] {
+  contentLength: 27,
+  errorCorrection: 'H',
+  estimatedQrVersion: 3,
+  moduleCount: 29,
+  maskPattern: 3,
+  moduleDots: 4,
+  renderedQrDots: 148,
+  quietZoneDots: 16,
+  quietZoneModules: 4,
+  bitmapWidth: 152,
+  bitmapHeight: 148,
+  physicalWidthMm: 19.02,
+  physicalHeightMm: 18.52,
+  qrX: 611,
+  qrY: 84,
+  distanceFromSeparator: 36,
+  distanceFromRightEdge: 36,
+  commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+}
+[QR_BITMAP_DIAGNOSTIC] {
+  widthDots: 148,
+  heightDots: 148,
+  bytesPerRow: 19,
+  totalBytes: 2812,
+  darkPixelCount: 6848,
+  lightPixelCount: 15056,
+  paddingBitsPerRow: 4,
+  firstRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  middleRowHex: 'fffff00f0f0ff00fff0000f000f000ff0fffff',
+  lastRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  bitmapMode: 0,
+  bitOrder: 'MSB_FIRST',
+  inverted: false
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 3178,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'TEXT',
+    'BAR',       'BITMAP',
+    'PRINT'
+  ],
+  qr: {
+    contentLength: 27,
+    errorCorrection: 'H',
+    estimatedQrVersion: 3,
+    moduleCount: 29,
+    maskPattern: 3,
+    moduleDots: 4,
+    renderedQrDots: 148,
+    quietZoneDots: 16,
+    quietZoneModules: 4,
+    bitmapWidth: 152,
+    bitmapHeight: 148,
+    physicalWidthMm: 19.02,
+    physicalHeightMm: 18.52,
+    qrX: 611,
+    qrY: 84,
+    distanceFromSeparator: 36,
+    distanceFromRightEdge: 36,
+    commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+  },
+  etapaTeste: 5,
+  descricaoEtapa: 'Layout TSPL completo'
+}
+[WHATSAPP_QR_RESOLUTION] {
+  sourceFieldId: '4622614d-1c52-4b77-ae3f-a4b617a97663',
+  sourceFieldKey: 'telefone',
+  phoneFound: true,
+  normalizedMasked: '5519******350',
+  normalizedLength: 13,
+  countryCode: '55',
+  urlValid: true
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  registrantId: 'ae6ecfb1-025e-4505-b4a7-40db8c28ba2b',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[QR_BITMAP_GENERATED] {
+  contentLength: 27,
+  errorCorrection: 'H',
+  estimatedQrVersion: 3,
+  moduleCount: 29,
+  maskPattern: 3,
+  moduleDots: 4,
+  renderedQrDots: 148,
+  quietZoneDots: 16,
+  quietZoneModules: 4,
+  bitmapWidth: 152,
+  bitmapHeight: 148,
+  physicalWidthMm: 19.02,
+  physicalHeightMm: 18.52,
+  qrX: 611,
+  qrY: 84,
+  distanceFromSeparator: 36,
+  distanceFromRightEdge: 36,
+  commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+}
+[QR_BITMAP_DIAGNOSTIC] {
+  widthDots: 148,
+  heightDots: 148,
+  bytesPerRow: 19,
+  totalBytes: 2812,
+  darkPixelCount: 6784,
+  lightPixelCount: 15120,
+  paddingBitsPerRow: 4,
+  firstRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  middleRowHex: 'fffff00f000fff0ffff00ff000f000ff0fffff',
+  lastRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  bitmapMode: 0,
+  bitOrder: 'MSB_FIRST',
+  inverted: false
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 3170,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'TEXT',
+    'BAR',       'BITMAP',
+    'PRINT'
+  ],
+  qr: {
+    contentLength: 27,
+    errorCorrection: 'H',
+    estimatedQrVersion: 3,
+    moduleCount: 29,
+    maskPattern: 3,
+    moduleDots: 4,
+    renderedQrDots: 148,
+    quietZoneDots: 16,
+    quietZoneModules: 4,
+    bitmapWidth: 152,
+    bitmapHeight: 148,
+    physicalWidthMm: 19.02,
+    physicalHeightMm: 18.52,
+    qrX: 611,
+    qrY: 84,
+    distanceFromSeparator: 36,
+    distanceFromRightEdge: 36,
+    commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+  }
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  registrantId: 'ae6ecfb1-025e-4505-b4a7-40db8c28ba2b',
+  jobId: 'f9ef778d-7481-4295-9d7e-7958c6788bbc',
+  language: 'TSPL'
+}
+[WHATSAPP_QR_RESOLUTION] {
+  sourceFieldId: '4622614d-1c52-4b77-ae3f-a4b617a97663',
+  sourceFieldKey: 'telefone',
+  phoneFound: true,
+  normalizedMasked: '5519******201',
+  normalizedLength: 13,
+  countryCode: '55',
+  urlValid: true
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  registrantId: 'c0d54f87-f925-4aa7-b140-332fbf7ddd27',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[QR_BITMAP_GENERATED] {
+  contentLength: 27,
+  errorCorrection: 'H',
+  estimatedQrVersion: 3,
+  moduleCount: 29,
+  maskPattern: 0,
+  moduleDots: 4,
+  renderedQrDots: 148,
+  quietZoneDots: 16,
+  quietZoneModules: 4,
+  bitmapWidth: 152,
+  bitmapHeight: 148,
+  physicalWidthMm: 19.02,
+  physicalHeightMm: 18.52,
+  qrX: 611,
+  qrY: 84,
+  distanceFromSeparator: 36,
+  distanceFromRightEdge: 36,
+  commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+}
+[QR_BITMAP_DIAGNOSTIC] {
+  widthDots: 148,
+  heightDots: 148,
+  bytesPerRow: 19,
+  totalBytes: 2812,
+  darkPixelCount: 7072,
+  lightPixelCount: 14832,
+  paddingBitsPerRow: 4,
+  firstRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  middleRowHex: 'ffff00fff0000f0f0f000ffff000ff0f0fffff',
+  lastRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  bitmapMode: 0,
+  bitOrder: 'MSB_FIRST',
+  inverted: false
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 3182,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'TEXT',
+    'BAR',       'BITMAP',
+    'PRINT'
+  ],
+  qr: {
+    contentLength: 27,
+    errorCorrection: 'H',
+    estimatedQrVersion: 3,
+    moduleCount: 29,
+    maskPattern: 0,
+    moduleDots: 4,
+    renderedQrDots: 148,
+    quietZoneDots: 16,
+    quietZoneModules: 4,
+    bitmapWidth: 152,
+    bitmapHeight: 148,
+    physicalWidthMm: 19.02,
+    physicalHeightMm: 18.52,
+    qrX: 611,
+    qrY: 84,
+    distanceFromSeparator: 36,
+    distanceFromRightEdge: 36,
+    commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+  }
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  registrantId: 'c0d54f87-f925-4aa7-b140-332fbf7ddd27',
+  jobId: 'c7e96df9-cd00-4a52-8297-d54c62157507',
+  language: 'TSPL'
+}
+[WHATSAPP_QR_RESOLUTION] {
+  sourceFieldId: '4622614d-1c52-4b77-ae3f-a4b617a97663',
+  sourceFieldKey: 'telefone',
+  phoneFound: true,
+  normalizedMasked: '5516******988',
+  normalizedLength: 13,
+  countryCode: '55',
+  urlValid: true
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  registrantId: '4f16468b-044d-433f-9fd7-3b2b32899f77',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[QR_BITMAP_GENERATED] {
+  contentLength: 27,
+  errorCorrection: 'H',
+  estimatedQrVersion: 3,
+  moduleCount: 29,
+  maskPattern: 0,
+  moduleDots: 4,
+  renderedQrDots: 148,
+  quietZoneDots: 16,
+  quietZoneModules: 4,
+  bitmapWidth: 152,
+  bitmapHeight: 148,
+  physicalWidthMm: 19.02,
+  physicalHeightMm: 18.52,
+  qrX: 611,
+  qrY: 84,
+  distanceFromSeparator: 36,
+  distanceFromRightEdge: 36,
+  commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+}
+[QR_BITMAP_DIAGNOSTIC] {
+  widthDots: 148,
+  heightDots: 148,
+  bytesPerRow: 19,
+  totalBytes: 2812,
+  darkPixelCount: 6880,
+  lightPixelCount: 15024,
+  paddingBitsPerRow: 4,
+  firstRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  middleRowHex: 'ffff0fffff00000f0f00000fff00ff0f0fffff',
+  lastRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  bitmapMode: 0,
+  bitOrder: 'MSB_FIRST',
+  inverted: false
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 3182,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'TEXT',
+    'BAR',       'BITMAP',
+    'PRINT'
+  ],
+  qr: {
+    contentLength: 27,
+    errorCorrection: 'H',
+    estimatedQrVersion: 3,
+    moduleCount: 29,
+    maskPattern: 0,
+    moduleDots: 4,
+    renderedQrDots: 148,
+    quietZoneDots: 16,
+    quietZoneModules: 4,
+    bitmapWidth: 152,
+    bitmapHeight: 148,
+    physicalWidthMm: 19.02,
+    physicalHeightMm: 18.52,
+    qrX: 611,
+    qrY: 84,
+    distanceFromSeparator: 36,
+    distanceFromRightEdge: 36,
+    commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+  }
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  registrantId: '4f16468b-044d-433f-9fd7-3b2b32899f77',
+  jobId: '310d7215-dcff-4b60-b74d-0aec50006405',
+  language: 'TSPL'
+}
+[WHATSAPP_QR_RESOLUTION] {
+  sourceFieldId: '4622614d-1c52-4b77-ae3f-a4b617a97663',
+  sourceFieldKey: 'telefone',
+  phoneFound: true,
+  normalizedMasked: '5519******350',
+  normalizedLength: 13,
+  countryCode: '55',
+  urlValid: true
+}
+[WHATSAPP_QR_RESOLUTION] {
+  sourceFieldId: '4622614d-1c52-4b77-ae3f-a4b617a97663',
+  sourceFieldKey: 'telefone',
+  phoneFound: true,
+  normalizedMasked: '5519******350',
+  normalizedLength: 13,
+  countryCode: '55',
+  urlValid: true
+}
+[QR_BITMAP_GENERATED] {
+  contentLength: 27,
+  errorCorrection: 'H',
+  estimatedQrVersion: 3,
+  moduleCount: 29,
+  maskPattern: 3,
+  moduleDots: 4,
+  renderedQrDots: 148,
+  quietZoneDots: 16,
+  quietZoneModules: 4,
+  bitmapWidth: 152,
+  bitmapHeight: 148,
+  physicalWidthMm: 19.02,
+  physicalHeightMm: 18.52,
+  qrX: 611,
+  qrY: 84,
+  distanceFromSeparator: 36,
+  distanceFromRightEdge: 36,
+  commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+}
+[QR_BITMAP_DIAGNOSTIC] {
+  widthDots: 148,
+  heightDots: 148,
+  bytesPerRow: 19,
+  totalBytes: 2812,
+  darkPixelCount: 6784,
+  lightPixelCount: 15120,
+  paddingBitsPerRow: 4,
+  firstRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  middleRowHex: 'fffff00f000fff0ffff00ff000f000ff0fffff',
+  lastRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  bitmapMode: 0,
+  bitOrder: 'MSB_FIRST',
+  inverted: false
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 3217,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'BAR',
+    'BITMAP',    'PRINT'
+  ],
+  qr: {
+    contentLength: 27,
+    errorCorrection: 'H',
+    estimatedQrVersion: 3,
+    moduleCount: 29,
+    maskPattern: 3,
+    moduleDots: 4,
+    renderedQrDots: 148,
+    quietZoneDots: 16,
+    quietZoneModules: 4,
+    bitmapWidth: 152,
+    bitmapHeight: 148,
+    physicalWidthMm: 19.02,
+    physicalHeightMm: 18.52,
+    qrX: 611,
+    qrY: 84,
+    distanceFromSeparator: 36,
+    distanceFromRightEdge: 36,
+    commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+  }
+}
+[WHATSAPP_QR_RESOLUTION] {
+  sourceFieldId: '4622614d-1c52-4b77-ae3f-a4b617a97663',
+  sourceFieldKey: 'telefone',
+  phoneFound: true,
+  normalizedMasked: '5512******908',
+  normalizedLength: 13,
+  countryCode: '55',
+  urlValid: true
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  registrantId: 'e7894d89-37c4-4d31-9fe6-9b1cfa9a490a',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[QR_BITMAP_GENERATED] {
+  contentLength: 27,
+  errorCorrection: 'H',
+  estimatedQrVersion: 3,
+  moduleCount: 29,
+  maskPattern: 4,
+  moduleDots: 4,
+  renderedQrDots: 148,
+  quietZoneDots: 16,
+  quietZoneModules: 4,
+  bitmapWidth: 152,
+  bitmapHeight: 148,
+  physicalWidthMm: 19.02,
+  physicalHeightMm: 18.52,
+  qrX: 611,
+  qrY: 84,
+  distanceFromSeparator: 36,
+  distanceFromRightEdge: 36,
+  commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+}
+[QR_BITMAP_DIAGNOSTIC] {
+  widthDots: 148,
+  heightDots: 148,
+  bytesPerRow: 19,
+  totalBytes: 2812,
+  darkPixelCount: 6800,
+  lightPixelCount: 15104,
+  paddingBitsPerRow: 4,
+  firstRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  middleRowHex: 'fffff000f000fff0ff0f000f00ff0ff00fffff',
+  lastRowHex: 'ffffffffffffffffffffffffffffffffffffff',
+  bitmapMode: 0,
+  bitOrder: 'MSB_FIRST',
+  inverted: false
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 3220,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'BAR',
+    'BITMAP',    'PRINT'
+  ],
+  qr: {
+    contentLength: 27,
+    errorCorrection: 'H',
+    estimatedQrVersion: 3,
+    moduleCount: 29,
+    maskPattern: 4,
+    moduleDots: 4,
+    renderedQrDots: 148,
+    quietZoneDots: 16,
+    quietZoneModules: 4,
+    bitmapWidth: 152,
+    bitmapHeight: 148,
+    physicalWidthMm: 19.02,
+    physicalHeightMm: 18.52,
+    qrX: 611,
+    qrY: 84,
+    distanceFromSeparator: 36,
+    distanceFromRightEdge: 36,
+    commandSummary: 'BITMAP x=611,y=84,WIDTH_BYTES=19,HEIGHT=148,MODE=0'
+  }
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: 'a59a87cc-488c-4678-a395-d922612ec384',
+  registrantId: 'e7894d89-37c4-4d31-9fe6-9b1cfa9a490a',
+  jobId: 'b8bb23a2-00f6-4700-839c-34623c057444',
+  language: 'TSPL'
+}

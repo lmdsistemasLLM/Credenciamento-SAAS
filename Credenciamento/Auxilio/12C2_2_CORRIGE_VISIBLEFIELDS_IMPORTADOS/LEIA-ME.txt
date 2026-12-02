@@ -1,0 +1,39 @@
+﻿12C2.2 - CORRIGIR VISIBLEFIELDS DOS CAMPOS IMPORTADOS
+
+CAUSA CONFIRMADA PELO DIAGNOSTICO REAL
+- A etiqueta seleciona Empresa pelo fieldId atual do formulario.
+- O cadastro importado por Excel possui Empresa=UNIFARMA, mas fieldId=null e fieldKey=empresa.
+- O labelBuilder reconhece company=UNIFARMA, porem visibleFields fica vazio.
+- No modo FREE os elementos configurados dependem de visibleFields, entao os textos adicionais saem vazios.
+
+CORRECAO
+- Mantem a resolucao normal do labelBuilder.
+- Depois dela, repara apenas os campos configurados que ficaram sem valor.
+- Procura valor por:
+  1. fieldId
+  2. fieldKey/key
+  3. label/title
+  4. normalizedJson/dataJson.normalized como fallback semantico
+- Preserva ordem, label, role, showLabel e labelPosition da configuracao da etiqueta.
+
+VALIDACOES OBRIGATORIAS
+- node --check
+- self-test reproduzindo THIAGO LEMOS + Empresa=UNIFARMA sem fieldId
+- validacao REAL no banco: Regional NE 2026 / THIAGO LEMOS
+- a validacao real precisa encontrar UNIFARMA em visibleFields antes do restart
+- valida novamente depois do restart
+- rollback automatico em qualquer falha
+
+NAO ALTERA
+- banco
+- Admin
+- Helper
+- qrBitmap
+- impressora
+
+EXECUCAO
+cd "C:\Projetos\Credenciamento SAS\Credenciamento\Auxilio\12C2_2_CORRIGE_VISIBLEFIELDS_IMPORTADOS"
+
+powershell -ExecutionPolicy Bypass `
+  -File ".\12C2_2_PUBLICAR.ps1" `
+  -ConfirmDeploy PUBLICAR_12C2_2

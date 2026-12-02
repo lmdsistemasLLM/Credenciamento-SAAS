@@ -1,0 +1,3335 @@
+[DatabaseSchema] OK - 9 colunas criticas validadas.
+HTTPS desativado. Configure HTTPS_KEY_PATH e HTTPS_CERT_PATH para habilitar acesso seguro no navegador Android.
+
+Backend iniciado:
+- Local: http://localhost:3002
+- Rede: http://51.222.183.109:3002
+- Health: http://localhost:3002/api/health
+- Empresa: 1
+- Tipo Ingresso: 1
+- Firebird: localhost:3050
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '4dec0c37-41ff-4e20-a405-2738f50ae6da',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 221,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '4dec0c37-41ff-4e20-a405-2738f50ae6da',
+  jobId: 'fe332160-37f1-4d38-827a-d10c5a491a90',
+  language: 'TSPL'
+}
+[AuthProxyDiagnostic] {
+  requestId: '098aae04-43a3-42dc-8bbd-ac12f149a55b',
+  ip: '172.69.90.159',
+  ips: [ '172.69.90.159' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.246.44',
+  cloudflareClientIp: '45.162.246.44',
+  forwardedFor: '172.69.90.159',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  fields: [ 'telefone' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  registrantId: '5d1fc38b-ed3d-4fe2-a5fd-4842b6f302bc',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'LABEL',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 4,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 241,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  registrantId: '5d1fc38b-ed3d-4fe2-a5fd-4842b6f302bc',
+  jobId: '350842d1-0b72-44d5-8106-e3af91594588',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  fields: [ 'telefone' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  registrantId: '5d1fc38b-ed3d-4fe2-a5fd-4842b6f302bc',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'LABEL',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 4,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 241,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  registrantId: '5d1fc38b-ed3d-4fe2-a5fd-4842b6f302bc',
+  jobId: 'b0ba2ed8-6a94-4b69-a23a-bb5a02a9f068',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  fields: [ 'telefone' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  registrantId: '5d1fc38b-ed3d-4fe2-a5fd-4842b6f302bc',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'LABEL',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 4,
+  autoAdjustedCount: 3,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 406,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: '895bd91e-ae08-4202-a478-bdede2fd2531',
+  eventId: 'c2bc6ca3-1731-4666-bd8c-91e6639171bf',
+  registrantId: '5d1fc38b-ed3d-4fe2-a5fd-4842b6f302bc',
+  jobId: '5a2afc37-7139-4115-a0fc-85f2ed574bf1',
+  language: 'TSPL'
+}
+[AuthProxyDiagnostic] {
+  requestId: '36435cdf-7335-42e2-8239-93bcb22a0b50',
+  ip: '172.68.187.3',
+  ips: [ '172.68.187.3' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.246.44',
+  cloudflareClientIp: '45.162.246.44',
+  forwardedFor: '172.68.187.3',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[AuthProxyDiagnostic] {
+  requestId: '4481b7b4-0842-42e8-9868-2426bc3c1652',
+  ip: '172.70.140.174',
+  ips: [ '172.70.140.174' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.246.44',
+  cloudflareClientIp: '45.162.246.44',
+  forwardedFor: '172.70.140.174',
+  forwardedProto: 'https',
+  statusCode: 401
+}
+[AuthProxyDiagnostic] {
+  requestId: 'c760f81e-3697-4050-b725-5c263769e8fa',
+  ip: '172.64.222.61',
+  ips: [ '172.64.222.61' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.246.44',
+  cloudflareClientIp: '45.162.246.44',
+  forwardedFor: '172.64.222.61',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[TOTEM_PRINT] teste solicitado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  useLabelPrint: true,
+  connectionType: 'windows',
+  ip: null,
+  port: 9100,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'G250',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[TOTEM_PRINT] teste falha {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  connectionType: 'windows',
+  ip: null,
+  port: 9100,
+  error: 'O layout personalizado nao pode ser convertido para o modo legado durante a impressao.',
+  code: 'TOTEM_FREE_LABEL_RENDER_FALLBACK_BLOCKED'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '4dec0c37-41ff-4e20-a405-2738f50ae6da',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'G250',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 221,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '4dec0c37-41ff-4e20-a405-2738f50ae6da',
+  jobId: '679ad7c9-6b52-4141-9d8e-a8dddb1d7887',
+  language: 'TSPL'
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 221,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'G250',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  jobId: '16f6673c-7a49-4f1a-8b0e-4cdcd535f30f',
+  language: 'TSPL'
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'G250',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  jobId: '52ec9cf7-9592-4962-a0d2-c568b05f23b3',
+  language: 'TSPL'
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'G250',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  jobId: 'f49fb5c6-ef36-45b3-b479-0121bff0902e',
+  language: 'TSPL'
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '091dfe91-0dcb-4b37-840d-363cc44ce077',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'G250',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 222,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '091dfe91-0dcb-4b37-840d-363cc44ce077',
+  jobId: '52bbf848-869a-4175-8475-ff2b0fab643a',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '05b40980-1a0d-4bbd-8bc0-d59e477e1f29',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'G250',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 229,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '05b40980-1a0d-4bbd-8bc0-d59e477e1f29',
+  jobId: '6eb267da-6781-488b-9193-0a2353278e50',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '091dfe91-0dcb-4b37-840d-363cc44ce077',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'G250',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 222,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '091dfe91-0dcb-4b37-840d-363cc44ce077',
+  jobId: '329d0a57-8aad-42c7-82b4-89673b764e1b',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '091dfe91-0dcb-4b37-840d-363cc44ce077',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 222,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '091dfe91-0dcb-4b37-840d-363cc44ce077',
+  jobId: '7ea0cb37-7c7a-4183-a57e-7086eab19094',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 242,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  jobId: 'bb665db7-887e-471c-8866-9dfbdc165a46',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '267e41ca-38b0-4cbb-ad2d-dddfed12d991',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 2,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 258,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '267e41ca-38b0-4cbb-ad2d-dddfed12d991',
+  jobId: '7f1c609f-d02b-4558-b634-4f6a11d9626f',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f2af502b-7b46-4799-ac98-33d22ef47d16',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 223,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f2af502b-7b46-4799-ac98-33d22ef47d16',
+  jobId: 'c68b8e71-2251-4db8-979f-33da48b06e2e',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '034a1fb6-141e-48a0-a5e5-d14da1ecc16a',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 233,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '034a1fb6-141e-48a0-a5e5-d14da1ecc16a',
+  jobId: 'fd3cf199-78c4-4ef2-9cdb-98ef3ffa53d2',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f420249e-cc94-4f78-b327-6148c72e2071',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 236,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f420249e-cc94-4f78-b327-6148c72e2071',
+  jobId: 'a401c607-8d17-4ef5-b31b-398219cfea85',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '3addf52f-f37d-41ef-a8d1-b796db0a898b',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 230,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '3addf52f-f37d-41ef-a8d1-b796db0a898b',
+  jobId: 'b7b97b6b-e7f0-4d60-8fa7-9a0ad245261a',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f6c44ff1-4a50-4dfe-9ce8-039a90715a07',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 238,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f6c44ff1-4a50-4dfe-9ce8-039a90715a07',
+  jobId: '4eb7302d-a91a-4006-b24a-7c7a2c143dbd',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '68cdc661-e447-4d04-8019-13df5e965bdb',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 2,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 250,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '68cdc661-e447-4d04-8019-13df5e965bdb',
+  jobId: 'e69f4b41-d797-418f-8d00-4b467f9fab67',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '14ef56dc-1ace-4eb1-9f65-26d501ab8afe',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 238,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '14ef56dc-1ace-4eb1-9f65-26d501ab8afe',
+  jobId: '732b79f9-442a-46f0-9da1-12fb77d71b6d',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 241,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  jobId: 'aa2e192f-e1f0-454d-adbd-1a244d2145f8',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '267e41ca-38b0-4cbb-ad2d-dddfed12d991',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[TOTEM_PRINT] falha {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '267e41ca-38b0-4cbb-ad2d-dddfed12d991',
+  connectionType: 'windows',
+  ip: null,
+  port: 9100,
+  error: 'O layout personalizado nao pode ser convertido para o modo legado durante a impressao.',
+  code: 'TOTEM_FREE_LABEL_RENDER_FALLBACK_BLOCKED'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '091dfe91-0dcb-4b37-840d-363cc44ce077',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 222,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '091dfe91-0dcb-4b37-840d-363cc44ce077',
+  jobId: '9b31f80a-2311-4083-9ebd-fb68b045b537',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '05b40980-1a0d-4bbd-8bc0-d59e477e1f29',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 229,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '05b40980-1a0d-4bbd-8bc0-d59e477e1f29',
+  jobId: '26155a04-126b-4da9-af13-ecbf7a08b211',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f2af502b-7b46-4799-ac98-33d22ef47d16',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 223,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f2af502b-7b46-4799-ac98-33d22ef47d16',
+  jobId: 'ae2e897e-b96b-48ba-a57b-e8115b1ee018',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '034a1fb6-141e-48a0-a5e5-d14da1ecc16a',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 233,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '034a1fb6-141e-48a0-a5e5-d14da1ecc16a',
+  jobId: '5cc8926d-a9d5-44c7-b355-6afe1df39c94',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f420249e-cc94-4f78-b327-6148c72e2071',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 236,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'f420249e-cc94-4f78-b327-6148c72e2071',
+  jobId: 'b1fad9e8-9398-48f6-9027-be431f79cd36',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '21bf5215-933b-4ed3-9c91-4142f60020aa',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 232,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '21bf5215-933b-4ed3-9c91-4142f60020aa',
+  jobId: 'c3fd5448-f5c8-4598-ba11-6e93ee953dad',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '3addf52f-f37d-41ef-a8d1-b796db0a898b',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 230,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '3addf52f-f37d-41ef-a8d1-b796db0a898b',
+  jobId: '6211a22f-7a96-4d71-b4fe-7d02904a9ee2',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'df85f215-5eb2-43bd-8602-4db1a7a1b747',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 235,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: 'df85f215-5eb2-43bd-8602-4db1a7a1b747',
+  jobId: '9b0cb80e-8f28-4a58-83a8-6b8183e5f4de',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '68cdc661-e447-4d04-8019-13df5e965bdb',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 2,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 250,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '68cdc661-e447-4d04-8019-13df5e965bdb',
+  jobId: '38f62ce6-2d7e-4b7d-89f7-7737fb86bb77',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '620465e6-9844-4870-87bc-b3311ec4e790',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 230,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '620465e6-9844-4870-87bc-b3311ec4e790',
+  jobId: 'e7f97681-4d64-4889-8ff3-db98814d4f99',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '14ef56dc-1ace-4eb1-9f65-26d501ab8afe',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 238,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '14ef56dc-1ace-4eb1-9f65-26d501ab8afe',
+  jobId: 'e376bd8f-bdcb-4b1a-9227-075e77d5ee4f',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '38bd7867-bc27-4c2c-8e60-e5d90e56ec12',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 225,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '38bd7867-bc27-4c2c-8e60-e5d90e56ec12',
+  jobId: '802fb0d1-02ee-4d89-90f2-fb2324692052',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '914cbb68-8d47-4eff-bb5c-c66ab0b21f66',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 2,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 234,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '914cbb68-8d47-4eff-bb5c-c66ab0b21f66',
+  jobId: '1bf4e672-cc2c-4b7b-8bb7-b8fb780434af',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 0
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 0
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '0985c857-2f1e-4926-97b3-0570bf193574',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 230,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '0985c857-2f1e-4926-97b3-0570bf193574',
+  jobId: '42227a22-928f-45af-ae5e-a1c1d25ef5f4',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '4dec0c37-41ff-4e20-a405-2738f50ae6da',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 221,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '4dec0c37-41ff-4e20-a405-2738f50ae6da',
+  jobId: '0ea2a982-eec1-4c57-85e2-bcf0d1aeff2c',
+  language: 'TSPL'
+}
+[AuthProxyDiagnostic] {
+  requestId: '77dd53fe-6b8c-4033-a7d8-c250be07d8bc',
+  ip: '172.70.140.175',
+  ips: [ '172.70.140.175' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.246.44',
+  cloudflareClientIp: '45.162.246.44',
+  forwardedFor: '172.70.140.175',
+  forwardedProto: 'https',
+  statusCode: 400
+}
+[AuthProxyDiagnostic] {
+  requestId: '1ce3968d-1c1f-4740-ab29-f353ab7f7a6a',
+  ip: '172.70.140.175',
+  ips: [ '172.70.140.175' ],
+  protocol: 'https',
+  secure: true,
+  effectiveClientIp: '45.162.246.44',
+  cloudflareClientIp: '45.162.246.44',
+  forwardedFor: '172.70.140.175',
+  forwardedProto: 'https',
+  statusCode: 200
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 241,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '9d47c160-0979-4694-9a5d-d422ff304879',
+  jobId: '475ab5d4-01ab-4214-80bf-7db55dda68b8',
+  language: 'TSPL'
+}
+[TOTEM_NUMERIC_SEARCH] {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  fields: [ 'telefone', 'cpf', 'rg' ],
+  matches: 1
+}
+[TOTEM_PRINT] impressao habilitada {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '347de504-2a56-481b-a0cc-abda4b13ef2d',
+  connectionType: 'windows',
+  triggerPrint: true,
+  diagnostics: {
+    enabled: true,
+    automaticPrintingSupported: true,
+    connectionType: 'windows',
+    transportMode: 'raw',
+    printerLanguage: 'TSPL',
+    resolvedPrinterLanguage: 'TSPL',
+    languageDetectionMethod: 'configured',
+    host: '',
+    port: 9100,
+    model: 'TSPL',
+    timeoutMs: 5000,
+    agentCode: '',
+    terminalName: '',
+    printerName: 'Totem',
+    copies: 1,
+    labelWidth: 100,
+    labelHeight: 40,
+    status: 'agent_pending',
+    code: 'TOTEM_PRINT_HELPER_PENDING',
+    message: 'Impressora configurada. Aguardando o servico de impressao local.',
+    issues: [],
+    warnings: [
+      'O servico de impressao local precisa estar ativo no computador do Totem.'
+    ],
+    executionOrigin: {
+      hostname: 'WIN-JG1E0O7FSBS',
+      executionMode: 'local-print-service',
+      message: 'O backend gera a etiqueta; comunicacao e impressao sao executadas no computador do Totem.'
+    }
+  }
+}
+[LABEL_FREE_LAYOUT_RENDERED] {
+  requestedMode: 'FREE',
+  renderedMode: 'FREE',
+  fallback: false,
+  elementCount: 3,
+  autoAdjustedCount: 1,
+  widthMm: 100,
+  heightMm: 40
+}
+[TSPL_PAYLOAD_DIAGNOSTICS] {
+  byteLength: 222,
+  encoding: 'ascii',
+  terminaComCrLf: true,
+  possuiBom: false,
+  possuiPrint: true,
+  primeiraLinha: 'SIZE 100 mm, 40 mm',
+  ultimaLinha: 'PRINT 1,1',
+  comandosUtilizados: [
+    'SIZE',      'GAP',
+    'SPEED',     'DENSITY',
+    'DIRECTION', 'REFERENCE',
+    'CLS',       'BOX',
+    'TEXT',      'PRINT'
+  ]
+}
+[TOTEM_PRINT] trabalho local gerado {
+  tenantId: 'da9b9cc0-99eb-41ee-bbb5-44e09a3920d0',
+  eventId: '407d7f70-8485-483a-9ade-d06fb8b02478',
+  registrantId: '347de504-2a56-481b-a0cc-abda4b13ef2d',
+  jobId: '21b14efc-890d-4d87-a9c6-c6d0ee13fbcf',
+  language: 'TSPL'
+}
