@@ -21,10 +21,13 @@ if (fsSync.existsSync(envFile)) {
 const execFileAsync = promisify(execFile);
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.LMD_HELPER_PORT || 3210);
-const VERSION = '1.4.4';
+const VERSION = '1.5.0';
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ALLOWED_ORIGINS = 'https://admincredenciamento.lmdsistemasdev.qzz.io,https://credenciamento.lmdsistemasdev.qzz.io,https://totemcredenciamento.lmdsistemasdev.qzz.io,http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175';
 const allowedOrigins = new Set(String(process.env.LMD_ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS).split(',').map((value) => value.trim()).filter(Boolean));
+// A pagina de status do proprio Helper (http://127.0.0.1:3210/) tambem precisa chamar a API.
+allowedOrigins.add(`http://${HOST}:${PORT}`);
+allowedOrigins.add(`http://localhost:${PORT}`);
 const SUPPORTED_LANGUAGES = new Set(['TSPL', 'ZPL', 'EPL', 'ESC/POS']);
 const DEFAULT_ENV = `LMD_HELPER_PORT=3210\r\nLMD_ALLOWED_ORIGINS=${DEFAULT_ALLOWED_ORIGINS}\r\n`;
 const LOG_DIR = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'LMD', 'PrinterHelper', 'logs');
@@ -1312,12 +1315,194 @@ async function printJob(body, dependencies = {}) {
   return result;
 }
 
+function wantsHtml(req) {
+  return /text\/html/i.test(String(req.headers.accept || ''));
+}
+
+function sendHtml(res, html) {
+  res.writeHead(200, {
+    'content-type': 'text/html; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-frame-options': 'DENY',
+    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:"
+  });
+  res.end(html);
+}
+
+// Pagina que a pessoa ve ao abrir http://127.0.0.1:3210 no navegador do computador do evento.
+function buildStatusPage() {
+  return `<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMD Printer Helper</title>
+<style>
+  :root { --bg:#f3f6fb; --card:#fff; --line:#e3e9f2; --text:#0f172a; --muted:#64748b; --primary:#2563eb; --ok:#16a34a; --bad:#dc2626; --warn:#d97706; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { width:min(760px, 100%); margin:0 auto; padding:32px 16px 48px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; }
+  .hero { display:flex; gap:16px; align-items:center; }
+  .badge { width:56px; height:56px; flex:0 0 56px; border-radius:16px; display:grid; place-items:center; background:#dcfce7; color:var(--ok); font-size:28px; font-weight:700; }
+  .hero.is-off .badge { background:#fee2e2; color:var(--bad); }
+  h1 { margin:0; font-size:22px; letter-spacing:-.01em; }
+  h2 { margin:0 0 4px; font-size:16px; }
+  p { margin:0; color:var(--muted); }
+  .done { display:none; border-color:#bbf7d0; background:#f0fdf4; }
+  .done.show { display:block; }
+  .done strong { color:#166534; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:12px; font-size:13px; color:var(--muted); }
+  .meta b { color:var(--text); font-weight:600; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+  button { font:inherit; font-weight:600; font-size:14px; border-radius:10px; padding:8px 14px; cursor:pointer; border:1px solid var(--line); background:#fff; color:var(--text); }
+  button:hover { border-color:#cfd8e6; background:#f8fafc; }
+  button.primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+  button:disabled { opacity:.55; cursor:wait; }
+  ul { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+  li { display:grid; grid-template-columns:1fr auto; gap:4px 12px; align-items:center; padding:12px 14px; border:1px solid var(--line); border-radius:12px; }
+  li .name { font-weight:600; overflow-wrap:anywhere; }
+  li .sub { font-size:13px; color:var(--muted); }
+  li .result { grid-column:1 / -1; font-size:13px; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; padding:1px 8px; border-radius:999px; background:#eef2f8; color:var(--muted); margin-left:6px; }
+  .tag.ready { background:#dcfce7; color:#166534; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  ol { margin:8px 0 0; padding-left:20px; color:var(--muted); }
+  ol li { display:list-item; border:0; padding:2px 0; }
+  .empty { padding:14px; border:1px dashed #cfd8e6; border-radius:12px; color:var(--muted); }
+  footer { text-align:center; font-size:12.5px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <section class="card done" id="done">
+    <strong>Instalação concluída.</strong>
+    <p>O robô de impressão já está rodando e vai abrir sozinho sempre que o Windows iniciar. Você pode fechar esta página.</p>
+  </section>
+
+  <section class="card">
+    <div class="hero" id="hero">
+      <div class="badge" id="badge">✓</div>
+      <div>
+        <h1 id="title">Robô de impressão ativo</h1>
+        <p id="subtitle">Este computador está pronto para imprimir as etiquetas do credenciamento.</p>
+      </div>
+    </div>
+    <div class="meta">
+      <span>Versão <b id="version">-</b></span>
+      <span>Endereço <b>http://127.0.0.1:${PORT}</b></span>
+      <span>Verificado às <b id="checkedAt">-</b></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <div>
+        <h2>Impressoras deste computador</h2>
+        <p>Use “Verificar” para confirmar que o Windows encontra a impressora.</p>
+      </div>
+      <button id="reload">Atualizar</button>
+    </div>
+    <ul id="printers"><li class="empty">Carregando impressoras...</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Próximo passo</h2>
+    <ol>
+      <li>No painel, abra <b>Totem › Impressora</b>.</li>
+      <li>Clique em <b>Detectar impressoras</b> e escolha a impressora de etiquetas.</li>
+      <li>Clique em <b>Imprimir teste</b> para conferir a etiqueta.</li>
+    </ol>
+  </section>
+
+  <footer>LMD Printer Helper · funciona só neste computador, sem acesso pela internet.</footer>
+</main>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  if (params.get('instalado') === '1') document.getElementById('done').classList.add('show');
+
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function setOnline(data) {
+    document.getElementById('version').textContent = data && data.version ? data.version : '-';
+    document.getElementById('checkedAt').textContent = new Date().toLocaleTimeString('pt-BR');
+    var off = !data;
+    document.getElementById('hero').classList.toggle('is-off', off);
+    document.getElementById('badge').textContent = off ? '!' : '✓';
+    document.getElementById('title').textContent = off ? 'Robô de impressão parado' : 'Robô de impressão ativo';
+    document.getElementById('subtitle').textContent = off
+      ? 'Abra o LMD Printer Helper pelo menu Iniciar ou reinicie o computador.'
+      : 'Este computador está pronto para imprimir as etiquetas do credenciamento.';
+  }
+
+  function verify(printer, button, result) {
+    button.disabled = true;
+    result.className = 'result';
+    result.textContent = 'Verificando...';
+    fetch('/printer/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ printerConfig: { type: 'windows', printerName: printer.name } }) })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        result.className = 'result ' + (data.success ? 'ok' : 'bad');
+        result.textContent = data.success ? 'Tudo certo: o Windows aceitou a impressora.' : (data.message || 'Não foi possível falar com a impressora.');
+      })
+      .catch(function () { result.className = 'result bad'; result.textContent = 'O robô não respondeu. Atualize a página.'; })
+      .then(function () { button.disabled = false; });
+  }
+
+  function renderPrinters(list) {
+    var ul = document.getElementById('printers');
+    ul.innerHTML = '';
+    if (!list.length) { ul.appendChild(el('li', 'empty', 'Nenhuma impressora instalada no Windows. Instale o driver da impressora de etiquetas e clique em Atualizar.')); return; }
+    list.forEach(function (printer) {
+      var li = el('li');
+      var info = el('div');
+      var name = el('div', 'name', printer.name);
+      if (printer.default) name.appendChild(el('span', 'tag', 'padrão'));
+      name.appendChild(el('span', 'tag' + (printer.status === 'ready' ? ' ready' : ''), printer.status === 'ready' ? 'pronta' : (printer.status || 'desconhecido')));
+      info.appendChild(name);
+      info.appendChild(el('div', 'sub', [printer.shared ? 'Compartilhada' : 'Local', printer.portName, printer.driverName].filter(Boolean).join(' · ')));
+      var button = el('button', '', 'Verificar');
+      var result = el('div', 'result');
+      button.addEventListener('click', function () { verify(printer, button, result); });
+      li.appendChild(info); li.appendChild(button); li.appendChild(result);
+      ul.appendChild(li);
+    });
+  }
+
+  function load() {
+    fetch('/health').then(function (r) { return r.json(); }).then(setOnline).catch(function () { setOnline(null); });
+    fetch('/printers').then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data.success) throw new Error(data.message);
+        renderPrinters((data.data && data.data.printers) || []);
+      })
+      .catch(function (error) {
+        var ul = document.getElementById('printers');
+        ul.innerHTML = '';
+        ul.appendChild(el('li', 'empty bad', (error && error.message) || 'Não foi possível listar as impressoras.'));
+      });
+  }
+
+  document.getElementById('reload').addEventListener('click', load);
+  load();
+  setInterval(function () {
+    fetch('/health').then(function (r) { return r.json(); }).then(setOnline).catch(function () { setOnline(null); });
+  }, 10000);
+})();
+</script>
+</body>
+</html>`;
+}
+
 const server = http.createServer(async (req, res) => {
   const origin = String(req.headers.origin || '').trim();
   if (origin && !allowedOrigins.has(origin)) return send(res, 403, { success: false, code: 'ORIGIN_NOT_ALLOWED', message: 'Origem nao autorizada no LMD Totem Helper.' });
   if (req.method === 'OPTIONS') return send(res, 204, {});
   try {
-    if (req.method === 'GET' && (req.url === '/' || req.url === '/health')) return send(res, 200, buildRuntimeStatus(req));
+    const pathname = String(req.url || '/').split('?')[0];
+    if (req.method === 'GET' && (pathname === '/status' || (pathname === '/' && wantsHtml(req)))) return sendHtml(res, buildStatusPage());
+    if (req.method === 'GET' && (pathname === '/' || pathname === '/health')) return send(res, 200, buildRuntimeStatus(req));
     if (req.method === 'GET' && req.url === '/printers') return send(res, 200, { success: true, data: { printers: await listWindowsPrinters() } });
     if (req.method === 'POST' && req.url === '/printer/test') {
       const body = await readJson(req);
@@ -1449,6 +1634,94 @@ async function installPackagedHelper() {
   child.unref();
   writeRuntimeLog('installed', { installDirectory: installDir, shortcutPath });
   console.log(`LMD Printer Helper instalado em ${installDir}`);
+  // Sem janela de instalador: abrimos a pagina de status para a pessoa ver que deu certo.
+  const online = await waitForHelperOnline(15000);
+  openInBrowser(`http://${HOST}:${PORT}/status${online ? '?instalado=1' : ''}`);
+}
+
+function waitForHelperOnline(timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  return new Promise((resolve) => {
+    const attempt = () => {
+      const request = http.get({ host: HOST, port: PORT, path: '/health', timeout: 1500 }, (response) => {
+        response.resume();
+        if (response.statusCode === 200) return resolve(true);
+        retry();
+      });
+      request.on('timeout', () => request.destroy());
+      request.on('error', retry);
+    };
+    const retry = () => (Date.now() > deadline ? resolve(false) : setTimeout(attempt, 500));
+    attempt();
+  });
+}
+
+function openInBrowser(url) {
+  if (process.platform !== 'win32') return;
+  try {
+    const child = require('node:child_process').spawn('explorer.exe', [url], { detached: true, stdio: 'ignore', windowsHide: true });
+    child.on('error', (error) => writeRuntimeLog('open_browser_error', { error: error.message }));
+    child.unref();
+  } catch (error) {
+    writeRuntimeLog('open_browser_error', { error: error.message });
+  }
+}
+
+// Icone na bandeja do Windows (perto do relogio) com o status e atalhos.
+// E um PowerShell separado: se ele falhar, a impressao continua funcionando.
+function buildTrayScript() {
+  const exe = process.execPath.replace(/'/g, "''");
+  const logDir = LOG_DIR.replace(/'/g, "''");
+  return [
+    '$ErrorActionPreference = "SilentlyContinue"',
+    'Add-Type -AssemblyName System.Windows.Forms',
+    'Add-Type -AssemblyName System.Drawing',
+    `$helperPid = ${process.pid}`,
+    `$statusUrl = 'http://${HOST}:${PORT}/status'`,
+    `$healthUrl = 'http://${HOST}:${PORT}/health'`,
+    `$logDir = '${logDir}'`,
+    '$tray = New-Object System.Windows.Forms.NotifyIcon',
+    `try { $tray.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon('${exe}') } catch { $tray.Icon = [System.Drawing.SystemIcons]::Application }`,
+    '$tray.Text = "LMD Printer Helper - ativo"',
+    '$menu = New-Object System.Windows.Forms.ContextMenuStrip',
+    '$itemStatus = $menu.Items.Add("Robo de impressao ativo")',
+    '$itemStatus.Enabled = $false',
+    '[void]$menu.Items.Add("-")',
+    '$itemOpen = $menu.Items.Add("Abrir status e impressoras")',
+    '$itemOpen.add_Click({ Start-Process $statusUrl })',
+    '$itemLogs = $menu.Items.Add("Abrir pasta de logs")',
+    '$itemLogs.add_Click({ Start-Process explorer.exe $logDir })',
+    '[void]$menu.Items.Add("-")',
+    '$itemQuit = $menu.Items.Add("Encerrar robo de impressao")',
+    '$itemQuit.add_Click({ Stop-Process -Id $helperPid -Force; $tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })',
+    '$tray.ContextMenuStrip = $menu',
+    '$tray.add_DoubleClick({ Start-Process $statusUrl })',
+    '$tray.Visible = $true',
+    '$timer = New-Object System.Windows.Forms.Timer',
+    '$timer.Interval = 10000',
+    '$timer.add_Tick({',
+    '  if (-not (Get-Process -Id $helperPid -ErrorAction SilentlyContinue)) { $tray.Visible = $false; [System.Windows.Forms.Application]::Exit(); return }',
+    '  try { Invoke-RestMethod -Uri $healthUrl -TimeoutSec 3 | Out-Null; $tray.Text = "LMD Printer Helper - ativo"; $itemStatus.Text = "Robo de impressao ativo" }',
+    '  catch { $tray.Text = "LMD Printer Helper - sem resposta"; $itemStatus.Text = "Robo de impressao sem resposta" }',
+    '})',
+    '$timer.Start()',
+    '[System.Windows.Forms.Application]::Run()',
+    '$tray.Dispose()'
+  ].join('\r\n');
+}
+
+function startTrayIcon() {
+  if (process.platform !== 'win32' || !packagedRuntime || process.env.LMD_HELPER_TRAY === '0') return;
+  try {
+    fsSync.mkdirSync(LOG_DIR, { recursive: true });
+    const trayScript = path.join(LOG_DIR, 'tray.ps1');
+    fsSync.writeFileSync(trayScript, `\ufeff${buildTrayScript()}`, 'utf8');
+    const child = require('node:child_process').spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', trayScript], { detached: true, stdio: 'ignore', windowsHide: true });
+    child.on('error', (error) => writeRuntimeLog('tray_error', { error: error.message }));
+    child.unref();
+  } catch (error) {
+    writeRuntimeLog('tray_error', { error: error.message });
+  }
 }
 
 async function uninstallPackagedHelper() {
@@ -1493,6 +1766,7 @@ if (require.main === module && /setup/i.test(executableName)) {
   server.on('error', (error) => writeRuntimeLog('startup_error', { error: error.stack || error.message }));
   server.listen(PORT, HOST, () => {
     writeRuntimeLog('started');
+    startTrayIcon();
     console.log(`LMD Totem Helper ativo em http://${HOST}:${PORT}`);
   });
 }
@@ -1512,5 +1786,7 @@ module.exports = {
   testPrinter,
   printJob,
   printWindowsRaw,
-  installPackagedHelper
+  installPackagedHelper,
+  buildStatusPage,
+  buildTrayScript
 };
