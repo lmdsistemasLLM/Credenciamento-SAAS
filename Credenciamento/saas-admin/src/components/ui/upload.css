@@ -29,22 +29,20 @@
 
 .ds-upload__dropzone {
   min-height: 160px;
-  border-radius: 22px;
-  border: 1px dashed rgba(30, 111, 255, 0.28);
-  background:
-    radial-gradient(circle at top right, rgba(30, 111, 255, 0.12), transparent 48%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(247, 250, 255, 0.98) 100%);
+  border-radius: 16px;
+  border: 1px dashed color-mix(in srgb, var(--primary) 40%, transparent);
+  background: var(--surface-2);
+  color: var(--text);
   padding: 16px;
   cursor: pointer;
   transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34);
 }
 
 .ds-upload__dropzone:hover:not(:disabled),
 .ds-upload__dropzone.dragging {
   transform: translateY(-2px);
-  border-color: rgba(30, 111, 255, 0.44);
-  box-shadow: 0 16px 28px rgba(30, 111, 255, 0.08);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
 }
 
 .ds-upload__dropzone:disabled {
@@ -62,9 +60,14 @@
   line-height: 1.5;
 }
 
+.ds-upload__placeholder span,
+.ds-upload__placeholder p {
+  font-size: 12.5px;
+}
+
 .ds-upload__placeholder strong {
   color: var(--text);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .ds-upload__preview-shell {
@@ -72,8 +75,8 @@
   min-height: 128px;
   border-radius: 16px;
   overflow: hidden;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.98) 100%);
-  border: 1px solid rgba(15, 23, 42, 0.06);
+  background: var(--surface-3);
+  border: 1px solid var(--border);
   display: grid;
   place-items: center;
 }
@@ -107,7 +110,7 @@
 }
 
 .ds-upload__error {
-  color: #b42318;
+  color: var(--danger);
   font-size: 13px;
   line-height: 1.5;
 }

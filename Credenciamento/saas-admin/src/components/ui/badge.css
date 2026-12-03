@@ -14,31 +14,31 @@
 }
 
 .ds-badge--neutral {
-  background: rgba(15, 23, 42, 0.06);
-  border-color: rgba(15, 23, 42, 0.08);
+  background: var(--surface-3);
+  border-color: var(--border);
   color: var(--text);
 }
 
 .ds-badge--primary {
-  background: rgba(30, 111, 255, 0.1);
-  border-color: rgba(30, 111, 255, 0.18);
+  background: var(--primary-soft);
+  border-color: transparent;
   color: var(--primary);
 }
 
 .ds-badge--success {
-  background: rgba(22, 163, 74, 0.1);
-  border-color: rgba(22, 163, 74, 0.18);
-  color: #0f7a35;
+  background: var(--success-soft);
+  border-color: transparent;
+  color: var(--success);
 }
 
 .ds-badge--warning {
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.22);
-  color: #b45309;
+  background: var(--warning-soft);
+  border-color: transparent;
+  color: var(--warning);
 }
 
 .ds-badge--danger {
-  background: rgba(220, 38, 38, 0.1);
-  border-color: rgba(220, 38, 38, 0.16);
-  color: #b42318;
+  background: var(--danger-soft);
+  border-color: transparent;
+  color: var(--danger);
 }

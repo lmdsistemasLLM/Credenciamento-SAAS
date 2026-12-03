@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import Layout from '../../components/Layout'
-import { Button, Card, EmptyState, Input, Modal, Select, Skeleton, Table, Tabs, Textarea, Upload, useToast } from '../../components/ui'
+import { Button, Input, Modal, Skeleton, Textarea, useToast } from '../../components/ui'
+import EventEditor, { firstStepWithError } from './EventEditor'
+import { EventCard, EventRow, EvIcon, STATUS_META } from './eventVisuals'
 import { authorizedJsonFetch, isSessionExpiredResponse } from '../../services/adminSession'
 import { buildEventPublicUrl } from '../../services/publicUrlBuilder'
 import './events-page.css'
@@ -32,6 +34,48 @@ const EDIT_STATUS_OPTIONS = [
 ]
 
 const DEFAULT_EVENT_EDITOR_TAB = 'dados'
+
+const SORT_OPTIONS = [
+  { value: 'createdAt:desc', label: 'Criados por último' },
+  { value: 'startsAt:asc', label: 'Data do evento (mais cedo)' },
+  { value: 'startsAt:desc', label: 'Data do evento (mais tarde)' },
+  { value: 'name:asc', label: 'Nome (A a Z)' }
+]
+
+const STATUS_FILTERS = [
+  { value: 'all', label: 'Todos' },
+  { value: 'active', label: 'Ativos' },
+  { value: 'draft', label: 'Rascunhos' },
+  { value: 'closed', label: 'Encerrados' },
+  { value: 'cancelled', label: 'Cancelados' }
+]
+
+const VIEW_KEY = 'ADMIN_EVENTS_VIEW'
+
+function readView() {
+  try {
+    return window.localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'
+  } catch {
+    return 'grid'
+  }
+}
+
+function EventsSkeleton() {
+  return (
+    <div className="ev-grid">
+      {Array.from({ length: 6 }).map((_, index) => (
+        <div key={index} className="ev-card ev-card--skeleton">
+          <Skeleton height={150} />
+          <div className="ev-card__body">
+            <Skeleton width="70%" height={18} />
+            <Skeleton width="90%" height={12} />
+            <Skeleton width="60%" height={12} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 const EVENT_TYPE_OPTIONS = [
   { value: 'in_person', label: 'Presencial' },
@@ -106,22 +150,6 @@ function formatDate(value) {
 
 function getEventPublicToken(event) {
   return event?.publicToken || event?.id || ''
-}
-
-function EventStatusBadge({ event }) {
-  const label = STATUS_LABELS[event?.status] || 'Rascunho'
-  const tone = STATUS_TONES[event?.status] || 'amber'
-
-  return <span className={`events-badge events-badge--${tone}`}>{label}</span>
-}
-
-function EventsSkeleton() {
-  return (
-    <div className="events-skeleton">
-      <Card className="events-card"><Skeleton height={52} /></Card>
-      <Card className="events-card"><Skeleton height={360} /></Card>
-    </div>
-  )
 }
 
 function combineDateTime(dateValue, timeValue) {
@@ -371,325 +399,14 @@ const initialCancelForm = {
   confirmarCancelamento: false
 }
 
-function EventEditorForm({
-  activeTab,
-  onTabChange,
-  form,
-  errors,
-  statusOptions,
-  onChange,
-  submitLabel,
-  submitDisabled,
-  onCancel,
-  onSubmit
-}) {
-  const isOnline = form.tipoEvento === 'online'
-
-  return (
-    <div className="events-editor-modal">
-      <div className="events-editor-modal__tabs">
-        <Tabs
-          items={EVENT_EDITOR_TABS}
-          value={activeTab}
-          onChange={onTabChange}
-        />
-      </div>
-
-      <div className="events-editor-modal__content">
-        {activeTab === 'dados' ? (
-          <section className="events-editor-panel">
-            <div className="events-editor-panel__head">
-              <strong>Dados principais</strong>
-              <p>Centralize as informações operacionais, a imagem de apresentação e o status deste evento.</p>
-            </div>
-
-            <div className="events-modal-section">
-              <Input
-                label="Nome do evento"
-                value={form.nome}
-                onChange={(event) => onChange('nome', event.target.value)}
-                placeholder="Ex.: Summit de Credenciamento 2026"
-                error={errors.nome}
-              />
-
-              <Upload
-                label="Imagem do evento"
-                description="Use um banner, logo ou imagem de apresentação para enriquecer a página pública."
-                value={form.imagemEvento}
-                onChange={(nextValue) => onChange('imagemEvento', nextValue)}
-                accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                helperText="Formatos: PNG, JPG, WEBP ou SVG. Um banner horizontal costuma funcionar melhor."
-                buttonText="Selecionar imagem"
-                emptyTitle="Arraste a imagem do evento aqui"
-                emptyDescription="Ou clique para escolher um arquivo do computador."
-                urlLabel="URL da imagem"
-                className="events-upload-field"
-              />
-              {errors.imagemEvento ? <span className="events-form-error">{errors.imagemEvento}</span> : null}
-
-              <Textarea
-                label="Descrição"
-                value={form.descricao}
-                onChange={(event) => onChange('descricao', event.target.value)}
-                placeholder="Resumo operacional do evento"
-                rows={3}
-              />
-            </div>
-
-            <div className="events-modal-grid events-modal-grid--compact">
-              <label className="events-select-field events-select-field--compact">
-                <span>Status</span>
-                <Select
-                  value={form.status}
-                  onChange={(value) => onChange('status', value)}
-                  options={statusOptions}
-                  placeholder=""
-                />
-              </label>
-
-              <Input
-                label="Limite de participantes"
-                type="number"
-                min="1"
-                value={form.limiteParticipantes}
-                onChange={(event) => onChange('limiteParticipantes', event.target.value)}
-                placeholder="500"
-                error={errors.limiteParticipantes}
-              />
-            </div>
-          </section>
-        ) : null}
-
-        {activeTab === 'agenda' ? (
-          <section className="events-editor-panel">
-            <div className="events-editor-panel__head">
-              <strong>Agenda</strong>
-              <p>Defina as datas e horarios que organizam o ciclo do evento.</p>
-            </div>
-
-            <div className="events-modal-grid events-modal-grid--compact">
-              <Input
-                label="Data inicial"
-                type="date"
-                value={form.dataInicio}
-                onChange={(event) => onChange('dataInicio', event.target.value)}
-              />
-              <Input
-                label="Hora inicial"
-                type="time"
-                value={form.horaInicio}
-                onChange={(event) => onChange('horaInicio', event.target.value)}
-              />
-              <Input
-                label="Data final"
-                type="date"
-                value={form.dataFim}
-                onChange={(event) => onChange('dataFim', event.target.value)}
-                error={errors.dataFim}
-              />
-              <Input
-                label="Hora final"
-                type="time"
-                value={form.horaFim}
-                onChange={(event) => onChange('horaFim', event.target.value)}
-              />
-            </div>
-          </section>
-        ) : null}
-
-        {activeTab === 'local' ? (
-          <section className="events-editor-panel">
-            <div className="events-editor-panel__head">
-              <strong>Local e suporte</strong>
-              <p>Defina o endereco do evento e o contato operacional que aparecera para os participantes quando necessario.</p>
-            </div>
-
-            <div className="events-modal-grid events-modal-grid--compact">
-              <label className="events-select-field events-select-field--compact">
-                <span>Tipo do evento</span>
-                <Select
-                  value={form.tipoEvento}
-                  onChange={(value) => onChange('tipoEvento', value)}
-                  options={EVENT_TYPE_OPTIONS}
-                  placeholder=""
-                />
-              </label>
-            </div>
-
-            {isOnline ? (
-              <Input
-                label="Link da sala"
-                value={form.linkEvento}
-                onChange={(event) => onChange('linkEvento', event.target.value)}
-                placeholder="https://meet.exemplo.com/sala-principal"
-                error={errors.linkEvento}
-              />
-            ) : (
-              <div className="events-editor-panel events-editor-panel--nested">
-                <div className="events-editor-panel__head">
-                  <strong>Endereco do evento</strong>
-                  <p>Separe o local presencial em campos operacionais para facilitar comunicacao, suporte e futuras integracoes.</p>
-                </div>
-
-                <div className="events-modal-grid events-modal-grid--compact">
-                  <Input
-                    label="CEP"
-                    value={form.cep}
-                    onChange={(event) => onChange('cep', event.target.value)}
-                    placeholder="36880-000"
-                    error={errors.cep}
-                  />
-                  <Input
-                    label="Rua"
-                    value={form.rua}
-                    onChange={(event) => onChange('rua', event.target.value)}
-                    placeholder="Avenida Brasil"
-                    error={errors.rua}
-                  />
-                  <Input
-                    label="Numero"
-                    value={form.numero}
-                    onChange={(event) => onChange('numero', event.target.value)}
-                    placeholder="100"
-                    error={errors.numero}
-                  />
-                  <Input
-                    label="Bairro"
-                    value={form.bairro}
-                    onChange={(event) => onChange('bairro', event.target.value)}
-                    placeholder="Centro"
-                    error={errors.bairro}
-                  />
-                  <Input
-                    label="Cidade"
-                    value={form.cidade}
-                    onChange={(event) => onChange('cidade', event.target.value)}
-                    placeholder="Muriae"
-                    error={errors.cidade}
-                  />
-                  <Input
-                    label="Estado"
-                    value={form.estado}
-                    onChange={(event) => onChange('estado', event.target.value)}
-                    placeholder="MG"
-                    error={errors.estado}
-                  />
-                  <Input
-                    label="Complemento"
-                    value={form.complemento}
-                    onChange={(event) => onChange('complemento', event.target.value)}
-                    placeholder="Sala 2"
-                    error={errors.complemento}
-                  />
-                  <Input
-                    label="Referencia"
-                    value={form.referencia}
-                    onChange={(event) => onChange('referencia', event.target.value)}
-                    placeholder="Proximo ao shopping"
-                    error={errors.referencia}
-                  />
-                </div>
-              </div>
-            )}
-
-            <div className="events-editor-panel events-editor-panel--nested">
-              <div className="events-editor-panel__head">
-                <strong>Contato do evento</strong>
-                <p>Esses dados apoiam a pagina publica, avisos operacionais e o atendimento em caso de cancelamento.</p>
-              </div>
-
-              <div className="events-modal-grid events-modal-grid--compact">
-                <Input
-                  label="Nome responsavel"
-                  value={form.responsavelEvento}
-                  onChange={(event) => onChange('responsavelEvento', event.target.value)}
-                  placeholder="Organizacao do evento"
-                  error={errors.responsavelEvento}
-                />
-                <Input
-                  label="Telefone / WhatsApp"
-                  value={form.telefoneEvento}
-                  onChange={(event) => onChange('telefoneEvento', event.target.value)}
-                  placeholder="(32) 99999-9999"
-                  error={errors.telefoneEvento}
-                />
-                <Input
-                  label="Email"
-                  value={form.emailEvento}
-                  onChange={(event) => onChange('emailEvento', event.target.value)}
-                  placeholder="evento@empresa.com.br"
-                  error={errors.emailEvento}
-                  className="events-modal-grid__full"
-                />
-              </div>
-            </div>
-          </section>
-        ) : null}
-
-        {activeTab === 'inscricoes' ? (
-          <section className="events-editor-panel">
-            <div className="events-editor-panel__head">
-              <strong>Inscricoes</strong>
-              <p>Controle a abertura do formulario, periodo de inscricao e aprovacao dos participantes.</p>
-            </div>
-
-            <div className="events-modal-grid events-modal-grid--compact">
-              <label className="events-select-field events-select-field--compact">
-                <span>Permitir inscricoes</span>
-                <Select
-                  value={String(form.permitirInscricoes)}
-                  onChange={(value) => onChange('permitirInscricoes', value === 'true')}
-                  options={BOOLEAN_SELECT_OPTIONS.registrations}
-                  placeholder=""
-                />
-              </label>
-
-              <label className="events-select-field events-select-field--compact">
-                <span>Aprovacao automatica</span>
-                <Select
-                  value={String(form.aprovacaoAutomatica)}
-                  onChange={(value) => onChange('aprovacaoAutomatica', value === 'true')}
-                  options={BOOLEAN_SELECT_OPTIONS.approval}
-                  placeholder=""
-                />
-              </label>
-
-              <Input
-                label="Data inicial das inscricoes"
-                type="date"
-                value={form.dataInicioInscricoes}
-                onChange={(event) => onChange('dataInicioInscricoes', event.target.value)}
-              />
-
-              <Input
-                label="Data final das inscricoes"
-                type="date"
-                value={form.dataFimInscricoes}
-                onChange={(event) => onChange('dataFimInscricoes', event.target.value)}
-                error={errors.dataFimInscricoes}
-              />
-            </div>
-          </section>
-        ) : null}
-      </div>
-
-      <div className="events-editor-modal__footer">
-        <Button variant="secondary" onClick={onCancel} disabled={submitDisabled}>
-          Cancelar
-        </Button>
-        <Button onClick={onSubmit} disabled={submitDisabled}>
-          {submitLabel}
-        </Button>
-      </div>
-    </div>
-  )
-}
-
 export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
   const { add } = useToast()
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [view, setView] = useState(readView)
   const [orderBy, setOrderBy] = useState('createdAt')
   const [order, setOrder] = useState('desc')
   const [items, setItems] = useState([])
@@ -725,7 +442,7 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
       try {
         const params = new URLSearchParams({
           page: '1',
-          limit: '20',
+          limit: '100',
           orderBy,
           order
         })
@@ -760,6 +477,27 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
       active = false
     }
   }, [add, onLogout, order, orderBy, refreshKey, search])
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(searchInput), 300)
+    return () => clearTimeout(timer)
+  }, [searchInput])
+
+  function changeView(nextView) {
+    setView(nextView)
+    try { window.localStorage.setItem(VIEW_KEY, nextView) } catch { /* sem armazenamento */ }
+  }
+
+  const statusCounts = useMemo(() => {
+    const counts = { all: items.length }
+    items.forEach((item) => { counts[item.status] = (counts[item.status] || 0) + 1 })
+    return counts
+  }, [items])
+
+  const visibleItems = useMemo(
+    () => (statusFilter === 'all' ? items : items.filter((item) => item.status === statusFilter)),
+    [items, statusFilter]
+  )
 
   const editStatusOptions = useMemo(
     () => getEditStatusOptions(editingEvent),
@@ -847,9 +585,8 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
     setCreateErrors(validationErrors)
 
     if (Object.keys(validationErrors).length) {
-      if (validationErrors.dataFim) setCreateTab('agenda')
-      if (hasLocalTabError(validationErrors)) setCreateTab('local')
-      if (validationErrors.dataFimInscricoes) setCreateTab('inscricoes')
+      const errorStep = firstStepWithError(validationErrors)
+      if (errorStep) setCreateTab(errorStep)
       return
     }
 
@@ -889,9 +626,8 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
         if (Object.keys(nextErrors).length) {
           setCreateErrors((current) => ({ ...current, ...nextErrors }))
 
-          if (nextErrors.dataFim) setCreateTab('agenda')
-          if (hasLocalTabError(nextErrors)) setCreateTab('local')
-          if (nextErrors.dataFimInscricoes) setCreateTab('inscricoes')
+          const errorStep = firstStepWithError(nextErrors)
+          if (errorStep) setCreateTab(errorStep)
         }
 
         throw new Error(body?.message || 'Nao foi possivel criar o evento.')
@@ -915,9 +651,8 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
     setEditErrors(validationErrors)
 
     if (Object.keys(validationErrors).length) {
-      if (validationErrors.dataFim) setEditTab('agenda')
-      if (hasLocalTabError(validationErrors)) setEditTab('local')
-      if (validationErrors.dataFimInscricoes) setEditTab('inscricoes')
+      const errorStep = firstStepWithError(validationErrors)
+      if (errorStep) setEditTab(errorStep)
       add({ message: 'Revise os campos destacados antes de salvar.', type: 'error' })
       return
     }
@@ -958,9 +693,8 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
         if (Object.keys(nextErrors).length) {
           setEditErrors((current) => ({ ...current, ...nextErrors }))
 
-          if (nextErrors.dataFim) setEditTab('agenda')
-          if (hasLocalTabError(nextErrors)) setEditTab('local')
-          if (nextErrors.dataFimInscricoes) setEditTab('inscricoes')
+          const errorStep = firstStepWithError(nextErrors)
+          if (errorStep) setEditTab(errorStep)
         }
 
         throw new Error(body?.message || 'Nao foi possivel atualizar o evento.')
@@ -1127,85 +861,27 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
     }
   }
 
-  const columns = [
-    {
-      key: 'name',
-      title: 'Evento',
-      render: (row) => (
-        <div className="events-table-title">
-          <strong>{row.name || 'Evento sem nome'}</strong>
-          <span>{row.description || 'Sem descrição operacional cadastrada.'}</span>
-        </div>
-      )
-    },
-    {
-      key: 'startsAt',
-      title: 'Início',
-      render: (row) => formatDate(row.startsAt)
-    },
-    {
-      key: 'endsAt',
-      title: 'Fim',
-      render: (row) => formatDate(row.endsAt)
-    },
-    {
-      key: 'status',
-      title: 'Status',
-      render: (row) => <EventStatusBadge event={row} />
-    },
-    {
-      key: 'actions',
-      title: 'Ações',
-      render: (row) => (
-        <div className="events-row-actions">
-          <button
-            type="button"
-            className="events-row-actions__button"
-            onClick={() => openEditModal(row)}
-          >
-            Configurar
-          </button>
-          <button
-            type="button"
-            className="events-row-actions__button"
-            onClick={() => setDuplicateEvent(row)}
-          >
-            Duplicar
-          </button>
-          {row.status !== 'cancelled' ? (
-            <button
-              type="button"
-              className="events-row-actions__button events-row-actions__button--warning"
-              onClick={() => openCancelModal(row)}
-            >
-              Cancelar
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="events-row-actions__button events-row-actions__button--danger"
-            onClick={() => {
-              if (row.status === 'cancelled') {
-                add({ message: CANCELLED_DELETE_BLOCKED_MESSAGE, type: 'info' })
-                return
-              }
-
-              setDeleteEvent(row)
-            }}
-          >
-            Excluir
-          </button>
-          <button
-            type="button"
-            className="events-row-actions__button"
-            onClick={() => setPublicEvent(row)}
-          >
-            Público
-          </button>
-        </div>
-      )
+  const cardActions = {
+    onEdit: openEditModal,
+    onDuplicate: setDuplicateEvent,
+    onCancel: openCancelModal,
+    onPublic: setPublicEvent,
+    onOpenPublic: openPublicPage,
+    onDelete: (row) => {
+      if (row.status === 'cancelled') {
+        add({ message: CANCELLED_DELETE_BLOCKED_MESSAGE, type: 'info' })
+        return
+      }
+      setDeleteEvent(row)
     }
-  ]
+  }
+
+  function openCreateModal() {
+    resetCreateForm()
+    setShowCreateModal(true)
+  }
+
+  const hasFilters = Boolean(search.trim()) || statusFilter !== 'all'
 
   return (
     <Layout
@@ -1215,96 +891,117 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
       onNavigate={navigateTo}
       onLogout={onLogout}
     >
-      <section className="events-page">
-        <div className="events-header">
+      <section className="ev-page">
+        <header className="ev-head">
           <div>
-            <span className="events-header__kicker">Operação de eventos</span>
-            <h1>Eventos cadastrados</h1>
-            <p>Controle a criação, edição, cancelamento, exclusão e acesso público de cada evento sem misturar a configuração visual do credenciamento.</p>
+            <p className="ev-eyebrow">Eventos</p>
+            <h1>Seus eventos</h1>
+            <p className="ev-head__sub">Crie, acompanhe e configure cada evento: datas, local, inscrições e página pública.</p>
+          </div>
+          <div className="ev-head__actions">
+            <button type="button" className="ev-btn ev-btn--ghost" onClick={() => navigateTo('/credenciamento')}>
+              <EvIcon name="spark" />Página de inscrição
+            </button>
+            <button type="button" className="ev-btn ev-btn--primary" onClick={openCreateModal}>
+              <EvIcon name="plus" />Novo evento
+            </button>
+          </div>
+        </header>
+
+        <div className="ev-toolbar">
+          <div className="ev-filters" role="tablist" aria-label="Filtrar por status">
+            {STATUS_FILTERS.map((filter) => (
+              <button
+                key={filter.value}
+                type="button"
+                role="tab"
+                aria-selected={statusFilter === filter.value}
+                className={`ev-filter ${statusFilter === filter.value ? 'is-active' : ''}`}
+                onClick={() => setStatusFilter(filter.value)}
+              >
+                {filter.value !== 'all' ? <i className={`ev-dot ev-dot--${STATUS_META[filter.value].tone}`} /> : null}
+                {filter.label}
+                <span>{statusCounts[filter.value] || 0}</span>
+              </button>
+            ))}
           </div>
 
-          <div className="events-header__actions">
-            <Button variant="secondary" onClick={() => navigateTo('/credenciamento')}>Ajustar página pública</Button>
-            <Button
-              onClick={() => {
-                resetCreateForm()
-                setShowCreateModal(true)
-              }}
-            >
-              + Novo Evento
-            </Button>
+          <div className="ev-toolbar__right">
+            <label className="ev-search">
+              <EvIcon name="search" />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Buscar evento"
+                aria-label="Buscar evento"
+              />
+            </label>
+            <label className="ev-sort">
+              <span className="sr-only">Ordenar</span>
+              <select
+                value={`${orderBy}:${order}`}
+                onChange={(event) => {
+                  const [nextOrderBy, nextOrder] = event.target.value.split(':')
+                  setOrderBy(nextOrderBy)
+                  setOrder(nextOrder)
+                }}
+              >
+                {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+            <div className="ev-view" role="group" aria-label="Modo de exibição">
+              <button type="button" className={view === 'grid' ? 'is-active' : ''} onClick={() => changeView('grid')} aria-label="Cartões" title="Cartões"><EvIcon name="grid" /></button>
+              <button type="button" className={view === 'list' ? 'is-active' : ''} onClick={() => changeView('list')} aria-label="Lista" title="Lista"><EvIcon name="list" /></button>
+            </div>
           </div>
         </div>
 
-        {loading ? (
+        {loading && !items.length ? (
           <EventsSkeleton />
-        ) : (
-          <>
-            <Card className="events-card">
-              <div className="events-toolbar">
-                <Input
-                  label="Buscar"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Nome ou descrição do evento"
-                />
-                <div className="events-toolbar__filters">
-                  <label className="events-select-field">
-                    <span>Ordenar por</span>
-                    <Select
-                      value={orderBy}
-                      onChange={setOrderBy}
-                      options={[
-                        { value: 'createdAt', label: 'Criação' },
-                        { value: 'name', label: 'Nome' },
-                        { value: 'startsAt', label: 'Início' }
-                      ]}
-                      placeholder=""
-                    />
-                  </label>
-                  <label className="events-select-field">
-                    <span>Ordem</span>
-                    <Select
-                      value={order}
-                      onChange={setOrder}
-                      options={[
-                        { value: 'desc', label: 'Descendente' },
-                        { value: 'asc', label: 'Ascendente' }
-                      ]}
-                      placeholder=""
-                    />
-                  </label>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="events-card">
-              {loadError ? (
-                <EmptyState
-                  title="Não foi possível carregar os eventos"
-                  description={loadError}
-                  action={<Button variant="secondary" onClick={refreshList}>Tentar novamente</Button>}
-                />
-              ) : items.length ? (
-                <Table columns={columns} data={items} />
-              ) : (
-                <EmptyState
-                  title="Nenhum evento encontrado"
-                  description="Ajuste a busca ou a ordenação para continuar."
-                  action={<Button variant="secondary" onClick={() => setSearch('')}>Limpar busca</Button>}
-                />
-              )}
-
-              {meta ? (
-                <div className="events-meta">
-                  <span>Total: {meta.total}</span>
-                  <span>Página: {meta.page}</span>
-                  <span>Limite: {meta.limit}</span>
-                </div>
+        ) : loadError ? (
+          <div className="ev-empty">
+            <span className="ev-empty__icon"><EvIcon name="ban" /></span>
+            <h2>Não foi possível carregar os eventos</h2>
+            <p>{loadError}</p>
+            <button type="button" className="ev-btn ev-btn--ghost" onClick={refreshList}>Tentar novamente</button>
+          </div>
+        ) : visibleItems.length ? (
+          view === 'grid' ? (
+            <div className={`ev-grid ${loading ? 'is-loading' : ''}`}>
+              {visibleItems.map((item) => <EventCard key={item.id} event={item} {...cardActions} />)}
+              {statusFilter === 'all' && !search.trim() ? (
+                <button type="button" className="ev-card ev-card--new" onClick={openCreateModal}>
+                  <span className="ev-card--new__icon"><EvIcon name="plus" /></span>
+                  <strong>Criar novo evento</strong>
+                  <span>Comece pelos dados principais. O resto pode ser ajustado depois.</span>
+                </button>
               ) : null}
-            </Card>
-          </>
+            </div>
+          ) : (
+            <div className={`ev-list ${loading ? 'is-loading' : ''}`}>
+              {visibleItems.map((item) => <EventRow key={item.id} event={item} {...cardActions} />)}
+            </div>
+          )
+        ) : hasFilters ? (
+          <div className="ev-empty">
+            <span className="ev-empty__icon"><EvIcon name="search" /></span>
+            <h2>Nenhum evento encontrado</h2>
+            <p>Tente outra busca ou mostre todos os status.</p>
+            <button type="button" className="ev-btn ev-btn--ghost" onClick={() => { setSearchInput(''); setSearch(''); setStatusFilter('all') }}>Limpar filtros</button>
+          </div>
+        ) : (
+          <div className="ev-empty">
+            <span className="ev-empty__icon"><EvIcon name="calendar" /></span>
+            <h2>Crie seu primeiro evento</h2>
+            <p>Com o evento criado você monta a página de inscrição, o Totem e acompanha os check-ins.</p>
+            <button type="button" className="ev-btn ev-btn--primary" onClick={openCreateModal}><EvIcon name="plus" />Novo evento</button>
+          </div>
         )}
+
+        {meta && meta.total > items.length ? (
+          <p className="ev-footnote">Mostrando os {items.length} primeiros de {meta.total} eventos. Use a busca para encontrar os demais.</p>
+        ) : null}
       </section>
 
       <Modal
@@ -1317,11 +1014,12 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
         closeOnOverlayClick={false}
         closeOnEscape={false}
         title="Novo evento"
-        description="Defina os dados principais, agenda, local e inscrições deste evento."
-        className="events-modal--editor"
-        bodyClassName="events-modal-body--editor"
+        description="Preencha o essencial agora. Você pode ajustar tudo depois."
+        className="ev-modal"
+        bodyClassName="ev-modal__body"
       >
-        <EventEditorForm
+        <EventEditor
+          mode="create"
           activeTab={createTab}
           onTabChange={setCreateTab}
           form={createForm}
@@ -1347,13 +1045,14 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
         }}
         closeOnOverlayClick={false}
         closeOnEscape={false}
-        title="Editar evento"
-        description="Atualize os dados principais e as regras operacionais deste evento."
-        className="events-modal--editor"
-        bodyClassName="events-modal-body--editor"
+        title={editingEvent?.name ? `Configurar: ${editingEvent.name}` : 'Configurar evento'}
+        description="Atualize os dados, a agenda, o local e as regras de inscrição."
+        className="ev-modal"
+        bodyClassName="ev-modal__body"
       >
         {editingEvent ? (
-          <EventEditorForm
+          <EventEditor
+            mode="edit"
             activeTab={editTab}
             onTabChange={setEditTab}
             form={editForm}
@@ -1379,28 +1078,30 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
           resetCancelForm()
         }}
         title="Cancelar evento"
-        description="Informe o motivo do cancelamento para bloquear novas inscrições e registrar a auditoria."
+        description="O evento para de aceitar inscrições e fica no histórico com o motivo informado."
       >
         {cancelEvent ? (
-          <div className="events-modal-form">
+          <div className="ev-dialog">
+            <div className="ev-dialog__target ev-dialog__target--warning">
+              <EvIcon name="ban" />
+              <div><strong>{cancelEvent.name}</strong><span>{STATUS_META[cancelEvent.status]?.label || ''}</span></div>
+            </div>
             <Textarea
               label="Motivo do cancelamento"
               value={cancelForm.motivo}
               onChange={(event) => updateCancelForm('motivo', event.target.value)}
               placeholder="Explique por que este evento está sendo cancelado"
-              rows={4}
+              rows={3}
+              error={cancelErrors.motivo}
             />
-            {cancelErrors.motivo ? <span className="events-form-error">{cancelErrors.motivo}</span> : null}
-
             <Textarea
-              label="Observacao interna"
+              label="Observação interna (opcional)"
               value={cancelForm.observacaoInterna}
               onChange={(event) => updateCancelForm('observacaoInterna', event.target.value)}
-              placeholder="Informação opcional somente para o painel administrativo"
-              rows={3}
+              placeholder="Só aparece aqui no painel"
+              rows={2}
             />
-
-            <label className="events-check-field">
+            <label className="ev-check">
               <input
                 type="checkbox"
                 checked={cancelForm.confirmarCancelamento}
@@ -1408,21 +1109,11 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
               />
               <span>Estou ciente de que este evento será marcado como cancelado.</span>
             </label>
-            {cancelErrors.confirmarCancelamento ? <span className="events-form-error">{cancelErrors.confirmarCancelamento}</span> : null}
-
-            <div className="events-modal-actions">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setCancelEvent(null)
-                  resetCancelForm()
-                }}
-                disabled={cancellingEvent}
-              >
-                Voltar
-              </Button>
-              <Button onClick={handleCancelEvent} disabled={cancellingEvent}>
-                {cancellingEvent ? 'Cancelando...' : 'Confirmar cancelamento'}
+            {cancelErrors.confirmarCancelamento ? <span className="ds-error">{cancelErrors.confirmarCancelamento}</span> : null}
+            <div className="ev-dialog__actions">
+              <Button variant="secondary" onClick={() => { setCancelEvent(null); resetCancelForm() }} disabled={cancellingEvent}>Voltar</Button>
+              <Button variant="danger" onClick={handleCancelEvent} disabled={cancellingEvent}>
+                {cancellingEvent ? 'Cancelando...' : 'Cancelar evento'}
               </Button>
             </div>
           </div>
@@ -1436,26 +1127,17 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
           setDuplicateEvent(null)
         }}
         title="Duplicar evento"
-        description="Cria um novo evento em Rascunho, pronto para você ajustar nome, datas e publicar quando desejar."
+        description="A cópia nasce como rascunho, pronta para você ajustar nome e datas."
       >
         {duplicateEvent ? (
-          <div className="events-delete-modal">
-            <p>
-              Será criada uma cópia de <strong>{duplicateEvent.name}</strong> com as configurações do Credenciamento,
-              formulário, Totem e etiqueta.
-            </p>
-            <p>
-              Inscritos, check-ins, leituras, importações e demais dados operacionais não serão copiados.
-            </p>
-
-            <div className="events-modal-actions">
-              <Button
-                variant="secondary"
-                onClick={() => setDuplicateEvent(null)}
-                disabled={duplicatingEvent}
-              >
-                Cancelar
-              </Button>
+          <div className="ev-dialog">
+            <div className="ev-dialog__target">
+              <EvIcon name="copy" />
+              <div><strong>{duplicateEvent.name}</strong><span>Será copiado com página de inscrição, formulário, Totem e etiqueta.</span></div>
+            </div>
+            <p className="ev-dialog__note">Inscritos, check-ins, importações e demais dados da operação não são copiados.</p>
+            <div className="ev-dialog__actions">
+              <Button variant="secondary" onClick={() => setDuplicateEvent(null)} disabled={duplicatingEvent}>Cancelar</Button>
               <Button onClick={handleDuplicateEvent} disabled={duplicatingEvent}>
                 {duplicatingEvent ? 'Duplicando...' : 'Duplicar evento'}
               </Button>
@@ -1471,22 +1153,17 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
           setDeleteEvent(null)
         }}
         title="Excluir evento"
-        description="Esta ação não poderá ser desfeita. Se houver inscrições vinculadas, o sistema aplicará regras de proteção para preservar o histórico."
+        description="Esta ação não pode ser desfeita. Se houver inscrições, o sistema preserva o histórico."
       >
         {deleteEvent ? (
-          <div className="events-delete-modal">
-            <p>Deseja realmente excluir este evento?</p>
-            <strong>{deleteEvent.name}</strong>
-
-            <div className="events-modal-actions">
-              <Button
-                variant="secondary"
-                onClick={() => setDeleteEvent(null)}
-                disabled={deletingEvent}
-              >
-                Cancelar
-              </Button>
-              <Button onClick={handleDeleteEvent} disabled={deletingEvent}>
+          <div className="ev-dialog">
+            <div className="ev-dialog__target ev-dialog__target--danger">
+              <EvIcon name="trash" />
+              <div><strong>{deleteEvent.name}</strong><span>{deleteEvent.stats?.registrations ? `${deleteEvent.stats.registrations} inscritos vinculados` : 'Sem inscritos'}</span></div>
+            </div>
+            <div className="ev-dialog__actions">
+              <Button variant="secondary" onClick={() => setDeleteEvent(null)} disabled={deletingEvent}>Cancelar</Button>
+              <Button variant="danger" onClick={handleDeleteEvent} disabled={deletingEvent}>
                 {deletingEvent ? 'Excluindo...' : 'Excluir evento'}
               </Button>
             </div>
@@ -1497,24 +1174,18 @@ export default function EventsPage({ route, activeKey, navigateTo, onLogout }) {
       <Modal
         open={Boolean(publicEvent)}
         onClose={() => setPublicEvent(null)}
-        title="Pagina publica do evento"
-        description="Abra, copie e visualize o link público do evento sem alterar a configuração visual."
+        title="Link público do evento"
+        description="Compartilhe este endereço para as pessoas se inscreverem."
       >
         {publicEvent ? (
-          <div className="events-public-modal">
-            <Input
-              label="Link público"
-              value={buildEventPublicUrl(getEventPublicToken(publicEvent))}
-              readOnly
-            />
-
-            <div className="events-public-modal__actions">
-              <Button variant="secondary" onClick={handleCopyPublicLink}>
-                Copiar link
-              </Button>
-              <Button onClick={() => openPublicPage(publicEvent)}>
-                Abrir página
-              </Button>
+          <div className="ev-dialog">
+            <div className="ev-link-box">
+              <EvIcon name="link" />
+              <input value={buildEventPublicUrl(getEventPublicToken(publicEvent))} readOnly onFocus={(event) => event.target.select()} aria-label="Link público" />
+            </div>
+            <div className="ev-dialog__actions">
+              <Button variant="secondary" onClick={handleCopyPublicLink}>Copiar link</Button>
+              <Button onClick={() => openPublicPage(publicEvent)}>Abrir página</Button>
             </div>
           </div>
         ) : null}

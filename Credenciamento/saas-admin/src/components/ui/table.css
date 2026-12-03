@@ -1,6 +1,7 @@
-.ds-table-wrap{width:100%;overflow:auto;border-radius:8px;border:1px solid var(--border);background:var(--surface)}
+.ds-table-wrap{width:100%;overflow:auto;border-radius:14px;border:1px solid var(--border);background:var(--surface)}
 .ds-table{width:100%;border-collapse:collapse;min-width:600px}
-.ds-table th{background:var(--gray-100);padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);font-weight:600}
-.ds-table td{padding:10px 12px;border-bottom:1px dashed var(--border)}
-.ds-table tr:hover{background:rgba(0,0,0,0.02)}
+.ds-table th{background:var(--surface-2);color:var(--muted);padding:11px 14px;text-align:left;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.ds-table td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text)}
+.ds-table tr:last-child td{border-bottom:0}
+.ds-table tbody tr:hover{background:var(--surface-hover)}
 @media (max-width:640px){.ds-table{min-width:480px}}

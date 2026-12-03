@@ -38,6 +38,30 @@ class EventRepository {
     return { items, total };
   }
 
+  // Inscritos e presentes (pessoas distintas com check-in) de cada evento da lista.
+  async countStatsByEventIds(eventIds = []) {
+    if (!eventIds.length) {
+      return new Map();
+    }
+
+    const [registrants, checkins] = await Promise.all([
+      prisma.registrant.groupBy({
+        by: ['eventId'],
+        where: { eventId: { in: eventIds }, deletedAt: null },
+        _count: { _all: true }
+      }),
+      prisma.checkin.groupBy({
+        by: ['eventId', 'registrantId'],
+        where: { eventId: { in: eventIds }, deletedAt: null }
+      })
+    ]);
+
+    const stats = new Map(eventIds.map((id) => [id, { registrations: 0, checkins: 0 }]));
+    registrants.forEach((row) => { stats.get(row.eventId).registrations = row._count._all; });
+    checkins.forEach((row) => { stats.get(row.eventId).checkins += 1; });
+    return stats;
+  }
+
   async create(data) {
     return prisma.event.create({
       data

@@ -69,8 +69,13 @@ class EventService {
       order: query.order
     });
 
+    const stats = await eventRepository.countStatsByEventIds(items.map((item) => item.id));
+
     return {
-      items: items.map(toEventDto),
+      items: items.map((item) => ({
+        ...toEventDto(item),
+        stats: stats.get(item.id) || { registrations: 0, checkins: 0 }
+      })),
       meta: buildPaginationMeta({
         page: query.page,
         limit: query.limit,

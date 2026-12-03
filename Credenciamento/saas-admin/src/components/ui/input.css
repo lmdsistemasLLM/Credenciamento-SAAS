@@ -1,5 +1,10 @@
-.ds-field{display:flex;flex-direction:column;gap:6px}
-.ds-label{font-size:13px;color:var(--muted)}
-.ds-input{padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
-.ds-input.error{border-color:#e11d48}
-.ds-error{color:#e11d48;font-size:13px}
+.ds-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ds-label{font-size:13px;font-weight:600;color:var(--text-2)}
+.ds-input{height:42px;padding:0 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px;font-family:inherit;transition:border-color 150ms ease,box-shadow 150ms ease;color-scheme:inherit}
+.ds-input::placeholder{color:var(--muted);opacity:.8}
+.ds-input:hover:not(:disabled){border-color:color-mix(in srgb,var(--primary) 35%,var(--border-strong))}
+.ds-input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+.ds-input:disabled,.ds-input[readonly]{background:var(--surface-2);color:var(--text-2)}
+.ds-input.error{border-color:var(--danger)}
+.ds-input.error:focus{box-shadow:0 0 0 4px var(--danger-soft)}
+.ds-error{color:var(--danger);font-size:12.5px;font-weight:500}

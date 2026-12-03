@@ -5,7 +5,6 @@ import { sanitizeAssetUrl } from '../utils/assetUrl'
 import { buildApiUrl, persistAdminSession } from '../services/adminSession'
 import LoginIllustration from './login/LoginIllustration'
 import { useColorMode } from '../design/colorMode'
-import '../styles/login.css'
 import '../styles/login-page.css'
 
 // Nome do produto mostrado quando o link nao indica empresa (login unico)

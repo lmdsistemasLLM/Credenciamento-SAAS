@@ -25,7 +25,8 @@ export const ADMIN_NAVIGATION = [
     breadcrumb: ['Painel', 'Eventos'],
     component: EventsPage,
     icon: 'events',
-    keywords: 'evento agenda criar'
+    keywords: 'evento agenda criar',
+    darkReady: true
   },
   {
     key: 'credenciamento',

@@ -1,4 +1,7 @@
 .ds-select{position:relative;display:inline-block}
-.ds-select select{appearance:none;padding:10px 36px 10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);min-width:160px}
-.ds-select .ds-select-icon{position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
-.ds-select select:disabled{opacity:0.6}
+.ds-select select{appearance:none;height:42px;width:100%;padding:0 36px 0 12px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface);color:var(--text);font-size:14px;font-family:inherit;min-width:160px;cursor:pointer;transition:border-color 150ms ease,box-shadow 150ms ease}
+.ds-select select:hover:not(:disabled){border-color:color-mix(in srgb,var(--primary) 35%,var(--border-strong))}
+.ds-select select:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+.ds-select select option{background:var(--surface);color:var(--text)}
+.ds-select .ds-select-icon{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted);font-size:12px}
+.ds-select select:disabled{opacity:0.6;cursor:default}

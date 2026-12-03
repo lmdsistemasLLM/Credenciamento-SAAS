@@ -1,19 +1,19 @@
-.ds-modal-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:flex;align-items:center;justify-content:center;z-index:120;padding:24px;overflow-y:auto}
-.ds-modal{background:var(--surface);border-radius:18px;max-width:720px;width:min(100%,720px);box-shadow:var(--shadow);overflow:hidden;border:1px solid rgba(15,23,42,0.08);margin:auto}
-.ds-modal-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);gap:12px}
+.ds-modal-overlay{position:fixed;inset:0;background:rgba(2,6,23,0.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:120;padding:24px;overflow-y:auto}
+.ds-modal{background:var(--surface);color:var(--text);border-radius:20px;max-width:720px;width:min(100%,720px);box-shadow:var(--shadow-lg);overflow:hidden;border:1px solid var(--border);margin:auto}
+.ds-modal-header{display:flex;align-items:flex-start;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--border);gap:12px}
 .ds-modal-header__copy{display:grid;gap:4px;min-width:0}
-.ds-modal-header__copy h3{margin:0}
+.ds-modal-header__copy h3{margin:0;font-size:18px;letter-spacing:-0.01em}
 .ds-modal-header__copy p{margin:0;color:var(--muted);font-size:13px;line-height:1.55}
-.ds-modal-body{padding:18px}
-.ds-modal-close{background:transparent;border:0;cursor:pointer;font-size:22px;line-height:1;color:var(--muted);padding:4px 6px;border-radius:10px}
-.ds-modal-close:hover{background:rgba(15,23,42,0.06);color:var(--text)}
+.ds-modal-body{padding:20px 22px}
+.ds-modal-close{background:transparent;border:0;cursor:pointer;font-size:22px;line-height:1;color:var(--muted);padding:4px 8px;border-radius:10px}
+.ds-modal-close:hover{background:var(--surface-hover);color:var(--text)}
 .ds-modal--preview{width:min(100%,1120px);max-width:1120px}
 .ds-modal--builder{width:min(100%,920px);max-width:920px}
 .ds-modal--field-editor{width:min(100%,920px);max-width:920px}
 .ds-modal--compact-builder{width:min(100%,620px);max-width:620px}
 .ds-modal-body--builder{padding:20px}
 .ds-modal-body--field-editor{padding:0}
-.ds-modal-body--preview{padding:22px;background:rgba(248,250,252,0.7)}
+.ds-modal-body--preview{padding:22px;background:var(--surface-2)}
 
 @media (max-width: 640px){
   .ds-modal-overlay{padding:12px}

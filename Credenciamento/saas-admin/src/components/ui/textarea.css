@@ -1,15 +1,22 @@
 .ds-textarea {
   width: 100%;
-  min-height: 120px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  min-height: 110px;
+  padding: 11px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
   resize: vertical;
-  line-height: 1.6;
+  line-height: 1.55;
+  box-sizing: border-box;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
+.ds-textarea::placeholder { color: var(--muted); opacity: 0.8; }
+.ds-textarea:focus { outline: 0; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+
 .ds-textarea.error {
-  border-color: #e11d48;
+  border-color: var(--danger);
 }
