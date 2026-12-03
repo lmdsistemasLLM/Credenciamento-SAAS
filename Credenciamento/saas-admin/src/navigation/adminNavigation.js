@@ -35,7 +35,8 @@ export const ADMIN_NAVIGATION = [
     breadcrumb: ['Painel', 'Credenciamento'],
     component: CredenciamentoPage,
     icon: 'credentialing',
-    keywords: 'formulario pagina publica inscricao visual'
+    keywords: 'formulario pagina publica inscricao visual',
+    darkReady: true
   },
   {
     key: 'totem',

@@ -405,6 +405,13 @@ function PromotionalSponsorsPreview({ sponsors }) {
   )
 }
 
+const PREVIEW_STATUS_LABELS = {
+  draft: 'Rascunho',
+  active: 'Inscrições abertas',
+  closed: 'Encerrado',
+  cancelled: 'Cancelado'
+}
+
 export default function PreviewCard({ values, formItems, event, className = '', id }) {
   const branding = values.brandingSettings || {}
   const publicPage = values.customSettings?.publicPage || {}
@@ -495,7 +502,7 @@ export default function PreviewCard({ values, formItems, event, className = '', 
             </div>
 
             <div className="cred-public-preview__intro">
-              {event?.status ? <span className="cred-public-preview__status">{event.status}</span> : null}
+              {event?.status ? <span className="cred-public-preview__status">{PREVIEW_STATUS_LABELS[event.status] || event.status}</span> : null}
               {logoUrl || companyName || branding.tagline ? (
                 <div className="cred-public-preview__intro-brand">
                   {logoUrl ? <img src={logoUrl} alt={companyName} /> : null}

@@ -1,0 +1,291 @@
+/* Moldura da tela de Credenciamento: cabecalho, barra de publicacao fixa e abas.
+   Cores vem das variaveis do tema (modo claro e escuro). */
+
+.cp-page {
+  --cp-green: #10b981;
+  --cp-amber: #f59e0b;
+  --cp-blue: var(--primary);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(1320px, 100%);
+  margin: 0 auto;
+  color: var(--text);
+}
+
+.cp-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Cabecalho ---------- */
+.cp-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 4px 2px 0;
+}
+
+.cp-eyebrow { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.cp-head h1 { margin: 0; font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -0.025em; color: var(--text); }
+.cp-head__sub { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 640px; }
+.cp-head__sub strong { color: var(--text); font-weight: 600; }
+.cp-head__links { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Botoes ---------- */
+.cp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 150ms ease, background 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.cp-btn:disabled { cursor: not-allowed; opacity: 0.5; transform: none; box-shadow: none; }
+
+.cp-btn--primary {
+  border: 0;
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+  color: #ffffff;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 30%, transparent);
+}
+
+.cp-btn--primary:not(:disabled):hover { transform: translateY(-1px); }
+.cp-btn--ghost { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.cp-btn--ghost:not(:disabled):hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.cp-btn--quiet { border: 0; background: transparent; color: var(--muted); padding: 0 12px; }
+.cp-btn--quiet:not(:disabled):hover { background: var(--surface-hover); color: var(--text); }
+
+.cp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cp-link:hover { text-decoration: underline; }
+
+/* ---------- Barra de publicacao (fica presa no topo ao rolar) ---------- */
+.cp-bar {
+  position: sticky;
+  top: -24px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 12px 12px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow);
+}
+
+.cp-bar__state { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 320px; }
+.cp-bar__state > div { display: grid; gap: 2px; min-width: 0; }
+.cp-bar__state strong { font-size: 14px; color: var(--text); }
+.cp-bar__state span { font-size: 13px; color: var(--muted); }
+
+.cp-bar__dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border-radius: 50%;
+  background: var(--cp-tone);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cp-tone) 18%, transparent);
+}
+
+.cp-bar--green { --cp-tone: var(--cp-green); }
+.cp-bar--amber { --cp-tone: var(--cp-amber); border-color: color-mix(in srgb, var(--cp-amber) 45%, var(--border)); }
+.cp-bar--blue { --cp-tone: var(--cp-blue); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+
+.cp-bar__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---------- Abas ---------- */
+.cp-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cp-tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+}
+
+.cp-tab:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+
+.cp-tab__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.cp-tab__text { display: grid; gap: 1px; min-width: 0; }
+.cp-tab__text strong { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-tab__text small { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cp-tab.is-active {
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.cp-tab.is-active .cp-tab__icon {
+  background: linear-gradient(135deg, var(--accent), var(--primary));
+  color: #ffffff;
+}
+
+/* ---------- Corpo ---------- */
+.cp-body.cred-page__body { width: 100%; gap: 12px; }
+
+.cp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 4px 4px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ---------- Vazio e carregando ---------- */
+.cp-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  text-align: center;
+}
+
+.cp-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.cp-empty__icon .cp-icon { width: 24px; height: 24px; flex-basis: 24px; }
+.cp-empty h2 { margin: 0; font-size: 18px; color: var(--text); }
+.cp-empty p { margin: 0 0 8px; max-width: 460px; color: var(--muted); font-size: 14px; }
+
+.cp-skeleton {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 1180px) {
+  .cp-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  .cp-bar { top: -24px; }
+}
+
+@media (max-width: 640px) {
+  .cp-bar { top: -16px; padding: 10px 10px 10px 14px; gap: 10px; }
+  .cp-bar__state { flex-basis: 100%; align-items: center; }
+  .cp-bar__state > div > span { display: none; }
+  .cp-bar__actions { width: 100%; flex-wrap: nowrap; }
+  .cp-bar__actions .cp-btn { height: 38px; padding: 0 12px; }
+  .cp-bar__actions .cp-btn--ghost,
+  .cp-bar__actions .cp-btn--primary { flex: 1; }
+  .cp-hide-sm { display: none; }
+
+  .cp-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -14px;
+    padding: 0 14px 2px;
+  }
+
+  .cp-tabs::-webkit-scrollbar { display: none; }
+  .cp-tab { flex: 0 0 auto; padding: 8px 12px 8px 8px; }
+  .cp-tab__text small { display: none; }
+  .cp-head__links { width: 100%; }
+  .cp-head__links .cp-btn { flex: 1; }
+}
+
+/* A pre-visualizacao imita a pagina publica, que e sempre clara.
+   No modo escuro do painel ela continua com as cores claras. */
+html[data-theme='dark'] .cred-public-preview-frame,
+html[data-theme='dark'] .cred-form-preview {
+  color-scheme: light;
+  --bg: #f3f6fb;
+  --surface: #ffffff;
+  --surface-2: #f6f8fc;
+  --surface-3: #eef2f8;
+  --surface-hover: #f1f5fb;
+  --border: #e3e9f2;
+  --border-strong: #cfd8e6;
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #64748b;
+  --primary: #2563eb;
+  --primary-soft: rgba(37, 99, 235, 0.1);
+  --accent: #0ea5e9;
+  --success: #16a34a;
+  --danger: #dc2626;
+  color: #0f172a;
+}
+
+html[data-theme='dark'] .cred-form-preview {
+  padding: 18px;
+  border-radius: 16px;
+  background: #ffffff;
+}

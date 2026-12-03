@@ -1,6 +1,6 @@
 import React, { useDeferredValue, useEffect, useRef, useState } from 'react'
 import Layout from '../../components/Layout'
-import { Badge, Button, EmptyState, Modal, Select, Skeleton, useToast } from '../../components/ui'
+import { Button, Modal, Skeleton, useToast } from '../../components/ui'
 import { useTheme } from '../../design/ThemeProvider'
 import { useEventContext } from '../../context/EventContext'
 import { authorizedJsonFetch, isSessionExpiredResponse } from '../../services/adminSession'
@@ -11,7 +11,10 @@ import AdvancedSettingsCard from '../../components/Credenciamento/AdvancedSettin
 import FormBuilder from '../../components/Credenciamento/FormBuilder/FormBuilder'
 import PreviewCard from '../../components/Credenciamento/PreviewCard'
 import { normalizeFormItems } from '../../components/Credenciamento/FormBuilder/formLibrary'
+import { buildEventPublicUrl } from '../../services/publicUrlBuilder'
+import CredIcon from './CredIcon'
 import './credenciamento-page.css'
+import './credenciamento-shell.css'
 
 const DEFAULT_PRIMARY = '#1e6fff'
 const DEFAULT_SECONDARY = '#f59e0b'
@@ -23,12 +26,12 @@ const ALLOWED_PROMOTIONAL_WIDTHS = [180, 220, 260, 300, 340, 380]
 const ALLOWED_PROMOTIONAL_HEIGHTS = [250, 350, 450, 550, 650, 800]
 
 const CREDENTIALING_SECTIONS = [
-  { id: 'page', label: 'Página pública', shortLabel: 'Página' },
-  { id: 'promotional', label: 'Publicidade', shortLabel: 'Promoção' },
-  { id: 'branding', label: 'Identidade visual', shortLabel: 'Identidade' },
-  { id: 'form', label: 'Formulário', shortLabel: 'Formulário' },
-  { id: 'advanced', label: 'Avançado', shortLabel: 'Avançado' },
-  { id: 'preview', label: 'Preview', shortLabel: 'Preview' }
+  { id: 'page', label: 'Página pública', hint: 'Layout e banner', icon: 'layout' },
+  { id: 'form', label: 'Formulário', hint: 'Campos e etapas', icon: 'form' },
+  { id: 'branding', label: 'Identidade', hint: 'Logo e cores', icon: 'palette' },
+  { id: 'promotional', label: 'Publicidade', hint: 'Anúncios', icon: 'megaphone' },
+  { id: 'advanced', label: 'Avançado', hint: 'Idioma e formatos', icon: 'sliders' },
+  { id: 'preview', label: 'Visualizar', hint: 'Como fica', icon: 'eye' }
 ]
 
 function createPromotionalItemId(prefix = 'promo') {
@@ -316,19 +319,22 @@ function formatTimestamp(value) {
 
 function CredenciamentoSkeleton() {
   return (
-    <div className="cred-page__body">
-      <div className="cred-layout">
-        <div className="cred-column">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="cred-section-card cred-skeleton-card">
-              <Skeleton width="24%" height={14} />
-              <Skeleton width="42%" height={30} />
-              <Skeleton width="88%" height={14} />
-              <Skeleton height={index === 4 ? 620 : 220} />
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className="cp-skeleton">
+      <Skeleton width="30%" height={16} />
+      <Skeleton width="52%" height={28} />
+      <Skeleton height={220} />
+      <Skeleton height={320} />
+    </div>
+  )
+}
+
+function CredEmpty({ icon, title, description, action }) {
+  return (
+    <div className="cp-empty">
+      <span className="cp-empty__icon"><CredIcon name={icon} /></span>
+      <h2>{title}</h2>
+      <p>{description}</p>
+      {action || null}
     </div>
   )
 }
@@ -531,7 +537,7 @@ export default function CredenciamentoPage({ route, activeKey, navigateTo, onLog
     setDraft(resetValues)
     setShowRestoreModal(false)
     setErrors({})
-    add({ message: 'Padrao deste evento restaurado localmente com base nas configuracoes do tenant.', type: 'info' })
+    add({ message: 'Configuração padrão aplicada no editor. Salve o rascunho para manter.', type: 'info' })
   }
 
   async function handleSaveDraft() {
@@ -666,6 +672,45 @@ export default function CredenciamentoPage({ route, activeKey, navigateTo, onLog
   const formItems = draft.customSettings?.registrationForm?.items || []
   const loading = eventsLoading || settingsLoading
 
+  const publicUrl = (() => {
+    if (!selectedEvent) return ''
+    try {
+      return buildEventPublicUrl(selectedEvent.publicToken || selectedEvent.id)
+    } catch {
+      return ''
+    }
+  })()
+
+  async function handleCopyPublicLink() {
+    if (!publicUrl) return
+    try {
+      await navigator.clipboard.writeText(publicUrl)
+      add({ message: 'Link da página pública copiado.', type: 'success' })
+    } catch {
+      add({ message: 'Não foi possível copiar o link.', type: 'error' })
+    }
+  }
+
+  const stateInfo = isDirty
+    ? {
+        tone: 'amber',
+        title: 'Alterações não salvas',
+        detail: 'Salve o rascunho para não perder as mudanças.'
+      }
+    : publication.hasDraft
+      ? {
+          tone: 'blue',
+          title: 'Rascunho pronto para publicar',
+          detail: `Salvo em ${formatTimestamp(publication.draftSavedAt)}. O público ainda vê a versão anterior.`
+        }
+      : {
+          tone: 'green',
+          title: 'Publicado',
+          detail: `Publicado em ${formatTimestamp(publication.publishedAt || savedSettings.updatedAt)}. Edite qualquer seção para começar uma nova versão.`
+        }
+
+  const ready = !eventsLoading && !eventsError && events.length > 0 && selectedEventId && !loading
+
   return (
     <Layout
       title={route.title}
@@ -675,201 +720,185 @@ export default function CredenciamentoPage({ route, activeKey, navigateTo, onLog
       onLogout={onLogout}
       hideTopbarPageMeta
     >
-      <section className="cred-page">
-        <div className="cred-toolbar">
-          <div className="cred-toolbar__surface">
-            <div className="cred-toolbar__top">
-              <div className="cred-toolbar__copy">
-                <span className="cred-toolbar__eyebrow">Página pública e formulário</span>
-                <h1>Credenciamento</h1>
-                <p>Organize a experiência de inscrição do evento sem perder a visão do que está publicado.</p>
+      <section className="cred-page cp-page">
+        <header className="cp-head">
+          <div className="cp-head__copy">
+            <p className="cp-eyebrow">Página pública e formulário</p>
+            <h1>Credenciamento</h1>
+            <p className="cp-head__sub">
+              {selectedEvent
+                ? <>Configure como os participantes veem e preenchem a inscrição de <strong>{selectedEvent.name}</strong>.</>
+                : 'Configure como os participantes veem e preenchem a inscrição do evento.'}
+            </p>
+          </div>
 
-                {selectedEvent ? (
-                  <div className="cred-toolbar__publication-meta">
-                    <Badge tone={publication.hasDraft ? 'warning' : 'success'}>
-                      {publication.hasDraft ? 'Rascunho salvo' : 'Publicado'}
-                    </Badge>
-                    <span>
-                      {publication.hasDraft
-                        ? `Salvo em ${formatTimestamp(publication.draftSavedAt)}`
-                        : `Publicado em ${formatTimestamp(publication.publishedAt || savedSettings.updatedAt)}`}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-
-              <div className="cred-toolbar__event-context">
-                <span>Evento atual</span>
-                <strong>{selectedEvent?.name || 'Nenhum evento selecionado'}</strong>
-                <small>Para trocar, use o seletor global no topo do sistema.</small>
-              </div>
+          {selectedEvent && publicUrl ? (
+            <div className="cp-head__links">
+              <button type="button" className="cp-btn cp-btn--ghost" onClick={handleCopyPublicLink}>
+                <CredIcon name="copy" />
+                Copiar link
+              </button>
+              <a className="cp-btn cp-btn--ghost" href={publicUrl} target="_blank" rel="noopener noreferrer">
+                <CredIcon name="external" />
+                Abrir página pública
+              </a>
             </div>
+          ) : null}
+        </header>
 
-            <div className="cred-toolbar__footer">
-              <div className="cred-toolbar__state">
-                <strong>
-                  {isDirty
-                    ? 'Alterações ainda não salvas'
-                    : publication.hasDraft
-                      ? 'Rascunho pronto para publicação'
-                      : 'Versão publicada em uso'}
-                </strong>
-                <span>
-                  {isDirty
-                    ? 'Salve o rascunho para preservar as mudanças antes de publicar.'
-                    : publication.hasDraft
-                      ? 'O público continua vendo a versão anterior até você clicar em Publicar.'
-                      : 'Edite qualquer seção para começar uma nova versão.'}
-                </span>
+        {ready ? (
+          <>
+            <div className={`cp-bar cp-bar--${stateInfo.tone}`}>
+              <div className="cp-bar__state">
+                <span className="cp-bar__dot" aria-hidden="true" />
+                <div>
+                  <strong>{stateInfo.title}</strong>
+                  <span>{stateInfo.detail}</span>
+                </div>
               </div>
 
-              <div className="cred-toolbar__actions">
-                <Button variant="secondary" size="md" onClick={() => setShowRestoreModal(true)} disabled={saving || publishing || loading || !selectedEventId}>
-                  Restaurar
-                </Button>
-                <Button variant="secondary" size="md" className="cred-toolbar__save" onClick={handleSaveDraft} disabled={!selectedEventId || !isDirty || saving || publishing || loading}>
+              <div className="cp-bar__actions">
+                <button
+                  type="button"
+                  className="cp-btn cp-btn--quiet"
+                  onClick={() => setShowRestoreModal(true)}
+                  disabled={saving || publishing}
+                  title="Volta para a configuração padrão da empresa"
+                >
+                  <CredIcon name="undo" />
+                  <span className="cp-hide-sm">Restaurar padrão</span>
+                </button>
+                <button
+                  type="button"
+                  className="cp-btn cp-btn--ghost"
+                  onClick={handleSaveDraft}
+                  disabled={!isDirty || saving || publishing}
+                >
+                  <CredIcon name="save" />
                   {saving ? 'Salvando...' : 'Salvar rascunho'}
-                </Button>
-                <Button size="md" onClick={handlePublish} disabled={!selectedEventId || isDirty || !publication.hasDraft || saving || publishing || loading}>
+                </button>
+                <button
+                  type="button"
+                  className="cp-btn cp-btn--primary"
+                  onClick={handlePublish}
+                  disabled={isDirty || !publication.hasDraft || saving || publishing}
+                  title={isDirty ? 'Salve o rascunho antes de publicar' : !publication.hasDraft ? 'Nada novo para publicar' : 'Publicar para o público'}
+                >
+                  <CredIcon name="send" />
                   {publishing ? 'Publicando...' : 'Publicar'}
-                </Button>
+                </button>
               </div>
             </div>
-          </div>
-        </div>
 
-        {eventsLoading ? (
-          <CredenciamentoSkeleton />
-        ) : eventsError ? (
-          <div className="cred-page__body">
-            <div className="cred-layout">
-              <div className="cred-column">
-                <div className="cred-section-card">
-                  <EmptyState
-                    title="Eventos indisponiveis"
-                    description={eventsError}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : !events.length ? (
-          <div className="cred-page__body">
-            <div className="cred-layout">
-              <div className="cred-column">
-                <div className="cred-section-card">
-                  <EmptyState
-                    title="Nenhum evento disponivel para configuracao"
-                    description="Crie ao menos um evento na aba Eventos para personalizar a pagina publica, o layout e o formulario."
-                    action={<Button onClick={() => navigateTo('/eventos')}>Ir para Eventos</Button>}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : loading && selectedEventId ? (
-          <CredenciamentoSkeleton />
-        ) : !selectedEventId ? (
-          <div className="cred-page__body">
-            <div className="cred-layout">
-              <div className="cred-column">
-                <div className="cred-section-card">
-                  <EmptyState
-                    title="Selecione um evento para configurar"
-                    description="Escolha um evento no topo da pagina para carregar o layout, o formulario e as configuracoes publicas vinculadas a ele."
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="cred-page__body">
-            <nav className="cred-section-nav" aria-label="Seções do credenciamento">
+            <nav className="cp-tabs" aria-label="Seções do credenciamento">
               {CREDENTIALING_SECTIONS.map((section) => (
                 <button
                   key={section.id}
                   type="button"
-                  className={`cred-section-nav__item ${activeSection === section.id ? 'is-active' : ''}`}
+                  className={`cp-tab ${activeSection === section.id ? 'is-active' : ''}`}
                   onClick={() => setActiveSection(section.id)}
                   aria-current={activeSection === section.id ? 'page' : undefined}
                 >
-                  <span>{section.label}</span>
-                  {section.id === 'preview' ? <b>AO VIVO</b> : null}
+                  <span className="cp-tab__icon"><CredIcon name={section.icon} /></span>
+                  <span className="cp-tab__text">
+                    <strong>{section.label}</strong>
+                    <small>{section.hint}</small>
+                  </span>
                 </button>
               ))}
             </nav>
 
-            <div className="cred-editor-stage">
-              {activeSection === 'page' ? (
-                <GeneralSettings
-                  publicPage={publicPage}
-                  errors={errors}
-                  onPublicPageChange={handlePublicPageChange}
-                />
-              ) : null}
-
-              {activeSection === 'promotional' ? (
-                <PromotionalSettingsCard
-                  promotional={draft.customSettings?.promotional}
-                  errors={errors}
-                  onChange={handlePromotionalChange}
-                />
-              ) : null}
-
-              {activeSection === 'branding' ? (
-                <BrandingCard
-                  values={draft}
-                  errors={errors}
-                  onFieldChange={handleFieldChange}
-                  onBrandingChange={handleBrandingChange}
-                />
-              ) : null}
-
-              {activeSection === 'form' ? (
-                <FormBuilder
-                  items={formItems}
-                  onChangeItems={handleFormItemsChange}
-                  previewTitle={publicPage.formTitle || 'Complete seus dados'}
-                  previewDescription={publicPage.formDescription || 'Use o formulario para concluir a inscricao do participante.'}
-                />
-              ) : null}
-
-              {activeSection === 'advanced' ? (
-                <AdvancedSettingsCard values={draft} onFieldChange={handleFieldChange} />
-              ) : null}
-
-              {activeSection === 'preview' ? (
-                <div className="cred-preview-section is-active">
-                  <PreviewCard
-                    id="cred-preview-section-desktop"
-                    values={deferredPreview}
-                    event={selectedEvent}
-                    formItems={deferredPreview.customSettings?.registrationForm?.items || []}
+            <div className="cred-page__body cp-body">
+              <div className="cred-editor-stage">
+                {activeSection === 'page' ? (
+                  <GeneralSettings
+                    publicPage={publicPage}
+                    errors={errors}
+                    onPublicPageChange={handlePublicPageChange}
                   />
+                ) : null}
+
+                {activeSection === 'promotional' ? (
+                  <PromotionalSettingsCard
+                    promotional={draft.customSettings?.promotional}
+                    errors={errors}
+                    onChange={handlePromotionalChange}
+                  />
+                ) : null}
+
+                {activeSection === 'branding' ? (
+                  <BrandingCard
+                    values={draft}
+                    errors={errors}
+                    onFieldChange={handleFieldChange}
+                    onBrandingChange={handleBrandingChange}
+                  />
+                ) : null}
+
+                {activeSection === 'form' ? (
+                  <FormBuilder
+                    items={formItems}
+                    onChangeItems={handleFormItemsChange}
+                    previewTitle={publicPage.formTitle || 'Complete seus dados'}
+                    previewDescription={publicPage.formDescription || 'Use o formulario para concluir a inscricao do participante.'}
+                  />
+                ) : null}
+
+                {activeSection === 'advanced' ? (
+                  <AdvancedSettingsCard values={draft} onFieldChange={handleFieldChange} />
+                ) : null}
+
+                {activeSection === 'preview' ? (
+                  <div className="cred-preview-section is-active">
+                    <PreviewCard
+                      id="cred-preview-section-desktop"
+                      values={deferredPreview}
+                      event={selectedEvent}
+                      formItems={deferredPreview.customSettings?.registrationForm?.items || []}
+                    />
+                  </div>
+                ) : null}
+              </div>
+
+              {activeSection !== 'preview' ? (
+                <div className="cp-foot">
+                  <span>As mudanças aparecem para o público só depois de salvar e publicar.</span>
+                  <button type="button" className="cp-link" onClick={() => setActiveSection('preview')}>
+                    <CredIcon name="eye" />
+                    Ver como fica
+                  </button>
                 </div>
               ) : null}
             </div>
-
-            <div className="cred-editor-stage__footer">
-              <span>
-                {CREDENTIALING_SECTIONS.find((section) => section.id === activeSection)?.shortLabel || 'Seção'} · alterações refletidas no editor em tempo real.
-              </span>
-              <button type="button" onClick={() => setActiveSection('preview')}>
-                Ver preview completo
-              </button>
-            </div>
-          </div>
+          </>
+        ) : eventsLoading || (loading && selectedEventId) ? (
+          <CredenciamentoSkeleton />
+        ) : eventsError ? (
+          <CredEmpty icon="alert" title="Não foi possível carregar os eventos" description={eventsError} />
+        ) : !events.length ? (
+          <CredEmpty
+            icon="calendar"
+            title="Nenhum evento ainda"
+            description="Crie um evento para configurar a página pública e o formulário de inscrição."
+            action={<button type="button" className="cp-btn cp-btn--primary" onClick={() => navigateTo('/eventos')}><CredIcon name="plus" />Criar evento</button>}
+          />
+        ) : (
+          <CredEmpty
+            icon="pointer"
+            title="Escolha um evento"
+            description="Selecione o evento no seletor do topo da tela para configurar a página pública e o formulário dele."
+          />
         )}
       </section>
 
-      <Modal open={showRestoreModal} onClose={() => setShowRestoreModal(false)} title="Restaurar configuracao padrao">
+      <Modal open={showRestoreModal} onClose={() => setShowRestoreModal(false)} title="Restaurar configuração padrão?">
         <div className="cred-modal-copy">
           <p>
-            Isso redefine a identidade visual, o conteudo da pagina publica e o formulario para os valores padrao. As mudancas ficam apenas no editor ate voce clicar em "Salvar rascunho". A pagina publica so muda depois de clicar em "Publicar".
+            A identidade visual, os textos da página pública e o formulário voltam para o padrão da empresa. Nada muda para o público até você salvar o rascunho e publicar.
           </p>
           <div className="cred-modal-actions">
-            <Button variant="secondary" onClick={() => setShowRestoreModal(false)}>Manter personalizacao</Button>
-            <Button onClick={handleRestoreDefaults}>Restaurar padrao</Button>
+            <Button variant="secondary" onClick={() => setShowRestoreModal(false)}>Manter como está</Button>
+            <Button onClick={handleRestoreDefaults}>Restaurar padrão</Button>
           </div>
         </div>
       </Modal>

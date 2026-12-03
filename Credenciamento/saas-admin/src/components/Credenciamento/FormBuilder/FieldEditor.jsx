@@ -39,8 +39,8 @@ export default function FieldEditor({ draft, onChange, onCancel, onSave }) {
     gap: '14px',
     padding: '18px',
     borderRadius: '20px',
-    border: '1px solid rgba(37, 99, 235, 0.18)',
-    background: 'linear-gradient(180deg, rgba(248, 250, 252, 0.98) 0%, rgba(239, 246, 255, 0.96) 100%)',
+    border: '1px solid color-mix(in srgb, var(--primary) 22%, transparent)',
+    background: 'var(--primary-soft)',
     boxShadow: '0 12px 28px rgba(15, 23, 42, 0.06)'
   }
   const numericBadgeStyle = {
@@ -49,9 +49,9 @@ export default function FieldEditor({ draft, onChange, onCancel, onSave }) {
     minHeight: '28px',
     padding: '0 12px',
     borderRadius: '999px',
-    border: '1px solid rgba(37, 99, 235, 0.14)',
-    background: 'rgba(255, 255, 255, 0.92)',
-    color: '#1d4ed8',
+    border: '1px solid color-mix(in srgb, var(--primary) 18%, transparent)',
+    background: 'var(--surface)',
+    color: 'var(--primary)',
     fontSize: '12px',
     fontWeight: 700
   }
@@ -145,8 +145,8 @@ export default function FieldEditor({ draft, onChange, onCancel, onSave }) {
                   <label className="cred-field-modal__hint" style={numericCardStyle}>
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px' }}>
                       <div style={{ display: 'grid', gap: '6px', minWidth: 0 }}>
-                        <strong style={{ color: '#0f172a', fontSize: '16px', lineHeight: 1.25 }}>Campo numerico</strong>
-                        <span style={{ color: '#64748b', fontSize: '14px', lineHeight: 1.65 }}>
+                        <strong style={{ color: 'var(--text)', fontSize: '16px', lineHeight: 1.25 }}>Campo numerico</strong>
+                        <span style={{ color: 'var(--muted)', fontSize: '14px', lineHeight: 1.65 }}>
                           Quando ativado, este campo aceita somente numeros no credenciamento e pode ser usado na busca do Totem.
                         </span>
                       </div>
@@ -156,7 +156,7 @@ export default function FieldEditor({ draft, onChange, onCancel, onSave }) {
                         checked={numericOnly}
                         disabled={draft.type === 'number'}
                         onChange={(event) => updateDraft({ numericOnly: event.target.checked })}
-                        style={{ width: '18px', height: '18px', margin: '3px 0 0', accentColor: '#2563eb', flex: '0 0 auto' }}
+                        style={{ width: '18px', height: '18px', margin: '3px 0 0', accentColor: 'var(--primary)', flex: '0 0 auto' }}
                       />
                     </div>
 
@@ -167,7 +167,7 @@ export default function FieldEditor({ draft, onChange, onCancel, onSave }) {
                     </div>
 
                     {draft.type === 'rg' ? (
-                      <span style={{ color: '#475569', fontSize: '12px', lineHeight: 1.6 }}>
+                      <span style={{ color: 'var(--text-2)', fontSize: '12px', lineHeight: 1.6 }}>
                         Exemplo: ative para RG de clientes que utilizam apenas a parte numerica.
                       </span>
                     ) : null}
