@@ -1,4 +1,5 @@
 import { buildApiUrl } from './apiUrl'
+import { emitLicenseBlocked, isLicenseBlockedBody } from './licenseNotice'
 import { resolveTenant } from '../../../shared/tenant/resolveTenant'
 
 export const ADMIN_SESSION_EXPIRED_EVENT = 'admin:session-expired'
@@ -276,6 +277,10 @@ async function performAuthorizedJsonFetch(path, options = {}, hasRetried = false
 
   const body = await response.json().catch(() => ({}))
   logHttpDiagnostic(path, response, body)
+
+  if (response.status === 403 && isLicenseBlockedBody(body)) {
+    emitLicenseBlocked(body)
+  }
 
   if (!hasRetried && shouldAttemptRefresh(path, response, body)) {
     try {

@@ -3,6 +3,7 @@ const {
   NotFoundError
 } = require('../../shared/errors');
 const tenantRepository = require('../repositories/tenantRepository');
+const { getTenantLicenseBlock } = require('../../core/license/tenantSync/tenantLicensePolicy');
 const eventRepository = require('../repositories/eventRepository');
 const {
   isIpHost,
@@ -112,6 +113,16 @@ class TenantContextService {
         'O tenant identificado esta inativo.',
         [],
         { code: 'TENANT_INACTIVE' }
+      );
+    }
+
+    const licenseBlock = getTenantLicenseBlock(tenant);
+
+    if (licenseBlock) {
+      throw new AuthorizationError(
+        licenseBlock.message,
+        [],
+        { code: licenseBlock.code }
       );
     }
 

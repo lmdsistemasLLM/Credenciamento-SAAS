@@ -14,6 +14,7 @@ const { emitDomainEvent } = require('../../shared/events/domainEvents');
 const userRepository = require('../repositories/userRepository');
 const sessionRepository = require('../repositories/sessionRepository');
 const tenantRepository = require('../repositories/tenantRepository');
+const { getTenantLicenseBlock } = require('../../core/license/tenantSync/tenantLicensePolicy');
 const {
   extractPermissionCodes,
   toAuthResultDto,
@@ -110,6 +111,14 @@ async function resolveLoginUser({
   );
 }
 
+// Empresa com licenca do License Control bloqueada nao entra (super-admin nao tem empresa).
+const assertTenantLicensed = (tenant) => {
+  const block = getTenantLicenseBlock(tenant);
+  if (block) {
+    throw new AuthorizationError(block.message, [], { code: block.code });
+  }
+};
+
 class AuthService {
   async login({ email, senha, tenant, tenantSlug, requestContext }) {
     const { user, actingTenant } = await resolveLoginUser({
@@ -122,6 +131,8 @@ class AuthService {
       findAnyTenantByEmail: (value) => userRepository.findActiveByEmailAnyTenant(value),
       comparePassword
     });
+
+    assertTenantLicensed(actingTenant || user.tenant);
 
     const refreshToken = generateRefreshToken();
     const refreshTokenHash = hashRefreshToken(refreshToken);
@@ -234,6 +245,7 @@ class AuthService {
       || (session.tenantId ? await tenantRepository.findById(session.tenantId) : null)
       || user.tenant
       || null;
+    assertTenantLicensed(actingTenant);
     const newRefreshToken = generateRefreshToken();
     const newRefreshTokenHash = hashRefreshToken(newRefreshToken);
     const expiresAt = getRefreshTokenExpiresAt();

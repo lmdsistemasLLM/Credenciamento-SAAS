@@ -166,3 +166,17 @@ exports.clearCache = async (req, res) => {
     }
   });
 };
+
+// GET /api/license/status: resumo sem dados sensiveis para a faixa de aviso e a tela de bloqueio.
+exports.getPublicStatus = async (req, res) => {
+  const { toPublicLicenseStatus } = require('../types/licensePublicStatus');
+  const status = await licenseValidationService.getStatus();
+
+  return sendSuccess(res, {
+    data: toPublicLicenseStatus(status),
+    message: '',
+    meta: {
+      requestId: req.context?.requestId || null
+    }
+  });
+};

@@ -11,8 +11,8 @@ class LicenseProvider {
     throw new Error(`Method not implemented: ${config?.licenseProjectSlug} refresh`);
   }
 
-  async status(config, context = {}) {
-    throw new Error(`Method not implemented: ${config?.licenseProjectSlug} status`);
+  async fetchPublicKey(config) {
+    throw new Error(`Method not implemented: ${config?.licenseProjectSlug} fetchPublicKey`);
   }
 }
 

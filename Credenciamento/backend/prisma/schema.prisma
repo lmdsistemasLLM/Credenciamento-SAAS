@@ -25,6 +25,17 @@ model Tenant {
   createdById   Int?           @map("created_by")
   updatedById   Int?           @map("updated_by")
   deletedById   Int?           @map("deleted_by")
+  // Dados recebidos do License Control (sincronizacao das empresas)
+  cnpj                    String?   @map("cnpj")
+  legalName               String?   @map("legal_name")
+  licenseControlTenantId  String?   @unique @map("license_control_tenant_id")
+  licenseStatus           String?   @map("license_status")
+  licenseActive           Boolean?  @map("license_active")
+  licenseValidUntil       DateTime? @map("license_valid_until")
+  licenseGroupId          String?   @map("license_group_id")
+  licenseGroupName        String?   @map("license_group_name")
+  licenseUpdatedAt        DateTime? @map("license_updated_at")
+  licenseSyncedAt         DateTime? @map("license_synced_at")
   settings      TenantSetting?
   users         User[]
   sessions      UserSession[]
@@ -37,6 +48,7 @@ model Tenant {
   auditLogs     AuditLog[]
   importJobs    ImportJob[]
 
+  @@index([cnpj])
   @@map("tenants")
 }
 

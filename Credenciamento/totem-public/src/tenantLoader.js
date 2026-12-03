@@ -175,7 +175,8 @@ export async function loadTotemBootstrap() {
 
     if (!response.ok) {
       throw createTotemLoadError(
-        'Nao foi possivel carregar a configuracao do Totem. Tente novamente.',
+        licenseBlockedMessage(response.status, body)
+          || 'Nao foi possivel carregar a configuracao do Totem. Tente novamente.',
         { code: body?.code, status: response.status }
       )
     }
@@ -205,6 +206,12 @@ export async function loadTotemBootstrap() {
   }
 }
 
+// Licenca bloqueada (da empresa ou do sistema): o Totem mostra o motivo para a equipe.
+function licenseBlockedMessage(status, body) {
+  const blocked = status === 403 && (body?.error === 'LICENSE_BLOCKED' || String(body?.code || '').startsWith('TENANT_LICENSE'))
+  return blocked ? `Totem indisponível: ${body?.message || 'a licença não permite o uso no momento.'}` : ''
+}
+
 export async function loadTotemConfig({ tenantSlug, eventId }) {
   const params = new URLSearchParams()
   if (tenantSlug) {
@@ -220,7 +227,8 @@ export async function loadTotemConfig({ tenantSlug, eventId }) {
 
   if (!response.ok) {
     throw createTotemLoadError(
-      mapTotemConfigError({ status: response.status, code: body?.code }),
+      licenseBlockedMessage(response.status, body)
+        || mapTotemConfigError({ status: response.status, code: body?.code }),
       { code: body?.code, status: response.status }
     )
   }

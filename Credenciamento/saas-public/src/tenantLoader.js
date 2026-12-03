@@ -48,7 +48,16 @@ function createPublicLoadError(message, { code, status } = {}) {
   return error
 }
 
-function mapPublicLoadError({ status, code }) {
+function isLicenseBlocked({ status, code, error }) {
+  return status === 403 && (error === 'LICENSE_BLOCKED' || String(code || '').startsWith('TENANT_LICENSE'))
+}
+
+function mapPublicLoadError({ status, code, error }) {
+  // Licenca bloqueada: o participante ve um aviso neutro, sem detalhes da licenca.
+  if (isLicenseBlocked({ status, code, error })) {
+    return 'Este credenciamento está temporariamente indisponível. Procure a organização do evento.'
+  }
+
   if (status === 404 || ['TENANT_NOT_IDENTIFIED', 'PUBLIC_EVENT_NOT_FOUND'].includes(code)) {
     return 'O link deste evento e invalido ou nao esta mais disponivel.'
   }
@@ -68,7 +77,7 @@ async function loadPublicEventByToken(publicToken) {
 
   if (!response.ok) {
     throw createPublicLoadError(
-      mapPublicLoadError({ status: response.status, code: body?.code }),
+      mapPublicLoadError({ status: response.status, code: body?.code, error: body?.error }),
       { code: body?.code, status: response.status }
     )
   }
@@ -131,7 +140,7 @@ export async function loadPublicData() {
 
     if (!response.ok) {
       throw createPublicLoadError(
-        mapPublicLoadError({ status: response.status, code: body?.code }),
+        mapPublicLoadError({ status: response.status, code: body?.code, error: body?.error }),
         { code: body?.code, status: response.status }
       )
     }

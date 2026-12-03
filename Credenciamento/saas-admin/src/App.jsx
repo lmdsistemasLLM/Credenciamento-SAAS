@@ -15,6 +15,8 @@ import {
 } from './services/adminSession'
 import { getAdminUser } from './services/adminSession'
 import { EventProvider } from './context/EventContext'
+import LicenseBlockScreen from './components/license/LicenseBlockScreen'
+import { LICENSE_BLOCKED_EVENT } from './services/licenseNotice'
 
 function routeWithCurrentSearch(path) {
   const target = new URL(path || '/', window.location.origin)
@@ -102,7 +104,22 @@ function App() {
     return () => window.removeEventListener(ADMIN_SESSION_EXPIRED_EVENT, handleSessionExpired)
   }, [])
 
+  const [licenseBlock, setLicenseBlock] = useState(null)
+
+  useEffect(() => {
+    function handleLicenseBlocked(event) {
+      setLicenseBlock({
+        scope: event?.detail?.scope || 'system',
+        message: event?.detail?.message || ''
+      })
+    }
+
+    window.addEventListener(LICENSE_BLOCKED_EVENT, handleLicenseBlocked)
+    return () => window.removeEventListener(LICENSE_BLOCKED_EVENT, handleLicenseBlocked)
+  }, [])
+
   function handleLogin() {
+    setLicenseBlock(null)
     redirectingToLoginRef.current = false
     setLoginNotice('')
     setIsAuth(true)
@@ -152,6 +169,13 @@ function App() {
             <div style={{ padding: 40 }}>Carregando...</div>
           ) : window.location.pathname === '/ds' ? (
             <DesignSystemPage />
+          ) : isAuth && licenseBlock ? (
+            <LicenseBlockScreen
+              scope={licenseBlock.scope}
+              message={licenseBlock.message}
+              onRetry={() => { setLicenseBlock(null); setBoundaryNonce((current) => current + 1) }}
+              onLogout={() => { setLicenseBlock(null); handleLogout({ remote: true }) }}
+            />
           ) : isAuth ? (
             <EventProvider>
               <ActivePage

@@ -6,6 +6,12 @@ const {
   normalizeLicenseStatus
 } = require('../types/licenseStatuses');
 
+// Cliente HTTP do License Control (Parte B da integracao):
+//   POST {api}/licenses/activate       { licenseKey, cnpj, projectSlug }
+//   POST {api}/licenses/verify-token   { token, projectSlug, cnpj }   (sempre 200, decide por "valid")
+//   GET  {api}/licenses/public-key     { alg, kid, publicKey, jwk }
+//   POST {api}/licenses/:id/usage      { requestCount, dataUsedMB, activeUsers }
+
 const parseOptionalDate = (value) => {
   if (!value) {
     return null;
@@ -28,6 +34,11 @@ const pickFirstDefined = (...values) => {
   return values.find((value) => value !== undefined && value !== null && value !== '');
 };
 
+const onlyDigits = (value) => String(value || '').replace(/\D/g, '');
+
+// Erros de verify-token que pedem uma nova ativacao antes de bloquear.
+const TOKEN_PROBLEM_PATTERN = /token|jwt|expir|assinatura|signature|malformed/i;
+
 class HttpLicenseProvider extends LicenseProvider {
   buildBaseUrl(apiUrl) {
     const normalized = String(apiUrl || '').trim().replace(/\/+$/, '');
@@ -41,63 +52,32 @@ class HttpLicenseProvider extends LicenseProvider {
       : `${normalized}/api`;
   }
 
-  buildPayload(config, context = {}) {
-    const currentToken = context.currentLicenseData?.token || context.token || null;
+  // Status de uma ativacao bem-sucedida: se ja passou do vencimento, esta em carencia.
+  deriveActivationStatus(payload, now = new Date()) {
+    const explicit = pickFirstDefined(payload.status, payload.license?.status);
 
-    return {
-      licenseKey: config.licenseKey,
-      cnpj: config.licenseCnpj,
-      projectSlug: config.licenseProjectSlug,
-      environment: config.environment,
-      ...(currentToken ? { token: currentToken } : {}),
-      ...(context.payload || {})
-    };
+    if (explicit && normalizeLicenseStatus(explicit) !== 'inactive') {
+      return normalizeLicenseStatus(explicit);
+    }
+
+    const expiresAt = parseOptionalDate(pickFirstDefined(payload.expiresAt, payload.license?.expiresAt));
+    return expiresAt && now > expiresAt ? 'grace' : 'active';
   }
 
-  normalizeResponse(rawResponse, fallback = {}) {
-    const payload = {
-      ...(rawResponse && typeof rawResponse === 'object' ? rawResponse : {}),
-      ...(rawResponse?.data && typeof rawResponse.data === 'object'
-        ? rawResponse.data
-        : {})
-    };
+  normalizeLicensePayload(payload, { status, token }) {
+    const data = payload.data && typeof payload.data === 'object' ? payload.data : {};
+    const source = { ...data, ...payload };
+    const license = source.license && typeof source.license === 'object' ? source.license : {};
 
     return {
-      status: normalizeLicenseStatus(
-        pickFirstDefined(
-          payload.status,
-          payload.license_status,
-          fallback.status
-        )
-      ),
-      token: pickFirstDefined(
-        payload.token,
-        payload.accessToken,
-        payload.access_token,
-        fallback.token
-      ) || null,
-      expiresAt: parseOptionalDate(
-        pickFirstDefined(
-          payload.expiresAt,
-          payload.expires_at,
-          fallback.expiresAt
-        )
-      ),
-      effectiveBlockAt: parseOptionalDate(
-        pickFirstDefined(
-          payload.effectiveBlockAt,
-          payload.effective_block_at,
-          fallback.effectiveBlockAt
-        )
-      ),
-      graceDays: parseOptionalNumber(
-        pickFirstDefined(
-          payload.graceDays,
-          payload.grace_days,
-          fallback.graceDays
-        )
-      ),
-      rawResponse
+      status,
+      token: token || null,
+      expiresAt: parseOptionalDate(pickFirstDefined(source.expiresAt, source.expires_at, license.expiresAt)),
+      effectiveBlockAt: parseOptionalDate(pickFirstDefined(source.effectiveBlockAt, source.effective_block_at, license.effectiveBlockAt)),
+      graceDays: parseOptionalNumber(pickFirstDefined(source.graceDays, source.grace_days, license.graceDays)),
+      licenseId: pickFirstDefined(license._id, license.id, source.licenseId) || null,
+      group: source.group || null,
+      rawResponse: payload
     };
   }
 
@@ -124,8 +104,8 @@ class HttpLicenseProvider extends LicenseProvider {
       'content-type': 'application/json'
     };
 
-    if (options.authorizationToken) {
-      headers.authorization = `Bearer ${options.authorizationToken}`;
+    if (config.licenseApiKey) {
+      headers['x-api-key'] = config.licenseApiKey;
     }
 
     try {
@@ -139,11 +119,12 @@ class HttpLicenseProvider extends LicenseProvider {
       const responseText = await response.text();
       const parsedBody = this.parseResponseBody(responseText);
 
-      if (!response.ok || parsedBody.success === false) {
+      if (!response.ok || parsedBody.status === 'error' || parsedBody.success === false) {
         const message = parsedBody.message
-          || `Falha na comunicacao com a plataforma central (${response.status}).`;
+          || parsedBody.error
+          || `Falha na comunicacao com o License Control (${response.status}).`;
         const error = new Error(message);
-        error.responseStatus = response.status;
+        error.responseStatus = response.ok ? 400 : response.status;
         error.responseBody = parsedBody;
         error.licenseEndpoint = endpointPath;
         error.licenseMethod = options.method || 'POST';
@@ -156,48 +137,82 @@ class HttpLicenseProvider extends LicenseProvider {
     }
   }
 
-  async activate(config, context = {}) {
+  async activate(config) {
     const response = await this.request(config, '/licenses/activate', {
       method: 'POST',
-      body: this.buildPayload(config, context),
-      authorizationToken: context.currentLicenseData?.token || null
+      body: {
+        licenseKey: config.licenseKey,
+        cnpj: onlyDigits(config.licenseCnpj),
+        projectSlug: config.licenseProjectSlug
+      }
     });
+    const payload = response.data && !response.token ? { ...response, ...response.data } : response;
 
-    return this.normalizeResponse(response, {
-      token: context.currentLicenseData?.token || null
-    });
+    return {
+      valid: true,
+      ...this.normalizeLicensePayload(payload, {
+        status: this.deriveActivationStatus(payload),
+        token: pickFirstDefined(payload.token, payload.accessToken)
+      })
+    };
   }
 
   async verify(config, context = {}) {
+    const token = context.currentLicenseData?.token || context.token || null;
     const response = await this.request(config, '/licenses/verify-token', {
       method: 'POST',
-      body: this.buildPayload(config, context),
-      authorizationToken: context.currentLicenseData?.token || null
+      body: {
+        token,
+        projectSlug: config.licenseProjectSlug,
+        cnpj: onlyDigits(config.licenseCnpj)
+      }
     });
 
-    return this.normalizeResponse(response, {
-      token: context.currentLicenseData?.token || null
-    });
+    const status = normalizeLicenseStatus(response.status);
+    const valid = response.valid === true && (status === 'active' || status === 'grace');
+
+    if (!valid) {
+      const reason = String(response.error || response.message || 'Licenca invalida.');
+      return {
+        valid: false,
+        tokenProblem: response.valid === false && TOKEN_PROBLEM_PATTERN.test(reason),
+        error: reason,
+        ...this.normalizeLicensePayload(response, { status: 'blocked', token })
+      };
+    }
+
+    return {
+      valid: true,
+      ...this.normalizeLicensePayload(response, { status, token })
+    };
   }
 
   async refresh(config, context = {}) {
     return this.verify(config, context);
   }
 
-  async status(config, context = {}) {
-    const response = await this.request(
-      config,
-      `/licenses/${encodeURIComponent(config.licenseKey)}/status`,
-      {
-        method: 'GET',
-        authorizationToken: context.currentLicenseData?.token || null
-      }
-    );
+  async fetchPublicKey(config) {
+    const response = await this.request(config, '/licenses/public-key', { method: 'GET' });
+    const data = response.data && typeof response.data === 'object' ? { ...response, ...response.data } : response;
 
-    return this.normalizeResponse(response, {
-      token: context.currentLicenseData?.token || null
+    if (!data.publicKey) {
+      throw new Error('O License Control nao devolveu a chave publica.');
+    }
+
+    return { alg: data.alg || 'RS256', kid: data.kid || null, publicKey: data.publicKey };
+  }
+
+  async recordUsage(config, licenseId, usage = {}) {
+    if (!licenseId) {
+      return null;
+    }
+
+    return this.request(config, `/licenses/${encodeURIComponent(licenseId)}/usage`, {
+      method: 'POST',
+      body: usage
     });
   }
 }
 
 module.exports = new HttpLicenseProvider();
+module.exports.HttpLicenseProvider = HttpLicenseProvider;

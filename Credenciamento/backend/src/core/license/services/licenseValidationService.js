@@ -21,6 +21,10 @@ const licenseConfigService = require('./licenseConfigService');
 const licenseLogService = require('./licenseLogService');
 const licenseRuntimeService = require('./licenseRuntimeService');
 const {
+  decodeTokenHeader,
+  verifyLicenseTokenLocally
+} = require('./licenseTokenVerifier');
+const {
   calculateOfflineUntil,
   detectClockTampering,
   evaluateLicenseAccess,
@@ -88,9 +92,20 @@ const createUnconfiguredState = (config = null) => ({
   licenseData: null
 });
 
+const getRevalidationIntervalMs = (config) => {
+  const minutes = Number(config?.licenseRevalidateMinutes);
+  return minutes > 0 ? minutes * 60 * 1000 : LICENSE_REVALIDATION_INTERVAL_MS;
+};
+
+// Respostas definitivas do License Control (regra de negocio): bloqueiam na hora.
+// Rede, timeout e 5xx contam como "fora do ar" e caem na validacao offline.
+const isDefinitiveRejection = (error) => [400, 401, 403, 404].includes(Number(error?.responseStatus));
+const isRateLimited = (error) => Number(error?.responseStatus) === 429;
+
 class LicenseValidationService {
   constructor() {
     this.lastTouchPersistAt = null;
+    this.revalidationIntervalMs = LICENSE_REVALIDATION_INTERVAL_MS;
   }
 
   async initialize() {
@@ -150,7 +165,8 @@ class LicenseValidationService {
     });
   }
 
-  scheduleRevalidation() {
+  scheduleRevalidation(config = licenseRuntimeService.getState().config) {
+    this.revalidationIntervalMs = getRevalidationIntervalMs(config);
     licenseRuntimeService.scheduleRevalidation(async () => {
       try {
         const config = await licenseConfigService.getCurrentConfig();
@@ -177,7 +193,7 @@ class LicenseValidationService {
       } catch (error) {
         console.error('[LicenseScheduledValidation]', error.message);
       }
-    }, LICENSE_REVALIDATION_INTERVAL_MS);
+    }, this.revalidationIntervalMs);
   }
 
   async ensureInitialized() {
@@ -275,7 +291,7 @@ class LicenseValidationService {
 
   buildNextValidationAt({ checkedAt, offlineUntil, offlineMode }) {
     const currentDate = parseDate(checkedAt) || new Date();
-    const hourlyTarget = new Date(currentDate.getTime() + LICENSE_REVALIDATION_INTERVAL_MS);
+    const hourlyTarget = new Date(currentDate.getTime() + this.revalidationIntervalMs);
     const offlineDeadline = parseDate(offlineUntil);
 
     if (offlineMode && offlineDeadline && offlineDeadline < hourlyTarget) {
@@ -345,46 +361,83 @@ class LicenseValidationService {
     };
   }
 
+  // Ativa quando nao ha token (ou quando pedido); senao revalida o token salvo.
+  // Se o verify-token recusar por problema no proprio token, ativa de novo antes de bloquear.
   async synchronizeWithCentral(action, options = {}) {
     const persistedData = normalizePersistedLicenseData(options.persistedData);
     const shouldActivate = action === 'activate' || !persistedData?.token;
     let activationResponse = null;
     let verificationResponse = null;
-    let statusContext = persistedData;
 
-    if (shouldActivate) {
-      activationResponse = await httpLicenseProvider.activate(options.config, {
-        currentLicenseData: persistedData,
-        payload: options.payload || {}
-      });
-      statusContext = this.mergeRemoteSnapshot(persistedData, activationResponse);
-    } else {
+    if (!shouldActivate) {
       verificationResponse = await httpLicenseProvider.verify(options.config, {
-        currentLicenseData: persistedData,
-        payload: options.payload || {}
+        currentLicenseData: persistedData
       });
-      statusContext = this.mergeRemoteSnapshot(persistedData, verificationResponse);
     }
 
-    const statusResponse = await httpLicenseProvider.status(options.config, {
-      currentLicenseData: statusContext,
-      payload: options.payload || {}
-    });
+    if (shouldActivate || (verificationResponse && !verificationResponse.valid && verificationResponse.tokenProblem)) {
+      activationResponse = await httpLicenseProvider.activate(options.config, {
+        currentLicenseData: persistedData
+      });
+    }
+
+    const finalResponse = activationResponse || verificationResponse;
+    const remoteState = this.mergeRemoteSnapshot(persistedData, finalResponse);
 
     return {
-      remoteState: this.buildAuthoritativeRemoteState({
-        persistedData,
-        activationResponse,
-        verificationResponse,
-        statusResponse
-      }),
+      remoteState: {
+        ...remoteState,
+        // token recusado sem nova ativacao: descarta para a proxima tentativa ativar do zero
+        token: finalResponse.valid ? remoteState.token : null,
+        rejectionMessage: finalResponse.valid ? null : finalResponse.error || null,
+        group: finalResponse.group || persistedData?.rawResponse?.group || null,
+        licenseId: finalResponse.licenseId || persistedData?.rawResponse?.licenseId || null,
+        rawResponse: {
+          activate: activationResponse?.rawResponse || null,
+          verifyToken: verificationResponse?.rawResponse || null
+        }
+      },
       operation: {
         activationExecuted: Boolean(activationResponse),
         verificationExecuted: Boolean(verificationResponse),
-        autoActivated: shouldActivate && action !== 'activate',
-        authoritativeSource: 'status'
+        autoActivated: Boolean(activationResponse) && action !== 'activate',
+        authoritativeSource: activationResponse ? 'activate' : 'verify-token'
       }
     };
+  }
+
+  // Garante uma chave publica que confira o token atual (para a validacao offline).
+  // Usa LICENSE_PUBLIC_KEY; se o "kid" do token nao bater, busca a chave atual no License Control.
+  async resolvePublicKey(config, token, cachedKey) {
+    if (!token) {
+      return cachedKey || null;
+    }
+
+    const kid = decodeTokenHeader(token)?.kid || null;
+    const works = (publicKey) => {
+      if (!publicKey) return false;
+      const result = verifyLicenseTokenLocally({ token, publicKey });
+      return result.valid || !['LICENSE_TOKEN_INVALID', 'LICENSE_PUBLIC_KEY_MISSING'].includes(result.reason);
+    };
+
+    if (config.licensePublicKey && works(config.licensePublicKey)) {
+      return { kid, publicKey: config.licensePublicKey, source: 'env' };
+    }
+
+    if (cachedKey?.publicKey && (!kid || cachedKey.kid === kid) && works(cachedKey.publicKey)) {
+      return cachedKey;
+    }
+
+    try {
+      const fetched = await httpLicenseProvider.fetchPublicKey(config);
+      if (works(fetched.publicKey)) {
+        return { kid: fetched.kid || kid, publicKey: fetched.publicKey, source: 'remote' };
+      }
+    } catch (error) {
+      console.warn('[LicensePublicKey]', error.message);
+    }
+
+    return cachedKey || null;
   }
 
   async performRemoteSync(action, options = {}) {
@@ -440,6 +493,34 @@ class LicenseValidationService {
           requestId: options.requestContext?.requestId || null
         });
 
+        if (isRateLimited(error)) {
+          // Limite de chamadas: mantem o ultimo estado valido e tenta no proximo ciclo.
+          const keptState = licenseRuntimeService.mergeState({ lastError: 'Limite de consultas ao License Control atingido; mantendo o ultimo estado.' });
+          if (!options.allowOffline && !keptState.isAllowed) {
+            throw new BusinessRuleError('O License Control pediu para aguardar antes de nova consulta.', [], { code: 'LICENSE_RATE_LIMITED', statusCode: 429 });
+          }
+          return keptState;
+        }
+
+        if (isDefinitiveRejection(error)) {
+          // 403/404: licenca nao encontrada, CNPJ nao confere, revogada, vencida... bloqueia com a mensagem.
+          return this.persistRemoteState({
+            action,
+            config,
+            persistedData,
+            remoteState: {
+              ...(persistedData || {}),
+              status: LICENSE_STATUSES.BLOCKED,
+              token: null,
+              rejectionMessage: error.message,
+              rawResponse: { error: error.responseBody || null }
+            },
+            operation: { authoritativeSource: error.licenseEndpoint || action },
+            requestContext: options.requestContext || null,
+            source: options.source || action
+          });
+        }
+
         if (options.allowOffline) {
           return this.enterOfflineMode({
             config,
@@ -474,7 +555,7 @@ class LicenseValidationService {
     const normalizedStatus = normalizeLicenseStatus(remoteState.status);
     const payload = {
       status: normalizedStatus,
-      token: remoteState.token || persistedData?.token || null,
+      token: remoteState.token === null ? null : (remoteState.token || persistedData?.token || null),
       expiresAt: parseDate(remoteState.expiresAt),
       effectiveBlockAt: parseDate(remoteState.effectiveBlockAt),
       graceDays: remoteState.graceDays ?? null,
@@ -487,7 +568,13 @@ class LicenseValidationService {
       }),
       lastLocalCheckAt: now,
       clockTamperedAt: null,
-      rawResponse: remoteState.rawResponse || null
+      rawResponse: {
+        ...(remoteState.rawResponse || {}),
+        group: remoteState.group || null,
+        licenseId: remoteState.licenseId || null,
+        rejectionMessage: remoteState.rejectionMessage || null,
+        publicKey: await this.resolvePublicKey(config, remoteState.token, persistedData?.rawResponse?.publicKey)
+      }
     };
     const savedData = normalizePersistedLicenseData(
       await licenseDataRepository.upsertByLicenseKey(config.licenseKey, payload)
@@ -504,7 +591,7 @@ class LicenseValidationService {
       source: 'online',
       checkedAt: now,
       offlineMode: false,
-      lastError: null,
+      lastError: remoteState.rejectionMessage || null,
       requiresOnlineValidation: false
     });
     const previousState = licenseRuntimeService.getState();
@@ -530,7 +617,7 @@ class LicenseValidationService {
 
   async enterOfflineMode({ config, persistedData, error, source }) {
     const now = new Date();
-    const offlineState = this.buildRuntimeState({
+    let offlineState = this.buildRuntimeState({
       config,
       licenseData: persistedData,
       source: 'offline',
@@ -539,6 +626,29 @@ class LicenseValidationService {
       lastError: error.message,
       requiresOnlineValidation: false
     });
+
+    // Fora do ar: alem da janela de 72h, o token salvo precisa passar na assinatura RS256.
+    const publicKey = config.licensePublicKey || persistedData?.rawResponse?.publicKey?.publicKey || null;
+    if (offlineState.isAllowed && publicKey) {
+      const local = verifyLicenseTokenLocally({
+        token: persistedData?.token,
+        publicKey,
+        projectSlug: config.licenseProjectSlug,
+        cnpj: config.licenseCnpj,
+        effectiveBlockAt: persistedData?.effectiveBlockAt,
+        now
+      });
+
+      if (!local.valid) {
+        offlineState = {
+          ...offlineState,
+          isAllowed: false,
+          currentStatus: LICENSE_STATUSES.BLOCKED,
+          blockReason: local.reason,
+          lastError: `${error.message} ${local.message}`.trim()
+        };
+      }
+    }
 
     licenseRuntimeService.replaceState({
       initialized: true,
@@ -830,17 +940,6 @@ class LicenseValidationService {
 
   async assertAccessAllowed(requestContext) {
     const state = await this.touchRuntime(requestContext);
-
-    if (state.nextValidationAt && new Date() >= state.nextValidationAt && !licenseRuntimeService.getState().bootstrapping) {
-      this.performRemoteSync('verify', {
-        requestContext,
-        payload: { reason: 'request' },
-        source: 'request',
-        allowOffline: true
-      }).catch((error) => {
-        console.error('[LicenseRequestValidation]', error.message);
-      });
-    }
 
     if (state.isAllowed) {
       return state;

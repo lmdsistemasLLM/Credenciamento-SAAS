@@ -17,6 +17,10 @@ router.get(
   asyncHandler(licenseController.getStatus)
 );
 
+router.use(authenticate);
+router.use(requireSuperAdmin);
+
+// Acoes que consultam o License Control: so o super-admin (evita estourar o limite de chamadas).
 router.post(
   '/activate',
   validateRequest({ body: licenseActionBodySchema }),
@@ -35,8 +39,6 @@ router.post(
   asyncHandler(licenseController.refresh)
 );
 
-router.use(authenticate);
-router.use(requireSuperAdmin);
 
 router.get(
   '/config',

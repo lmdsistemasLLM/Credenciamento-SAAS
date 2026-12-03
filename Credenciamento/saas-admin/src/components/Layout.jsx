@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
+import LicenseBanner from './license/LicenseBanner'
 import { useColorMode } from '../design/colorMode'
 import { ADMIN_NAVIGATION } from '../navigation/adminNavigation'
 import '../design/system.css'
@@ -82,7 +83,7 @@ export default function Layout({
           onToggleColorMode={toggleColorMode}
           onNavigate={handleNavigate}
         />
-        <main className="app-content container">{children}</main>
+        <main className="app-content container"><LicenseBanner />{children}</main>
       </div>
     </div>
   )

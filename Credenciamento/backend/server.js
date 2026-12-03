@@ -25,6 +25,7 @@ const {
   licenseRoutes
 } = require('./src/core/license');
 const registerSaasEventListeners = require('./src/saas/events/registerSaasEventListeners');
+const createLicenseTenantSyncRouter = require('./src/core/license/tenantSync/licenseTenantSyncRoutes');
 
 const app = express();
 // A aplicacao recebe trafego externo por um unico reverse proxy (Caddy).
@@ -81,7 +82,9 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '10mb' }));
+app.use('/api/internal/license-control', createLicenseTenantSyncRouter());
 app.use('/api/v1/license', licenseRoutes);
+app.get('/api/license/status', require('./src/core/license/routes/publicLicenseStatusHandler'));
 app.use(licenseMiddleware);
 
 // ─── Firebird connection options ───────────────────────────────────────────────
