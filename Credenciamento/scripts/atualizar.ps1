@@ -88,7 +88,7 @@ try {
   if (-not $SemFrontend) {
     # Fora da producao, os links que o painel gera (pagina do evento e totem) precisam apontar
     # para os sites de teste. O arquivo .local sobrepoe o .env.production e nao vai para o git.
-    if (-not $EhProducao) {
+    if (-not $EhProducao -and -not $EhLocal) {
       $envAdminLocal = Join-Path $RepoRoot 'saas-admin\.env.production.local'
       if (-not (Test-Path $envAdminLocal)) {
         Write-Etapa 'Criando saas-admin\.env.production.local com os enderecos de homologacao'
@@ -101,18 +101,21 @@ try {
     }
 
     foreach ($front in $Frontends) {
-      Write-Etapa "Build do front $front"
+      Write-Etapa "Preparando o front $front"
       Push-Location (Join-Path $RepoRoot $front)
       try {
         Invoke-Comando "npm install ($front)" { npm install }
-        Invoke-Comando "build ($front)" { npm run build }
+        # No modo local as telas rodam no Vite (npm run dev) e nao precisam de build
+        if (-not $EhLocal) {
+          Invoke-Comando "build ($front)" { npm run build }
+        }
       } finally {
         Pop-Location
       }
     }
   }
 
-  if (-not $SemBackup) {
+  if (-not $SemBackup -and -not $EhLocal) {
     Write-Etapa 'Backup do banco'
     try {
       Invoke-BackupBanco | Out-Null

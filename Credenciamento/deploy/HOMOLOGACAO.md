@@ -113,3 +113,27 @@ Tudo no PowerShell como Administrador.
   Reiniciar o Caddy afeta os dois (e os outros sistemas da VPS); o "reload" não derruba nada.
 - Se a cópia da produção trouxer domínios próprios de clientes (`TenantSetting`), eles continuam
   apontando para a produção. Nos testes, entre pelos endereços `-homolog` (ou com `?tenant=`).
+
+## Testar no seu computador (modo local)
+
+O mesmo `Painel do Servidor.cmd` funciona no seu computador, sem Caddy e sem mexer na VPS.
+Com `AMBIENTE=local` no `backend\.env`, o painel:
+
+- **Iniciar sistema**: sobe o backend (porta 3002) e as 3 telas no Vite:
+  painel http://localhost:5173, público http://localhost:5174 e totem http://localhost:5175;
+- **Parar / Reiniciar**: para ou reinicia tudo junto (use Reiniciar depois de mudar algo no backend);
+- **Atualizar sistema**: `git pull` do ramo da pasta (`homologacao`), `npm install` de tudo,
+  `prisma migrate deploy` + `generate` e sobe de novo. Não gera build nem faz backup;
+- **Abrir painel**: abre http://localhost:5173.
+
+Os botões de backup e de início automático ficam escondidos nesse modo. Os logs das telas
+ficam em `Credenciamento\logs` (`saas-admin.log`, `saas-public.log`, `totem-public.log`).
+
+Montagem (uma vez): clone o ramo `homologacao`, crie um banco local (ex.: `credenciamento_dev`),
+crie o `backend\.env` com `AMBIENTE=local` e o `DATABASE_URL` desse banco, abra o painel,
+clique em **Atualizar sistema** e depois, só na primeira vez, rode na pasta `backend`:
+
+```powershell
+npx prisma db seed
+npm run seed:license-config
+```

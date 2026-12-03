@@ -50,7 +50,7 @@ $codificacaoConsole = [System.Text.Encoding]::GetEncoding(
 
 # ---------- Janela ----------
 $form = New-Object System.Windows.Forms.Form
-$nomeAmbiente = if ($EhProducao) { 'PRODUÇÃO' } else { $Ambiente.ToUpper() }
+$nomeAmbiente = if ($EhProducao) { 'PRODUÇÃO' } elseif ($EhLocal) { 'LOCAL (TESTES)' } else { $Ambiente.ToUpper() }
 $form.Text = "Painel do Servidor - Credenciamento ($nomeAmbiente)"
 $form.Size = New-Object System.Drawing.Size(940, 720)
 $form.MinimumSize = New-Object System.Drawing.Size(940, 720)
@@ -110,7 +110,8 @@ function New-LinhaStatus {
 }
 
 $lblBackend = New-LinhaStatus -Rotulo 'Sistema (backend)' -Y 28
-$lblSite = New-LinhaStatus -Rotulo 'Site (Caddy)' -Y 52
+$rotuloSite = if ($EhLocal) { 'Telas (Vite)' } else { 'Site (Caddy)' }
+$lblSite = New-LinhaStatus -Rotulo $rotuloSite -Y 52
 $lblFronts = New-LinhaStatus -Rotulo 'Fronts (admin/público/totem)' -Y 76
 $lblInicio = New-LinhaStatus -Rotulo 'Iniciar com o Windows' -Y 100
 $lblVersao = New-LinhaStatus -Rotulo 'Versão instalada' -Y 124
@@ -142,7 +143,8 @@ function New-Botao {
 $btnIniciar = New-Botao -Texto 'Iniciar sistema' -X 20 -Y 275
 $btnParar = New-Botao -Texto 'Parar sistema' -X 245 -Y 275
 $btnReiniciar = New-Botao -Texto 'Reiniciar sistema' -X 470 -Y 275
-$btnIniciarSite = New-Botao -Texto 'Iniciar site (Caddy)' -X 695 -Y 275 -Largura 210
+$textoSite = if ($EhLocal) { 'Iniciar telas' } else { 'Iniciar site (Caddy)' }
+$btnIniciarSite = New-Botao -Texto $textoSite -X 695 -Y 275 -Largura 210
 
 $btnAtualizar = New-Botao -Texto 'Atualizar sistema' -X 20 -Y 325 -Destaque
 $btnVerificar = New-Botao -Texto 'Verificar atualizações' -X 245 -Y 325
@@ -200,21 +202,38 @@ function Update-Status {
     Set-Status $lblBackend 'Parado' $corVermelha
   }
 
-  if (Get-ProcessoPorta -Porta 443) {
-    Set-Status $lblSite 'Rodando (portas 80/443)' $corVerde
+  if ($EhLocal) {
+    # @() garante um array: com StrictMode, um resultado vazio vira $null e nao tem .Count
+    $parados = @(Get-FrontendsParados)
+    $telasNoAr = ($parados.Count -eq 0)
+    if ($telasNoAr) {
+      Set-Status $lblSite 'Rodando nas portas 5173, 5174 e 5175' $corVerde
+    } elseif ($parados.Count -lt 3) {
+      Set-Status $lblSite "Paradas: $($parados -join ', ')" $corAmarela
+    } else {
+      Set-Status $lblSite 'Paradas' $corVermelha
+    }
+    Set-Status $lblFronts 'Painel :5173  |  Público :5174  |  Totem :5175' $corCinza
   } else {
-    Set-Status $lblSite 'Parado' $corVermelha
+    $telasNoAr = [bool](Get-ProcessoPorta -Porta 443)
+    if ($telasNoAr) {
+      Set-Status $lblSite 'Rodando (portas 80/443)' $corVerde
+    } else {
+      Set-Status $lblSite 'Parado' $corVermelha
+    }
+
+    # @() garante um array: com StrictMode, um resultado vazio vira $null e nao tem .Count
+    $semBuild = @(Get-FrontendsSemBuild)
+    if ($semBuild.Count -eq 0) {
+      Set-Status $lblFronts 'Build gerado (dist) nos 3 fronts' $corVerde
+    } else {
+      Set-Status $lblFronts "Sem build: $($semBuild -join ', ') - clique em 'Atualizar sistema'" $corAmarela
+    }
   }
 
-  # @() garante um array: com StrictMode, um resultado vazio vira $null e nao tem .Count
-  $semBuild = @(Get-FrontendsSemBuild)
-  if ($semBuild.Count -eq 0) {
-    Set-Status $lblFronts 'Build gerado (dist) nos 3 fronts' $corVerde
-  } else {
-    Set-Status $lblFronts "Sem build: $($semBuild -join ', ') - clique em 'Atualizar sistema'" $corAmarela
-  }
-
-  if (Test-InicioAutomatico) {
+  if ($EhLocal) {
+    Set-Status $lblInicio 'Não usado no modo local' $corCinza
+  } elseif (Test-InicioAutomatico) {
     Set-Status $lblInicio 'Ativado' $corVerde
     $btnInicio.Text = 'Não iniciar com o Windows'
   } else {
@@ -227,7 +246,7 @@ function Update-Status {
   if (-not $ocupado) {
     $btnIniciar.Enabled = -not $backend
     $btnParar.Enabled = [bool]$backend
-    $btnIniciarSite.Enabled = -not (Get-ProcessoPorta -Porta 443)
+    $btnIniciarSite.Enabled = -not $telasNoAr
   }
 }
 
@@ -342,7 +361,7 @@ $btnParar.Add_Click({
   }
 })
 $btnReiniciar.Add_Click({ Start-Acao -Titulo 'Reiniciar sistema' -Script 'backend.ps1' -Argumentos @('-Acao', 'reiniciar') })
-$btnIniciarSite.Add_Click({ Start-Acao -Titulo 'Iniciar site (Caddy)' -Script 'backend.ps1' -Argumentos @('-Acao', 'iniciar-site') })
+$btnIniciarSite.Add_Click({ Start-Acao -Titulo $textoSite -Script 'backend.ps1' -Argumentos @('-Acao', 'iniciar-site') })
 $btnAtualizar.Add_Click({
   if (Confirm-Acao "Atualizar o sistema agora?`n`nSerá feito um backup do banco e o sistema ficará fora do ar por alguns minutos.") {
     Start-Acao -Titulo 'Atualizar sistema' -Script 'atualizar.ps1'
@@ -357,6 +376,11 @@ $btnInicio.Add_Click({
     Start-Acao -Titulo 'Ativar início automático' -Script 'backend.ps1' -Argumentos @('-Acao', 'inicio-automatico-ligar')
   }
 })
+if ($EhLocal) {
+  $btnInicio.Visible = $false
+  $btnBackup.Visible = $false
+}
+
 $btnAbrirPainel.Add_Click({ Start-Process $UrlPainel })
 $btnLogs.Add_Click({ Start-Process 'explorer.exe' $LogsDir })
 $btnBackups.Add_Click({
