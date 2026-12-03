@@ -6,3 +6,4 @@ dist-*/
 *.rar
 *.zip
 .env
+!Credenciamento/saas-admin/public/downloads/LMD-Printer-Helper-Setup.exe

@@ -16,6 +16,12 @@
 		reverse_proxy 127.0.0.1:3002
 	}
 
+	# Arquivos para baixar (instalador do robo de impressao): se faltar, responde 404
+	# em vez de abrir o painel no lugar do download
+	handle /downloads/* {
+		file_server
+	}
+
 	handle {
 		# SPA: qualquer rota que nao seja arquivo cai no index.html
 		try_files {path} /index.html
