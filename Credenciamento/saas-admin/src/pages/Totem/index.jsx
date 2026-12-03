@@ -1333,6 +1333,84 @@ function TotemPreview({ tenant, event, settings }) {
   )
 }
 
+const HELPER_INSTALLER_URL = '/downloads/LMD-Printer-Helper-Setup.exe'
+const HELPER_INSTRUCTIONS_URL = '/downloads/printer-helper-instrucoes.html'
+
+// Guia de instalacao do robo de impressao (Printer Helper) no computador do Totem.
+function HelperSetupCard({ status, installerAvailable, onConnect }) {
+  const helperPage = `${status.url || 'http://127.0.0.1:3210'}/status`
+
+  if (status.connected) {
+    return (
+      <div className="totem-helper-setup totem-helper-setup--ok">
+        <span className="totem-helper-setup__dot" aria-hidden="true" />
+        <div>
+          <strong>Robô de impressão conectado{status.version ? ` · v${status.version}` : ''}</strong>
+          <small>Este computador já pode imprimir as etiquetas. Escolha a impressora logo abaixo.</small>
+        </div>
+        <a className="btn btn-secondary btn-md" href={helperPage} target="_blank" rel="noreferrer">Abrir página do robô</a>
+      </div>
+    )
+  }
+
+  const deniedAccess = status.errorCode === 'LOCAL_NETWORK_ACCESS_BLOCKED'
+
+  return (
+    <div className="totem-helper-setup">
+      <div className="totem-helper-setup__intro">
+        <strong>Prepare este computador para imprimir</strong>
+        <small>O robô de impressão é um programa pequeno que fica rodando no computador do Totem e envia as etiquetas para a impressora. Faça isso uma vez por computador.</small>
+      </div>
+
+      <ol className="totem-helper-setup__steps">
+        <li>
+          <span>1</span>
+          <div>
+            <strong>Baixe e abra o instalador</strong>
+            <small>
+              {installerAvailable === false
+                ? 'O instalador ainda não foi publicado neste servidor. Peça ao suporte o arquivo LMD-Printer-Helper-Setup.exe.'
+                : 'Não aparece janela: ao terminar, o navegador abre a página do robô dizendo “Instalação concluída”.'}
+            </small>
+          </div>
+          {installerAvailable === false ? (
+            <a className="btn btn-secondary btn-md" href={HELPER_INSTRUCTIONS_URL} target="_blank" rel="noreferrer">Ver instruções</a>
+          ) : (
+            <a className="btn btn-primary btn-md" href={HELPER_INSTALLER_URL} download>Baixar instalador</a>
+          )}
+        </li>
+        <li>
+          <span>2</span>
+          <div>
+            <strong>Conecte o painel ao robô</strong>
+            <small>
+              {deniedAccess
+                ? 'O navegador bloqueou o acesso. Clique no cadeado ao lado do endereço, permita “Acesso à rede local” e tente de novo.'
+                : 'Se o navegador perguntar sobre acesso à rede local, clique em Permitir.'}
+            </small>
+          </div>
+          <Button variant="secondary" onClick={onConnect} disabled={status.checking}>
+            {status.checking ? 'Procurando...' : 'Conectar'}
+          </Button>
+        </li>
+        <li>
+          <span>3</span>
+          <div>
+            <strong>Escolha a impressora e imprima um teste</strong>
+            <small>Depois de conectado, use “Detectar” e “Imprimir teste” logo abaixo.</small>
+          </div>
+        </li>
+      </ol>
+
+      {status.checkedAt && status.errorMessage ? (
+        <p className="totem-helper-setup__error">
+          {status.errorMessage} Já instalou? Abra <a href={helperPage} target="_blank" rel="noreferrer">a página do robô</a> para ver se ele está rodando.
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 function TotemPageSkeleton() {
   return (
     <section className="totem-page">
@@ -1412,10 +1490,22 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
     errorCode: 'LOCAL_NETWORK_ACCESS_REQUIRED',
     errorMessage: 'Acesso ao Helper ainda não autorizado.'
   })
+  const [helperInstallerAvailable, setHelperInstallerAvailable] = useState(null)
   const helperPollingRef = useRef(null)
   const helperPollRunningRef = useRef(false)
   const helperPageActiveRef = useRef(true)
   const [loadError, setLoadError] = useState('')
+
+  useEffect(() => {
+    let cancelled = false
+    fetch(HELPER_INSTALLER_URL, { method: 'HEAD', cache: 'no-store' })
+      .then((response) => {
+        const type = response.headers.get('content-type') || ''
+        if (!cancelled) setHelperInstallerAvailable(response.ok && !/text\/html/i.test(type))
+      })
+      .catch(() => { if (!cancelled) setHelperInstallerAvailable(false) })
+    return () => { cancelled = true }
+  }, [])
 
   const selectedTotemUrl = useMemo(
     () => {
@@ -3240,6 +3330,12 @@ async function handleSave() {
                         <p>Defina primeiro qual impressora será usada. Depois conecte o Helper, teste e consulte o diagnóstico somente se precisar.</p>
                       </div>
 
+                      <HelperSetupCard
+                        status={helperStatus}
+                        installerAvailable={helperInstallerAvailable}
+                        onConnect={handleVerifyHelper}
+                      />
+
                       <section className="totem-printer-clean-section">
                         <div className="totem-printer-clean-section__head">
                           <span>01</span>
@@ -3439,19 +3535,6 @@ async function handleSave() {
                             </div>
                           </dl>
 
-                          {!helperStatus.connected ? (
-                            <div className="totem-printer-clean-support">
-                              <span>Precisa instalar ou configurar o Helper?</span>
-                              <div>
-                                <a className="btn btn-secondary btn-md" href="/downloads/LMD-Printer-Helper-Setup.exe" download>
-                                  Baixar Printer Helper
-                                </a>
-                                <a className="btn btn-secondary btn-md" href="/downloads/printer-helper-instrucoes.html" target="_blank" rel="noreferrer">
-                                  Abrir instruções
-                                </a>
-                              </div>
-                            </div>
-                          ) : null}
                         </div>
 
                         <details className="totem-printer-clean-details">

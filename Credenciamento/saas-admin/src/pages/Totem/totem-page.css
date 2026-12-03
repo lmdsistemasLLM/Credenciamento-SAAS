@@ -6627,3 +6627,89 @@ body:has(.totem-page),
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---------- Guia do robo de impressao (Printer Helper) ---------- */
+.totem-helper-setup {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+}
+
+.totem-helper-setup__intro { display: grid; gap: 4px; }
+.totem-helper-setup__intro strong { font-size: 16px; color: var(--text); }
+.totem-helper-setup__intro small { font-size: 13.5px; color: var(--muted); line-height: 1.5; max-width: 720px; }
+
+.totem-helper-setup__steps { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.totem-helper-setup__steps li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.totem-helper-setup__steps li > span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.totem-helper-setup__steps li > div { display: grid; gap: 2px; min-width: 0; }
+.totem-helper-setup__steps strong { font-size: 14px; color: var(--text); }
+.totem-helper-setup__steps small { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.totem-helper-setup__steps .btn { white-space: nowrap; }
+
+.totem-helper-setup__error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger, #dc2626) 8%, var(--surface));
+  color: var(--text);
+  font-size: 13px;
+}
+
+.totem-helper-setup__error a { color: var(--primary); font-weight: 600; }
+
+.totem-helper-setup--ok {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-color: color-mix(in srgb, #16a34a 35%, var(--border));
+  background: color-mix(in srgb, #16a34a 6%, var(--surface));
+}
+
+.totem-helper-setup--ok > div { display: grid; gap: 2px; min-width: 0; }
+.totem-helper-setup--ok strong { font-size: 14px; color: var(--text); }
+.totem-helper-setup--ok small { font-size: 13px; color: var(--muted); }
+
+.totem-helper-setup__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #16a34a 18%, transparent);
+}
+
+@media (max-width: 640px) {
+  .totem-helper-setup { padding: 14px; }
+  .totem-helper-setup__steps li { grid-template-columns: 30px minmax(0, 1fr); }
+  .totem-helper-setup__steps li > .btn,
+  .totem-helper-setup__steps li > button { grid-column: 2; justify-self: start; }
+  .totem-helper-setup--ok { grid-template-columns: auto minmax(0, 1fr); }
+  .totem-helper-setup--ok > .btn { grid-column: 1 / -1; }
+}
