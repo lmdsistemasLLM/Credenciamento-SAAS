@@ -1,5 +1,22 @@
 import React from 'react'
 import { Card, ColorPicker, Input, Select, Textarea, Upload } from '../ui'
+import { sanitizeAssetUrl } from '../../utils/assetUrl'
+
+// Mostra se o campo usa o que foi cadastrado em Eventos ou um texto proprio desta pagina.
+function InheritNote({ inherited, hasSource, sourceLabel, onReset }) {
+  if (!hasSource) return null
+  return inherited ? (
+    <span className="cred-inherit-note">
+      <i aria-hidden="true" />
+      Usando {sourceLabel} do cadastro do evento. Escreva aqui só se quiser algo diferente nesta página.
+    </span>
+  ) : (
+    <span className="cred-inherit-note is-custom">
+      Personalizado para esta página.
+      <button type="button" onClick={onReset}>Usar {sourceLabel} do cadastro</button>
+    </span>
+  )
+}
 
 const BACKGROUND_OPTIONS = [
   { value: 'gradient', label: 'Gradiente' },
@@ -55,8 +72,12 @@ function LayoutWireframe({ layout }) {
   )
 }
 
-export default function GeneralSettings({ publicPage, errors, onPublicPageChange }) {
+export default function GeneralSettings({ publicPage, errors, onPublicPageChange, event }) {
   const backgroundType = publicPage.backgroundType || 'gradient'
+  const eventImage = sanitizeAssetUrl(event?.eventImageUrl || event?.imageUrl || event?.presentationImageUrl || '')
+  const eventName = String(event?.name || '').trim()
+  const eventDescription = String(event?.description || '').trim()
+  const usesEventImage = !publicPage.bannerUrl && Boolean(eventImage)
 
   return (
     <Card className="cred-section-card">
@@ -112,15 +133,33 @@ export default function GeneralSettings({ publicPage, errors, onPublicPageChange
 
           <div className="cred-banner-studio">
             <div className="cred-banner-studio__source">
+              {usesEventImage ? (
+                <div className="cred-inherit-banner">
+                  <img src={eventImage} alt="" />
+                  <div>
+                    <strong>Usando a imagem do evento</strong>
+                    <span>É a mesma imagem do cadastro em Eventos. Se trocar lá, muda aqui também.</span>
+                  </div>
+                </div>
+              ) : null}
               <Upload
-                label="Banner do evento"
-                description="Imagem principal da página pública de credenciamento."
+                label={usesEventImage ? 'Usar outra imagem só nesta página' : 'Banner do evento'}
+                description={usesEventImage
+                  ? 'Opcional. Envie outra imagem se quiser um banner diferente do cadastro.'
+                  : eventImage
+                    ? 'Imagem própria desta página.'
+                    : 'Imagem principal da página pública. Dica: a imagem cadastrada em Eventos aparece aqui automaticamente.'}
                 value={publicPage.bannerUrl || ''}
                 onChange={(nextValue) => onPublicPageChange('bannerUrl', nextValue)}
                 accept="image/png,image/jpeg,image/webp,image/svg+xml"
                 helperText="Uma imagem horizontal ajuda a dar contexto ao evento."
-                buttonText="Selecionar banner"
+                buttonText={usesEventImage ? 'Selecionar outra' : 'Selecionar banner'}
               />
+              {publicPage.bannerUrl && eventImage ? (
+                <button type="button" className="cred-inherit-reset" onClick={() => onPublicPageChange('bannerUrl', '')}>
+                  Voltar a usar a imagem do cadastro do evento
+                </button>
+              ) : null}
               {errors.bannerUrl ? <span className="cred-field-error">{errors.bannerUrl}</span> : null}
             </div>
 
@@ -179,24 +218,40 @@ export default function GeneralSettings({ publicPage, errors, onPublicPageChange
         <div className="cred-card-block">
           <div className="cred-card-block__head">
             <strong>Informações do evento</strong>
-            <span>Defina o texto principal que será visto pelo participante assim que abrir o link público.</span>
+            <span>Por padrão, o nome e a descrição vêm do cadastro do evento. Data, horário e local também vêm de lá.</span>
           </div>
 
           <div className="cred-form-grid cred-form-grid--compact">
-            <Input
-              label="Título do evento"
-              value={publicPage.eventTitle || ''}
-              onChange={(event) => onPublicPageChange('eventTitle', event.target.value)}
-              placeholder="Ex.: Summit de Credenciamento 2026"
-            />
+            <div className="cred-inherit-field">
+              <Input
+                label="Título do evento"
+                value={publicPage.eventTitle || ''}
+                onChange={(changeEvent) => onPublicPageChange('eventTitle', changeEvent.target.value)}
+                placeholder={eventName || 'Ex.: Summit de Credenciamento 2026'}
+              />
+              <InheritNote
+                inherited={!publicPage.eventTitle}
+                hasSource={Boolean(eventName)}
+                sourceLabel="o nome"
+                onReset={() => onPublicPageChange('eventTitle', '')}
+              />
+            </div>
 
-            <Textarea
-              label="Descrição do evento"
-              value={publicPage.eventDescription || ''}
-              onChange={(event) => onPublicPageChange('eventDescription', event.target.value)}
-              rows={4}
-              placeholder="Descreva em poucas linhas o que o participante vai encontrar."
-            />
+            <div className="cred-inherit-field">
+              <Textarea
+                label="Descrição do evento"
+                value={publicPage.eventDescription || ''}
+                onChange={(changeEvent) => onPublicPageChange('eventDescription', changeEvent.target.value)}
+                rows={4}
+                placeholder={eventDescription || 'Descreva em poucas linhas o que o participante vai encontrar.'}
+              />
+              <InheritNote
+                inherited={!publicPage.eventDescription}
+                hasSource={Boolean(eventDescription)}
+                sourceLabel="a descrição"
+                onReset={() => onPublicPageChange('eventDescription', '')}
+              />
+            </div>
 
             <Input
               label="Texto do botão principal"

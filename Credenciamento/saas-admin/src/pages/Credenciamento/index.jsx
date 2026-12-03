@@ -20,6 +20,12 @@ const DEFAULT_PRIMARY = '#1e6fff'
 const DEFAULT_SECONDARY = '#f59e0b'
 const DEFAULT_ACCENT = '#0ea5e9'
 const DEFAULT_MENU = '#0f172a'
+// Textos de exemplo que versoes antigas gravavam; tratados como "em branco"
+// para a pagina usar o nome e a descricao do cadastro do evento.
+const LEGACY_DEFAULT_TEXTS = [
+  'Nome do evento',
+  'Descreva aqui a experiencia de inscricao, a proposta do evento e os beneficios para o participante.'
+]
 const DEFAULT_PROMOTIONAL_WIDTH = 260
 const DEFAULT_PROMOTIONAL_HEIGHT = 450
 const ALLOWED_PROMOTIONAL_WIDTHS = [180, 220, 260, 300, 340, 380]
@@ -145,8 +151,9 @@ function createDefaultSettings(companyName = 'Empresa Teste', primarySeed = DEFA
         backgroundImageUrl: '',
         backgroundGradientFrom: '#edf3ff',
         backgroundGradientTo: '#e5edf9',
-        eventTitle: 'Nome do evento',
-        eventDescription: 'Descreva aqui a experiencia de inscricao, a proposta do evento e os beneficios para o participante.',
+        // Em branco = usa o nome e a descricao do cadastro do evento
+        eventTitle: '',
+        eventDescription: '',
         ctaLabel: 'Quero me inscrever',
         formTitle: 'Complete seus dados',
         formDescription: 'Use o formulario para registrar o participante com o nivel de detalhamento desejado.',
@@ -243,6 +250,8 @@ function normalizeSettings(rawSettings, tenant, primarySeed = DEFAULT_PRIMARY) {
         ...defaults.customSettings.publicPage,
         ...(customSettings.publicPage || {}),
         publicPageLayout: customSettings.publicPage?.publicPageLayout || customSettings.publicPage?.heroLayout || 'classic',
+        eventTitle: LEGACY_DEFAULT_TEXTS.includes(customSettings.publicPage?.eventTitle) ? '' : (customSettings.publicPage?.eventTitle || ''),
+        eventDescription: LEGACY_DEFAULT_TEXTS.includes(customSettings.publicPage?.eventDescription) ? '' : (customSettings.publicPage?.eventDescription || ''),
         sponsors: {
           ...defaults.customSettings.publicPage.sponsors,
           ...(customSettings.publicPage?.sponsors || {})
@@ -812,6 +821,7 @@ export default function CredenciamentoPage({ route, activeKey, navigateTo, onLog
               <div className="cred-editor-stage">
                 {activeSection === 'page' ? (
                   <GeneralSettings
+                    event={selectedEvent}
                     publicPage={publicPage}
                     errors={errors}
                     onPublicPageChange={handlePublicPageChange}

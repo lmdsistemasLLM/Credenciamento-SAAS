@@ -138,6 +138,18 @@ function resolveEventSettings(tenant, event) {
   }
 }
 
+// Textos de exemplo que o painel antigo gravava. Contam como "em branco",
+// e a pagina usa o nome e a descricao do cadastro do evento.
+const LEGACY_DEFAULT_TEXTS = new Set([
+  'Nome do evento',
+  'Descreva aqui a experiencia de inscricao, a proposta do evento e os beneficios para o participante.'
+])
+
+function ownText(value) {
+  const text = String(value || '').trim()
+  return LEGACY_DEFAULT_TEXTS.has(text) ? '' : text
+}
+
 function resolvePageContent(settings, event) {
   const base = settings?.customSettings?.publicPage || {}
   const promotional = resolvePromotionalContent(settings, event, base)
@@ -151,8 +163,8 @@ function resolvePageContent(settings, event) {
     backgroundImageUrl: sanitizeAssetUrl(base.backgroundImageUrl || ''),
     backgroundGradientFrom: base.backgroundGradientFrom || '#edf3ff',
     backgroundGradientTo: base.backgroundGradientTo || '#e5edf9',
-    eventTitle: base.eventTitle || event?.name || '',
-    eventDescription: base.eventDescription || event?.description || '',
+    eventTitle: ownText(base.eventTitle) || event?.name || '',
+    eventDescription: ownText(base.eventDescription) || event?.description || '',
     ctaLabel: base.ctaLabel || 'Quero me inscrever',
     formTitle: base.formTitle || 'Complete seus dados',
     formDescription: base.formDescription || 'Use o formulario para registrar o participante.',
