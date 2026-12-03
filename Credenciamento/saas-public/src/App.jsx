@@ -2,6 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
 import { useRef } from 'react'
 import './App.css'
+import '../../shared/publicPage/publicLayout.css'
+import {
+  BrandBar,
+  EventCover,
+  EventDetails,
+  EventIntro,
+  UpcomingEvents
+} from '../../shared/publicPage/publicLayout'
+import { formatFriendlyRange, formatShortLocation } from '../../shared/publicPage/publicFormat'
 import { buildApiUrl } from './api'
 import { sanitizeAssetUrl } from './assetUrl'
 import { resolveRequestedEventId } from './tenantLoader?v=20260728-bootstrap2'
@@ -142,6 +151,8 @@ function resolveEventSettings(tenant, event) {
 // e a pagina usa o nome e a descricao do cadastro do evento.
 const LEGACY_DEFAULT_TEXTS = new Set([
   'Nome do evento',
+  'Use o formulario para registrar o participante com o nivel de detalhamento desejado.',
+  'Use o formulario para concluir a inscricao do participante.',
   'Descreva aqui a experiencia de inscricao, a proposta do evento e os beneficios para o participante.'
 ])
 
@@ -167,7 +178,7 @@ function resolvePageContent(settings, event) {
     eventDescription: ownText(base.eventDescription) || event?.description || '',
     ctaLabel: base.ctaLabel || 'Quero me inscrever',
     formTitle: base.formTitle || 'Complete seus dados',
-    formDescription: base.formDescription || 'Use o formulario para registrar o participante.',
+    formDescription: ownText(base.formDescription) || 'Preencha seus dados para garantir sua inscrição.',
     bannerPositionX: normalizeBannerPosition(base.bannerPositionX, 'x'),
     bannerPositionY: normalizeBannerPosition(base.bannerPositionY, 'y'),
     bannerImageFit: normalizeBannerFit(base.bannerImageFit || base.bannerFit || base.imageFit),
@@ -487,7 +498,7 @@ function resolveCancelledMessage(event) {
 function getEventStatusLabel(status) {
   switch (status) {
     case 'active':
-      return 'Ativo'
+      return 'Inscrições abertas'
     case 'cancelled':
       return 'Cancelado'
     case 'closed':
@@ -495,22 +506,7 @@ function getEventStatusLabel(status) {
     case 'draft':
       return 'Rascunho'
     default:
-      return 'Disponivel'
-  }
-}
-
-function getEventStatusTone(status) {
-  switch (status) {
-    case 'active':
-      return 'success'
-    case 'cancelled':
-      return 'danger'
-    case 'closed':
-      return 'neutral'
-    case 'draft':
-      return 'warning'
-    default:
-      return 'neutral'
+      return 'Disponível'
   }
 }
 
@@ -556,18 +552,6 @@ function sortEventsForPublicList(events) {
 
     return String(left?.name || '').localeCompare(String(right?.name || ''), 'pt-BR')
   })
-}
-
-function buildEventListDescription(event) {
-  if (event?.description) {
-    return event.description
-  }
-
-  if (event?.status === 'cancelled') {
-    return 'Evento indisponivel para inscricoes por cancelamento.'
-  }
-
-  return 'Evento publicado para credenciamento.'
 }
 
 function resolveCompanyContact(tenant, event = null) {
@@ -818,8 +802,8 @@ function buildHeroInformationSections(tenant, event, locale, organizationName) {
       ? event.contactJson
       : {}
   const schedule = [
-    { label: 'Inicio', value: event?.startsAt },
-    { label: 'Ate', value: event?.endsAt }
+    { label: 'Início', value: event?.startsAt },
+    { label: 'Até', value: event?.endsAt }
   ]
     .filter((entry) => entry.value && !Number.isNaN(new Date(entry.value).getTime()))
     .map((entry) => ({ ...entry, value: formatEventDate(entry.value, locale) }))
@@ -831,7 +815,7 @@ function buildHeroInformationSections(tenant, event, locale, organizationName) {
     .map((value) => ({ value }))
 
   return [
-    schedule.length ? { key: 'schedule', icon: 'calendar', label: 'Data e horario', values: schedule } : null,
+    schedule.length ? { key: 'schedule', icon: 'calendar', label: 'Data e horário', values: schedule } : null,
     address.length
       ? {
           key: 'location',
@@ -840,8 +824,8 @@ function buildHeroInformationSections(tenant, event, locale, organizationName) {
           values: address
         }
       : null,
-    organization.length ? { key: 'organization', icon: 'organization', label: 'Organizacao', values: organization } : null,
-    contacts.length ? { key: 'contact', icon: 'contact', label: 'Contato da organizacao', values: contacts } : null
+    organization.length ? { key: 'organization', icon: 'organization', label: 'Organização', values: organization } : null,
+    contacts.length ? { key: 'contact', icon: 'contact', label: 'Contato da organização', values: contacts } : null
   ].filter(Boolean)
 }
 
@@ -1649,206 +1633,6 @@ function PublicFormStepper({ steps, activeIndex, onChange }) {
   )
 }
 
-function PublicStatusBadge({ status }) {
-  return (
-    <span className={`public-status-badge public-status-badge--${getEventStatusTone(status)}`}>
-      {getEventStatusLabel(status)}
-    </span>
-  )
-}
-
-function PublicHeroInfoIcon({ type }) {
-  const paths = {
-    calendar: (
-      <>
-        <path d="M7 3v3M17 3v3M4 9h16" />
-        <rect x="4" y="5" width="16" height="16" rx="3" />
-        <path d="M8 13h3M13 13h3M8 17h3M13 17h3" />
-      </>
-    ),
-    location: (
-      <>
-        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
-        <circle cx="12" cy="10" r="2.5" />
-      </>
-    ),
-    contact: (
-      <>
-        <path d="M7 4h3l1.5 4-2 1.5a15 15 0 0 0 5 5l1.5-2 4 1.5v3a3 3 0 0 1-3 3A13 13 0 0 1 4 7a3 3 0 0 1 3-3Z" />
-      </>
-    ),
-    organization: (
-      <>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4.5 21a7.5 7.5 0 0 1 15 0M19 8.5h2M20 7.5v2" />
-      </>
-    )
-  }
-
-  return (
-    <svg className="public-event-info__icon" viewBox="0 0 24 24" aria-hidden="true">
-      {paths[type] || paths.calendar}
-    </svg>
-  )
-}
-
-function EventBanner({ content, title }) {
-  const hasImage = Boolean(content.bannerUrl)
-  const className = [
-    'public-hero-banner',
-    content.bannerImageFit === 'contain' ? 'public-hero-banner--contain' : 'public-hero-banner--cover',
-    hasImage ? 'has-image' : 'is-fallback'
-  ].join(' ')
-  const style = {
-    '--public-banner-background': content.bannerBackgroundColor || '#071d4d',
-    ...(content.bannerHeight ? { '--public-banner-height': `${content.bannerHeight}px` } : {})
-  }
-
-  return (
-    <div className="public-hero-banner-wrapper">
-      <section className={className} style={style} aria-label={title || undefined}>
-        {hasImage ? (
-          <img
-            className="public-hero-banner__image"
-            src={content.bannerUrl}
-            alt={title || ''}
-            style={{ objectPosition: `${content.bannerPositionX || 'center'} ${content.bannerPositionY || 'center'}` }}
-          />
-        ) : null}
-      </section>
-    </div>
-  )
-}
-
-function EventInfoPanel({ sections }) {
-  if (!sections.length) return null
-
-  return (
-    <aside className="public-event-info" aria-label="Informacoes do evento">
-      {sections.map((section) => (
-        <div className="public-event-info__section" key={section.key}>
-          <PublicHeroInfoIcon type={section.icon} />
-          <div className="public-event-info__content">
-            <span>{section.label}</span>
-            {section.values.map((entry, index) => (
-              <div className="public-event-info__value" key={`${section.key}-${index}-${entry.value}`}>
-                {entry.label ? <small>{entry.label}</small> : null}
-                <strong>{entry.value}</strong>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-    </aside>
-  )
-}
-
-function EventHeader({
-  status,
-  logoUrl,
-  organizationName,
-  organizationTagline,
-  title,
-  description,
-  ctaLabel,
-  ctaHref,
-  showCta
-}) {
-  const hasOrganization = Boolean(logoUrl || organizationName || organizationTagline)
-  const hasContent = Boolean(status || hasOrganization || title || description || (showCta && ctaLabel))
-
-  if (!hasContent) return null
-
-  return (
-    <section className="public-event-introduction public-event-header">
-      <div className="public-event-introduction__copy public-event-header__content">
-        {status ? <PublicStatusBadge status={status} /> : null}
-
-        {hasOrganization ? (
-          <div className={`public-event-header__organization ${logoUrl ? 'has-logo' : 'has-no-logo'}`}>
-            {logoUrl ? <img src={logoUrl} alt={organizationName || ''} /> : null}
-            {organizationName || organizationTagline ? (
-              <div>
-                {organizationName ? <strong>{organizationName}</strong> : null}
-                {organizationTagline ? <span>{organizationTagline}</span> : null}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-
-        {title ? <h1>{title}</h1> : null}
-        {description ? <p>{description}</p> : null}
-      </div>
-
-      {showCta && ctaLabel ? (
-        <a href={ctaHref} className="public-card__cta">
-          {ctaLabel}
-        </a>
-      ) : null}
-    </section>
-  )
-}
-
-function HeroContent({ header, information }) {
-  if (!header && !information) return null
-
-  return (
-    <div
-      className={[
-        'public-hero-content',
-        header ? 'has-header' : 'has-no-header',
-        information ? 'has-information' : 'has-no-information'
-      ].join(' ')}
-    >
-      {header}
-      {information}
-    </div>
-  )
-}
-
-function PublicPageLayout({ layout, banner, header, information, children }) {
-  const className = [
-    'public-card__body',
-    `public-card__body--${layout}`,
-    header ? 'has-hero-introduction' : 'has-no-hero-introduction',
-    information ? 'has-hero-information' : 'has-no-hero-information'
-  ].join(' ')
-
-  if (layout === 'full-banner') {
-    return (
-      <div className={className}>
-        {header}
-        <div className="public-layout-main public-layout-main--full-banner">
-          {banner}
-          {children}
-        </div>
-        {information}
-      </div>
-    )
-  }
-
-  if (layout === 'corporate') {
-    return (
-      <div className={className}>
-        {header}
-        <div className="public-layout-main public-layout-main--corporate">
-          {children}
-          {banner}
-        </div>
-        {information}
-      </div>
-    )
-  }
-
-  return (
-    <div className={className}>
-      {banner}
-      <HeroContent header={header} information={information} />
-      {children}
-    </div>
-  )
-}
-
 function PublicCancelledSummary({ tenant, event, locale, className = '' }) {
   const detailItems = buildCancelledDetails(tenant, event, locale)
 
@@ -2066,59 +1850,6 @@ function PublicPromotionalSidebar({ promotional }) {
 }
 
 
-function PublicUpcomingEventsSection({ events = [], selectedEventId, onSelect, locale }) {
-  if (events.length <= 1) {
-    return null
-  }
-
-  return (
-    <section className="public-events-showcase">
-      <div className="public-events-showcase__head">
-        <div>
-          <span className="public-panel__kicker">Proximos eventos</span>
-          <h2>Proximos eventos disponiveis</h2>
-        </div>
-        <p>Escolha outro evento para atualizar o banner, o formulario e toda a experiencia publica sem recarregar a pagina.</p>
-      </div>
-
-      <div className="public-events-showcase__grid">
-        {events.map((event) => {
-          const isActive = event.id === selectedEventId
-          const actionLabel = isActive
-            ? 'Evento atual'
-            : event.status === 'cancelled'
-              ? 'Ver comunicado'
-              : 'Inscrever'
-
-          return (
-            <button
-              key={event.id}
-              type="button"
-              className={`public-event-card ${isActive ? 'is-active' : ''}`}
-              onClick={() => onSelect(event.id)}
-            >
-              <div className="public-event-card__topline">
-                <strong>{event.name}</strong>
-                <PublicStatusBadge status={event.status} />
-              </div>
-
-              <span className="public-event-card__date">
-                {formatEventRange(event, locale)}
-              </span>
-
-              <p>{buildEventListDescription(event)}</p>
-
-              <span className="public-event-card__action">
-                {actionLabel}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-    </section>
-  )
-}
-
 export default function App({ initialData }) {
   const tenant = initialData?.tenant || null
   const events = useMemo(
@@ -2174,8 +1905,8 @@ export default function App({ initialData }) {
   const currentStep = showStepper ? steps[stepIndex] || null : null
   const heroTitle = pageContent.eventTitle || selectedEvent?.name || ''
   const heroDescription = pageContent.eventDescription || selectedEvent?.description || ''
-  const formLeadDescription = pageContent.formDescription || 'Use o formulario para registrar o participante.'
-  const footerCopy = footerText || 'Rodape institucional da pagina publica de credenciamento.'
+  const formLeadDescription = pageContent.formDescription || 'Preencha seus dados para garantir sua inscrição.'
+  const footerCopy = footerText || `${companyName} · Inscrições online`
   const promotional = pageContent.promotional || { displayType: 'none', ads: [], sponsors: [] }
   const hasPromotionalAds = hasVisiblePromotionalAds(promotional)
   const hasPromotionalSponsors = hasVisiblePromotionalSponsors(promotional)
@@ -2191,17 +1922,6 @@ export default function App({ initialData }) {
   const showRightRail = showAdRightRail || showSponsorRightRail || showSponsorOnlyRightRail
   const hasPromotionalRail = showLeftRail || showRightRail
   const isCancelledEvent = selectedEvent?.status === 'cancelled'
-  const showHeroCta = pageContent.heroLayout === 'full-banner' && Boolean(isCancelledEvent || pageContent.ctaLabel)
-  const heroCtaLabel = isCancelledEvent ? 'Ver comunicado' : pageContent.ctaLabel
-  const hasHeroIntroduction = Boolean(
-    heroTitle ||
-    heroDescription ||
-    selectedEvent?.status ||
-    logoUrl ||
-    organizationName ||
-    organizationTagline ||
-    (showHeroCta && heroCtaLabel)
-  )
   const companyContact = resolveCompanyContact(tenant, selectedEvent)
   const heroInformationSections = useMemo(
     () => buildHeroInformationSections(tenant, selectedEvent, locale, organizationName),
@@ -2401,8 +2121,178 @@ export default function App({ initialData }) {
     }
   }
 
+  const formSection = (
+    <section className="public-form-panel pp-form" id={isCancelledEvent ? 'status-evento' : 'inscricao'}>
+      {completedRegistration ? null : (
+        <div className="pp-form__head">
+          <span className="pp-kicker">{isCancelledEvent ? 'Comunicado' : 'Inscrição'}</span>
+          <h2>{isCancelledEvent ? 'Evento cancelado' : (pageContent.formTitle || 'Complete seus dados')}</h2>
+          {isCancelledEvent ? null : <p>{formLeadDescription}</p>}
+        </div>
+      )}
+
+      {status.message ? (
+        <div className={`public-feedback public-feedback--${status.type || 'info'}`}>
+          {status.message}
+        </div>
+      ) : null}
+
+      {!isCancelledEvent && !activeForm.id && activeForm.items.length ? (
+        <div className="public-feedback public-feedback--warning">
+          Este evento ainda nao esta pronto para receber inscricoes, mas a identidade visual ja foi sincronizada.
+        </div>
+      ) : null}
+
+      {isCancelledEvent ? (
+        <>
+          <div className="public-feedback public-feedback--error">
+            As inscricoes para este evento estao bloqueadas por cancelamento.
+          </div>
+          <PublicCancelledSummary
+            tenant={tenant}
+            event={selectedEvent}
+            locale={locale}
+            className="public-cancelled-summary--inline"
+          />
+        </>
+      ) : completedRegistration ? (
+        <PublicRegistrationSuccess
+          companyName={companyName}
+          companyContact={companyContact}
+          event={selectedEvent}
+          eventName={completedRegistration.eventName || selectedEvent?.name || pageContent.eventTitle}
+          participantName={completedRegistration.participantName}
+          registration={completedRegistration}
+          secureCode={completedRegistration.secureCode}
+          checkinToken={completedRegistration.checkinToken}
+          documentMissingWarning={completedRegistration.documentMissingWarning}
+          onNewRegistration={handleStartNewRegistration}
+        />
+      ) : !hasConfiguredFields ? (
+        <div className="public-empty-state">
+          <strong>O formulario deste evento ainda nao foi configurado.</strong>
+          <p>Assim que os campos forem publicados, eles aparecerao aqui automaticamente para o participante.</p>
+        </div>
+      ) : (
+        <form className="public-form" onSubmit={handleSubmit}>
+          {showStepper ? (
+            <PublicFormStepper steps={steps} activeIndex={stepIndex} onChange={setStepIndex} />
+          ) : null}
+
+          {showStepper ? (
+            <div className="public-form__stage">
+              <span>Etapa atual</span>
+              <strong>{currentStep?.title || `Etapa ${stepIndex + 1}`}</strong>
+              {currentStep?.description ? <p>{currentStep.description}</p> : null}
+            </div>
+          ) : null}
+
+          <div className="public-form__grid">
+            {activeItems.map((item) => {
+              if (isStructuralField(item.type)) {
+                if (item.type === 'separator') {
+                  return <div key={item.id} className="public-form__separator" />
+                }
+
+                if (item.type === 'title') {
+                  return (
+                    <div key={item.id} className="public-form__section public-form__section--title">
+                      <strong>{item.content || item.title}</strong>
+                    </div>
+                  )
+                }
+
+                if (item.type === 'subtitle') {
+                  return <p key={item.id} className="public-form__subtitle">{item.content || item.title}</p>
+                }
+
+                return (
+                  <div key={item.id} className="public-form__section">
+                    <strong>{item.content || item.title}</strong>
+                    {item.subtitle ? <span>{item.subtitle}</span> : null}
+                  </div>
+                )
+              }
+
+              return (
+                <PublicField
+                  key={item.id}
+                  item={item}
+                  value={formData[item.name]}
+                  error={errors[item.name]}
+                  onChange={handleFieldChange}
+                />
+              )
+            })}
+          </div>
+
+          <div className="public-form__footer">
+            <span className="public-form__progress">
+              {showStepper ? `Etapa ${stepIndex + 1} de ${steps.length}` : 'Campos com * são obrigatórios.'}
+            </span>
+
+            <div className="public-form__actions">
+              {showStepper ? (
+                <button
+                  type="button"
+                  className="public-form__action public-form__action--ghost"
+                  onClick={() => setStepIndex((current) => Math.max(current - 1, 0))}
+                  disabled={stepIndex === 0 || submitting}
+                >
+                  Voltar
+                </button>
+              ) : null}
+
+              {showStepper && stepIndex < steps.length - 1 ? (
+                <button
+                  type="button"
+                  className="public-form__action"
+                  onClick={handleStepForward}
+                  disabled={submitting}
+                >
+                  Próximo
+                </button>
+              ) : (
+                <button type="submit" className="public-form__action" disabled={submitting}>
+                  {submitting ? 'Enviando...' : 'Enviar inscrição'}
+                </button>
+              )}
+            </div>
+          </div>
+        </form>
+      )}
+    </section>
+  )
+
+  const isActiveEvent = selectedEvent?.status === 'active'
+  const statusLabel = getEventStatusLabel(selectedEvent?.status)
+  const eventFacts = [
+    { icon: 'calendar', text: formatFriendlyRange(selectedEvent?.startsAt, selectedEvent?.endsAt, locale) },
+    { icon: selectedEvent?.eventMode === 'online' ? 'globe' : 'pin', text: formatShortLocation(selectedEvent) }
+  ]
+  const anchorHref = isCancelledEvent ? '#status-evento' : '#inscricao'
+  const brandCtaLabel = completedRegistration ? '' : isCancelledEvent ? 'Ver comunicado' : isActiveEvent ? 'Inscrever-se' : ''
+  const layout = pageContent.heroLayout
+  const intro = (
+    <EventIntro
+      status={selectedEvent?.status}
+      statusLabel={statusLabel}
+      title={heroTitle}
+      description={heroDescription}
+      facts={eventFacts}
+      ctaLabel={layout === 'classic' && !completedRegistration ? (isCancelledEvent ? 'Ver comunicado' : pageContent.ctaLabel) : ''}
+      ctaHref={anchorHref}
+    />
+  )
+  const cover = (variant) => (
+    <EventCover content={pageContent} title={heroTitle} className={`pp-cover--${variant}`}>
+      {pageContent.bannerUrl || variant === 'hero' ? null : <span className="pp-cover__title">{heroTitle}</span>}
+    </EventCover>
+  )
+  const details = <EventDetails sections={heroInformationSections} />
+
   return (
-    <div className="public-shell" style={shellStyle}>
+    <div className={`public-shell pp pp--${layout}`} style={shellStyle}>
       <div
         className={[
           'public-shell__layout',
@@ -2414,183 +2304,59 @@ export default function App({ initialData }) {
         {showAdLeftRail ? <PublicPromotionalSidebar promotional={{ ...promotional, displayType: 'ads', sponsors: [] }} /> : null}
         {showSponsorLeftRail || showSponsorOnlyLeftRail ? <PublicPromotionalSidebar promotional={{ ...promotional, displayType: 'sponsors', ads: [] }} /> : null}
 
-        <div className="public-content-stack">
-          <main className="public-card">
-            <PublicPageLayout
-              layout={pageContent.heroLayout}
-              banner={<EventBanner content={pageContent} title={heroTitle} />}
-              header={hasHeroIntroduction ? (
-                <EventHeader
-                  status={selectedEvent?.status}
-                  logoUrl={logoUrl}
-                  organizationName={organizationName}
-                  organizationTagline={organizationTagline}
-                  title={heroTitle}
-                  description={heroDescription}
-                  ctaLabel={heroCtaLabel}
-                  ctaHref={isCancelledEvent ? '#status-evento' : '#inscricao'}
-                  showCta={showHeroCta}
-                />
-              ) : null}
-              information={heroInformationSections.length ? (
-                <EventInfoPanel sections={heroInformationSections} />
-              ) : null}
-            >
+        <div className="public-content-stack pp-stack">
+          <BrandBar
+            logoUrl={logoUrl}
+            organizationName={organizationName}
+            organizationTagline={organizationTagline}
+            ctaLabel={brandCtaLabel}
+            ctaHref={anchorHref}
+          />
 
-              <section className="public-form-panel" id={isCancelledEvent ? 'status-evento' : 'inscricao'}>
-                <div className="public-form-panel__head">
-                  <span className="public-panel__kicker">Inscricao publica</span>
-                  <div className="public-form-panel__title">
-                    <h2>{pageContent.formTitle || 'Complete seus dados'}</h2>
-                    {selectedEvent?.status ? <PublicStatusBadge status={selectedEvent.status} /> : null}
-                  </div>
-                  <p>{formLeadDescription}</p>
+          <main className="pp-main">
+            {layout === 'full-banner' ? (
+              <div className="pp-split">
+                <div className="pp-split__media">{cover('tall')}</div>
+                <div className="pp-split__content">
+                  {intro}
+                  {formSection}
+                  {details}
                 </div>
-
-                {status.message ? (
-                  <div className={`public-feedback public-feedback--${status.type || 'info'}`}>
-                    {status.message}
-                  </div>
-                ) : null}
-
-                {!isCancelledEvent && !activeForm.id && activeForm.items.length ? (
-                  <div className="public-feedback public-feedback--warning">
-                    Este evento ainda nao esta pronto para receber inscricoes, mas a identidade visual ja foi sincronizada.
-                  </div>
-                ) : null}
-
-                {isCancelledEvent ? (
-                  <>
-                    <div className="public-feedback public-feedback--error">
-                      As inscricoes para este evento estao bloqueadas por cancelamento.
-                    </div>
-                    <PublicCancelledSummary
-                      tenant={tenant}
-                      event={selectedEvent}
-                      locale={locale}
-                      className="public-cancelled-summary--inline"
-                    />
-                  </>
-                ) : completedRegistration ? (
-                  <PublicRegistrationSuccess
-                    companyName={companyName}
-                    companyContact={companyContact}
-                    event={selectedEvent}
-                    eventName={completedRegistration.eventName || selectedEvent?.name || pageContent.eventTitle}
-                    participantName={completedRegistration.participantName}
-                    registration={completedRegistration}
-                    secureCode={completedRegistration.secureCode}
-                    checkinToken={completedRegistration.checkinToken}
-                    documentMissingWarning={completedRegistration.documentMissingWarning}
-                    onNewRegistration={handleStartNewRegistration}
-                  />
-                ) : !hasConfiguredFields ? (
-                  <div className="public-empty-state">
-                    <strong>O formulario deste evento ainda nao foi configurado.</strong>
-                    <p>Assim que os campos forem publicados, eles aparecerao aqui automaticamente para o participante.</p>
-                  </div>
-                ) : (
-                  <form className="public-form" onSubmit={handleSubmit}>
-                    {showStepper ? (
-                      <PublicFormStepper steps={steps} activeIndex={stepIndex} onChange={setStepIndex} />
-                    ) : null}
-
-                    {showStepper ? (
-                      <div className="public-form__stage">
-                        <span>Etapa atual</span>
-                        <strong>{currentStep?.title || `Etapa ${stepIndex + 1}`}</strong>
-                        {currentStep?.description ? <p>{currentStep.description}</p> : null}
-                      </div>
-                    ) : null}
-
-                    <div className="public-form__grid">
-                      {activeItems.map((item) => {
-                        if (isStructuralField(item.type)) {
-                          if (item.type === 'separator') {
-                            return <div key={item.id} className="public-form__separator" />
-                          }
-
-                          if (item.type === 'title') {
-                            return (
-                              <div key={item.id} className="public-form__section public-form__section--title">
-                                <strong>{item.content || item.title}</strong>
-                              </div>
-                            )
-                          }
-
-                          if (item.type === 'subtitle') {
-                            return <p key={item.id} className="public-form__subtitle">{item.content || item.title}</p>
-                          }
-
-                          return (
-                            <div key={item.id} className="public-form__section">
-                              <strong>{item.content || item.title}</strong>
-                              {item.subtitle ? <span>{item.subtitle}</span> : null}
-                            </div>
-                          )
-                        }
-
-                        return (
-                          <PublicField
-                            key={item.id}
-                            item={item}
-                            value={formData[item.name]}
-                            error={errors[item.name]}
-                            onChange={handleFieldChange}
-                          />
-                        )
-                      })}
-                    </div>
-
-                    <div className="public-form__footer">
-                      <span className="public-form__progress">
-                        {showStepper ? `Etapa ${stepIndex + 1} de ${steps.length}` : `${visibleItems.length} campos prontos para preenchimento`}
-                      </span>
-
-                      <div className="public-form__actions">
-                        {showStepper ? (
-                          <button
-                            type="button"
-                            className="public-form__action public-form__action--ghost"
-                            onClick={() => setStepIndex((current) => Math.max(current - 1, 0))}
-                            disabled={stepIndex === 0 || submitting}
-                          >
-                            Voltar
-                          </button>
-                        ) : null}
-
-                        {showStepper && stepIndex < steps.length - 1 ? (
-                          <button
-                            type="button"
-                            className="public-form__action"
-                            onClick={handleStepForward}
-                            disabled={submitting}
-                          >
-                            Proximo
-                          </button>
-                        ) : (
-                          <button type="submit" className="public-form__action" disabled={submitting}>
-                            {submitting ? 'Enviando...' : 'Enviar inscricao'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </form>
-                )}
-              </section>
-            </PublicPageLayout>
-
-            <footer className="public-card__footer">
-              <span>{footerCopy}</span>
-            </footer>
+              </div>
+            ) : layout === 'corporate' ? (
+              <div className="pp-focus">
+                <div className="pp-focus__main">
+                  {intro}
+                  {formSection}
+                </div>
+                <div className="pp-focus__side">
+                  {cover('card')}
+                  {details}
+                </div>
+              </div>
+            ) : (
+              <>
+                {cover('hero')}
+                <div className="pp-hero-card">{intro}</div>
+                <div className="pp-grid">
+                  {formSection}
+                  {details}
+                </div>
+              </>
+            )}
           </main>
 
-          <PublicUpcomingEventsSection
+          <UpcomingEvents
             events={filteredEvents}
             selectedEventId={selectedEvent?.id}
             onSelect={handleEventSelection}
             locale={locale}
+            getStatusLabel={getEventStatusLabel}
           />
+
+          <footer className="pp-footer">
+            <span>{footerCopy}</span>
+          </footer>
         </div>
 
         {showSponsorRightRail || showSponsorOnlyRightRail ? <PublicPromotionalSidebar promotional={{ ...promotional, displayType: 'sponsors', ads: [] }} /> : null}

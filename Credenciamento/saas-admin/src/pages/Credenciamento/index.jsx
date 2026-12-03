@@ -24,6 +24,8 @@ const DEFAULT_MENU = '#0f172a'
 // para a pagina usar o nome e a descricao do cadastro do evento.
 const LEGACY_DEFAULT_TEXTS = [
   'Nome do evento',
+  'Use o formulario para registrar o participante com o nivel de detalhamento desejado.',
+  'Use o formulario para concluir a inscricao do participante.',
   'Descreva aqui a experiencia de inscricao, a proposta do evento e os beneficios para o participante.'
 ]
 const DEFAULT_PROMOTIONAL_WIDTH = 260
@@ -156,7 +158,7 @@ function createDefaultSettings(companyName = 'Empresa Teste', primarySeed = DEFA
         eventDescription: '',
         ctaLabel: 'Quero me inscrever',
         formTitle: 'Complete seus dados',
-        formDescription: 'Use o formulario para registrar o participante com o nivel de detalhamento desejado.',
+        formDescription: '',
         sponsors: {
           enabled: false,
           position: 'footer',
@@ -252,6 +254,7 @@ function normalizeSettings(rawSettings, tenant, primarySeed = DEFAULT_PRIMARY) {
         publicPageLayout: customSettings.publicPage?.publicPageLayout || customSettings.publicPage?.heroLayout || 'classic',
         eventTitle: LEGACY_DEFAULT_TEXTS.includes(customSettings.publicPage?.eventTitle) ? '' : (customSettings.publicPage?.eventTitle || ''),
         eventDescription: LEGACY_DEFAULT_TEXTS.includes(customSettings.publicPage?.eventDescription) ? '' : (customSettings.publicPage?.eventDescription || ''),
+        formDescription: LEGACY_DEFAULT_TEXTS.includes(customSettings.publicPage?.formDescription) ? '' : (customSettings.publicPage?.formDescription || ''),
         sponsors: {
           ...defaults.customSettings.publicPage.sponsors,
           ...(customSettings.publicPage?.sponsors || {})
@@ -850,7 +853,7 @@ export default function CredenciamentoPage({ route, activeKey, navigateTo, onLog
                     items={formItems}
                     onChangeItems={handleFormItemsChange}
                     previewTitle={publicPage.formTitle || 'Complete seus dados'}
-                    previewDescription={publicPage.formDescription || 'Use o formulario para concluir a inscricao do participante.'}
+                    previewDescription={publicPage.formDescription || 'Preencha seus dados para garantir sua inscrição.'}
                   />
                 ) : null}
 

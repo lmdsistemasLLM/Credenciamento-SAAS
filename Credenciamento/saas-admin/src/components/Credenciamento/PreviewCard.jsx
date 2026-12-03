@@ -2,6 +2,14 @@ import React from 'react'
 import { Card } from '../ui'
 import Preview from './FormBuilder/Preview'
 import { sanitizeAssetUrl } from '../../utils/assetUrl'
+import {
+  BrandBar,
+  EventCover,
+  EventDetails,
+  EventIntro
+} from '../../../../shared/publicPage/publicLayout'
+import { formatFriendlyRange, formatShortLocation } from '../../../../shared/publicPage/publicFormat'
+import '../../../../shared/publicPage/publicLayout.css'
 
 const DEFAULT_PROMOTIONAL_WIDTH = 260
 const DEFAULT_PROMOTIONAL_HEIGHT = 450
@@ -40,13 +48,13 @@ function buildPreviewInformationSections(event, companyName) {
   const formatDate = (value) => {
     if (!value || Number.isNaN(new Date(value).getTime())) return ''
     return new Intl.DateTimeFormat('pt-BR', {
-      dateStyle: 'short',
+      dateStyle: 'medium',
       timeStyle: 'short'
     }).format(new Date(value))
   }
   const schedule = [
-    ['Inicio', formatDate(event?.startsAt)],
-    ['Ate', formatDate(event?.endsAt)]
+    ['Início', formatDate(event?.startsAt)],
+    ['Até', formatDate(event?.endsAt)]
   ].filter(([, value]) => value)
   const location = event?.eventMode === 'online'
     ? [event?.onlineUrl].filter(Boolean)
@@ -60,28 +68,14 @@ function buildPreviewInformationSections(event, companyName) {
   const contacts = [contact.phone, contact.whatsapp, contact.email]
     .map((value) => String(value || '').trim())
     .filter((value, index, values) => value && values.indexOf(value) === index)
+  const asValues = (list) => list.map((value) => ({ value }))
 
   return [
-    schedule.length ? { key: 'schedule', label: 'Data e horario', values: schedule.map(([label, value]) => `${label}: ${value}`) } : null,
-    location.length ? { key: 'location', label: event?.eventMode === 'online' ? 'Acesso ao evento' : 'Local do evento', values: location } : null,
-    organization.length ? { key: 'organization', label: 'Organizacao', values: organization } : null,
-    contacts.length ? { key: 'contact', label: 'Contato', values: contacts } : null
+    schedule.length ? { key: 'schedule', icon: 'calendar', label: 'Data e horário', values: schedule.map(([label, value]) => ({ label, value })) } : null,
+    location.length ? { key: 'location', icon: 'location', label: event?.eventMode === 'online' ? 'Acesso ao evento' : 'Local do evento', values: asValues(location) } : null,
+    organization.length ? { key: 'organization', icon: 'organization', label: 'Organização', values: asValues(organization) } : null,
+    contacts.length ? { key: 'contact', icon: 'contact', label: 'Contato da organização', values: asValues(contacts) } : null
   ].filter(Boolean)
-}
-
-function PreviewEventInfo({ sections }) {
-  if (!sections.length) return null
-
-  return (
-    <aside className="cred-public-preview__info" aria-label="Informacoes do evento">
-      {sections.map((section) => (
-        <div className="cred-public-preview__info-section" key={section.key}>
-          <span>{section.label}</span>
-          {section.values.map((value) => <strong key={`${section.key}-${value}`}>{value}</strong>)}
-        </div>
-      ))}
-    </aside>
-  )
 }
 
 function normalizeHex(value, fallback) {
@@ -417,9 +411,9 @@ export default function PreviewCard({ values, formItems, event, className = '', 
   const publicPage = values.customSettings?.publicPage || {}
   const publicPageLayout = resolvePreviewLayout(publicPage)
   const publicPageLayoutLabel = {
-    classic: 'Hero com Banner',
-    'full-banner': 'Banner Vertical',
-    corporate: 'Formulario em Destaque'
+    classic: 'Capa com banner',
+    'full-banner': 'Banner vertical',
+    corporate: 'Formulário em destaque'
   }[publicPageLayout]
   const promotional = resolvePromotionalSettings(publicPage, values.customSettings?.promotional)
   const companyName = branding.companyName || ''
@@ -446,15 +440,54 @@ export default function PreviewCard({ values, formItems, event, className = '', 
     ? { '--cred-preview-rail-width': `${promotional.sidebarWidth}px` }
     : undefined
   const informationSections = buildPreviewInformationSections(event, companyName)
+  const title = publicPage.eventTitle || event?.name || 'Título do evento'
+  const description = publicPage.eventDescription || event?.description || ''
+  const coverContent = {
+    bannerUrl,
+    bannerImageFit: bannerFit,
+    bannerPositionX,
+    bannerPositionY,
+    bannerBackgroundColor: publicPage.bannerBackgroundColor || '#0b1b3f'
+  }
+  const cover = (variant) => (
+    <EventCover content={coverContent} title={title} className={`pp-cover--${variant}`}>
+      {bannerUrl || variant === 'hero' ? null : <span className="pp-cover__title">{title}</span>}
+    </EventCover>
+  )
+  const intro = (
+    <EventIntro
+      status={event?.status}
+      statusLabel={PREVIEW_STATUS_LABELS[event?.status] || ''}
+      title={title}
+      description={description}
+      facts={[
+        { icon: 'calendar', text: formatFriendlyRange(event?.startsAt, event?.endsAt) },
+        { icon: event?.eventMode === 'online' ? 'globe' : 'pin', text: formatShortLocation(event) }
+      ]}
+      ctaLabel={publicPageLayout === 'classic' ? (publicPage.ctaLabel || 'Quero me inscrever') : ''}
+      ctaHref="#"
+    />
+  )
+  const formCard = (
+    <section className="public-form-panel pp-form">
+      <div className="pp-form__head">
+        <span className="pp-kicker">Inscrição</span>
+        <h2>{publicPage.formTitle || 'Complete seus dados'}</h2>
+        <p>{publicPage.formDescription || 'Preencha seus dados para garantir sua inscrição.'}</p>
+      </div>
+      <Preview items={formItems} title="" description="" />
+    </section>
+  )
+  const details = <EventDetails sections={informationSections} />
 
   return (
     <Card id={id} className={['cred-section-card', 'cred-preview-card', className].filter(Boolean).join(' ')}>
       <div className="cred-section-head cred-section-head--preview">
         <div>
-          <span className="cred-section-kicker">Pre-visualizacao</span>
-          <h2 className="cred-section-title">Pagina publica de credenciamento</h2>
+          <span className="cred-section-kicker">Pré-visualização</span>
+          <h2 className="cred-section-title">Página pública de inscrição</h2>
         </div>
-        <span className="cred-live-badge">Atualizacao instantanea · {publicPageLayoutLabel}</span>
+        <span className="cred-live-badge">Atualiza na hora · {publicPageLayoutLabel}</span>
       </div>
 
       <div className="cred-public-preview-frame" style={backgroundStyle}>
@@ -470,72 +503,63 @@ export default function PreviewCard({ values, formItems, event, className = '', 
           {showSponsorLeftRail ? <PromotionalSponsorsRailPreview promotional={{ ...promotional, displayType: 'sponsors', ads: [] }} /> : null}
 
           <div
-            className={`cred-public-preview cred-public-preview--${publicPageLayout}`}
+            className={`pp pp--${publicPageLayout} pp--preview`}
             style={{
-              '--cred-primary': primary,
-              '--cred-secondary': secondary,
-              '--cred-accent': accent,
-              '--cred-menu': menu,
-              '--cred-button': button
+              '--public-primary': primary,
+              '--public-secondary': secondary,
+              '--public-accent': accent,
+              '--public-menu': menu,
+              '--public-button': button
             }}
           >
-            <div
-              className={[
-                'cred-public-preview__hero',
-                bannerFit === 'contain' ? 'is-contain' : 'is-cover',
-                bannerUrl ? 'has-image' : 'is-fallback'
-              ].join(' ')}
-              style={{
-                backgroundColor: publicPage.bannerBackgroundColor || '#071d4d'
-              }}
-            >
-              {bannerUrl ? (
-                <img
-                  className="cred-public-preview__hero-image"
-                  src={bannerUrl}
-                  alt={publicPage.eventTitle || event?.name || 'Imagem do evento'}
-                  style={{
-                    objectPosition: `${bannerPositionX} ${bannerPositionY}`
-                  }}
-                />
-              ) : null}
-            </div>
-
-            <div className="cred-public-preview__intro">
-              {event?.status ? <span className="cred-public-preview__status">{PREVIEW_STATUS_LABELS[event.status] || event.status}</span> : null}
-              {logoUrl || companyName || branding.tagline ? (
-                <div className="cred-public-preview__intro-brand">
-                  {logoUrl ? <img src={logoUrl} alt={companyName} /> : null}
-                  {companyName || branding.tagline ? (
-                    <div>
-                      {companyName ? <strong>{companyName}</strong> : null}
-                      {branding.tagline ? <span>{branding.tagline}</span> : null}
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
-              <h3>{publicPage.eventTitle || event?.name || 'Titulo do evento'}</h3>
-              <p>{publicPage.eventDescription || event?.description || 'Apresente aqui a proposta do evento, a experiencia e os principais beneficios para o participante.'}</p>
-              {publicPageLayout === 'full-banner' ? (
-                <button type="button" className="cred-public-preview__cta">{publicPage.ctaLabel || 'Quero me inscrever'}</button>
-              ) : null}
-            </div>
-
-            <div className="cred-public-preview__content">
-              <Preview
-                items={formItems}
-                title={publicPage.formTitle || 'Complete seus dados'}
-                description={publicPage.formDescription || 'Preencha o formulario abaixo para concluir sua inscricao.'}
+            <div className="pp-stack">
+              <BrandBar
+                logoUrl={logoUrl}
+                organizationName={companyName}
+                organizationTagline={branding.tagline}
+                ctaLabel={event?.status === 'active' ? 'Inscrever-se' : ''}
+                ctaHref="#"
               />
+
+              <div className="pp-main">
+                {publicPageLayout === 'full-banner' ? (
+                  <div className="pp-split">
+                    <div className="pp-split__media">{cover('tall')}</div>
+                    <div className="pp-split__content">
+                      {intro}
+                      {formCard}
+                      {details}
+                    </div>
+                  </div>
+                ) : publicPageLayout === 'corporate' ? (
+                  <div className="pp-focus">
+                    <div className="pp-focus__main">
+                      {intro}
+                      {formCard}
+                    </div>
+                    <div className="pp-focus__side">
+                      {cover('card')}
+                      {details}
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {cover('hero')}
+                    <div className="pp-hero-card">{intro}</div>
+                    <div className="pp-grid">
+                      {formCard}
+                      {details}
+                    </div>
+                  </>
+                )}
+              </div>
+
+              {showSponsors ? <PromotionalSponsorsPreview sponsors={promotional.sponsors} /> : null}
+
+              <footer className="pp-footer">
+                {values.footerText || `${companyName || 'Empresa'} · Inscrições online`}
+              </footer>
             </div>
-
-            <PreviewEventInfo sections={informationSections} />
-
-            {showSponsors ? <PromotionalSponsorsPreview sponsors={promotional.sponsors} /> : null}
-
-            <footer className="cred-public-preview__footer">
-              {values.footerText || 'Rodape institucional da pagina publica de credenciamento.'}
-            </footer>
           </div>
 
           {showSponsorRightRail ? <PromotionalSponsorsRailPreview promotional={{ ...promotional, displayType: 'sponsors', ads: [] }} /> : null}

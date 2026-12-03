@@ -15,6 +15,8 @@ export default defineConfig(({ mode }) => {
       react(),
       createStartupLoggerPlugin('Admin', 5173)
     ],
+    // Arquivos em ../shared usam o React deste app
+    resolve: { dedupe: ['react', 'react-dom'] },
     server: createNetworkServerConfig(5173, apiTarget)
   }
 })
