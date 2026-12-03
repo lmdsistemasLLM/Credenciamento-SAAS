@@ -20,6 +20,7 @@ exports.login = async (req, res) => {
     email: req.validatedBody.email,
     senha: req.validatedBody.senha,
     tenant: req.tenant || null,
+    tenantSlug: req.validatedBody.tenantSlug || null,
     requestContext: req.context
   });
   setRefreshTokenCookie(res, req, result.refreshToken);

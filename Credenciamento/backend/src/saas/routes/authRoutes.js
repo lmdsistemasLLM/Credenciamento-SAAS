@@ -13,7 +13,8 @@ const {
 
 router.post(
   '/login',
-  tenantMiddleware(),
+  // Link unico: a empresa e opcional; sem ela o login descobre pelo e-mail
+  tenantMiddleware({ required: false }),
   validateRequest({ body: loginBodySchema }),
   asyncHandler(authController.login)
 );

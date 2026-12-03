@@ -25,6 +25,19 @@ class UserRepository {
     });
   }
 
+  // Login com link unico: todos os usuarios ativos com este e-mail, em qualquer empresa
+  async findActiveByEmailAnyTenant(email) {
+    return prisma.user.findMany({
+      where: {
+        email: { equals: email, mode: 'insensitive' },
+        deletedAt: null,
+        isActive: true
+      },
+      include: userInclude,
+      orderBy: { id: 'asc' }
+    });
+  }
+
   async findGlobalByEmail(email) {
     return prisma.user.findFirst({
       where: {

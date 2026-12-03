@@ -20,50 +20,109 @@ const {
   toSessionDto
 } = require('../dtos/authDto');
 
+const isUsableUser = (user) => Boolean(user && user.isActive && !user.deletedAt);
+const isUsableTenant = (tenant) => Boolean(tenant && tenant.isActive !== false && !tenant.deletedAt);
+
+const invalidCredentials = () => new AuthenticationError(
+  'Credenciais invalidas ou usuario inativo.',
+  [],
+  { code: 'INVALID_CREDENTIALS' }
+);
+
+/**
+ * Descobre qual usuario esta entrando.
+ *
+ * 1. Se a requisicao veio com empresa (link antigo com ?tenant=, subdominio ou dominio
+ *    proprio), tenta primeiro o usuario daquela empresa ou o super admin global.
+ * 2. Senao (ou se o usuario nao for daquela empresa), procura o e-mail em todas as
+ *    empresas e fica so com quem tem a senha correta:
+ *      - nenhum: credenciais invalidas;
+ *      - um: entra na empresa desse usuario;
+ *      - varios: devolve TENANT_SELECTION_REQUIRED com a lista de empresas para o
+ *        usuario escolher. A lista so aparece para quem acertou a senha.
+ *    tenantSlug (escolha feita na tela) filtra os candidatos para uma empresa.
+ */
+async function resolveLoginUser({
+  email,
+  senha,
+  tenant,
+  tenantSlug,
+  findByEmailAndTenant,
+  findGlobalByEmail,
+  findAnyTenantByEmail,
+  comparePassword: checkPassword
+}) {
+  if (tenant?.id) {
+    let scopedUser = await findByEmailAndTenant(email, tenant.id);
+    if (!scopedUser) {
+      const globalUser = await findGlobalByEmail(email);
+      if (globalUser && globalUser.role?.slug === 'super-admin') {
+        scopedUser = globalUser;
+      }
+    }
+
+    if (isUsableUser(scopedUser) && await checkPassword(senha, scopedUser.passwordHash)) {
+      return { user: scopedUser, actingTenant: tenant };
+    }
+  }
+
+  const candidates = (await findAnyTenantByEmail(email)).filter((candidate) => (
+    isUsableUser(candidate) && (candidate.tenantId === null || isUsableTenant(candidate.tenant))
+  ));
+
+  const matches = [];
+  for (const candidate of candidates) {
+    if (await checkPassword(senha, candidate.passwordHash)) {
+      matches.push(candidate);
+    }
+  }
+
+  if (!matches.length) {
+    throw invalidCredentials();
+  }
+
+  // Super admin global entra sem empresa (ou na empresa do link)
+  const globalMatch = matches.find((candidate) => candidate.tenantId === null);
+  if (globalMatch) {
+    return { user: globalMatch, actingTenant: tenant?.id ? tenant : null };
+  }
+
+  const normalizedSlug = String(tenantSlug || '').trim().toLowerCase();
+  const scopedMatches = normalizedSlug
+    ? matches.filter((candidate) => candidate.tenant?.slug === normalizedSlug)
+    : matches;
+
+  if (scopedMatches.length === 1) {
+    return { user: scopedMatches[0], actingTenant: scopedMatches[0].tenant };
+  }
+
+  if (!scopedMatches.length) {
+    throw invalidCredentials();
+  }
+
+  throw new AuthenticationError(
+    'Este e-mail tem acesso a mais de uma empresa. Escolha a empresa para entrar.',
+    scopedMatches.map((candidate) => ({
+      slug: candidate.tenant.slug,
+      name: candidate.tenant.name
+    })),
+    { code: 'TENANT_SELECTION_REQUIRED', statusCode: 409 }
+  );
+}
+
 class AuthService {
-  async login({ email, senha, tenant, requestContext }) {
-    let user = null;
+  async login({ email, senha, tenant, tenantSlug, requestContext }) {
+    const { user, actingTenant } = await resolveLoginUser({
+      email,
+      senha,
+      tenant,
+      tenantSlug,
+      findByEmailAndTenant: (value, tenantId) => userRepository.findByEmailAndTenant(value, tenantId),
+      findGlobalByEmail: (value) => userRepository.findGlobalByEmail(value),
+      findAnyTenantByEmail: (value) => userRepository.findActiveByEmailAnyTenant(value),
+      comparePassword
+    });
 
-    if (tenant?.id) {
-      user = await userRepository.findByEmailAndTenant(email, tenant.id);
-    }
-
-    if (!user) {
-      user = await userRepository.findGlobalByEmail(email);
-    }
-
-    if (!user || !user.isActive || user.deletedAt) {
-      throw new AuthenticationError(
-        'Credenciais invalidas ou usuario inativo.',
-        [],
-        { code: 'INVALID_CREDENTIALS' }
-      );
-    }
-
-    if (
-      tenant?.id
-      && user.tenantId
-      && user.tenantId !== tenant.id
-      && user.role.slug !== 'super-admin'
-    ) {
-      throw new AuthenticationError(
-        'Credenciais invalidas para o tenant informado.',
-        [],
-        { code: 'INVALID_TENANT_CREDENTIALS' }
-      );
-    }
-
-    const senhaValida = await comparePassword(senha, user.passwordHash);
-
-    if (!senhaValida) {
-      throw new AuthenticationError(
-        'Credenciais invalidas.',
-        [],
-        { code: 'INVALID_CREDENTIALS' }
-      );
-    }
-
-    const actingTenant = tenant || user.tenant || null;
     const refreshToken = generateRefreshToken();
     const refreshTokenHash = hashRefreshToken(refreshToken);
     const expiresAt = getRefreshTokenExpiresAt();
@@ -296,3 +355,4 @@ class AuthService {
 }
 
 module.exports = new AuthService();
+module.exports.resolveLoginUser = resolveLoginUser;

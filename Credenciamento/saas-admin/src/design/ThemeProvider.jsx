@@ -4,7 +4,7 @@ import { buildApiUrl } from '../services/apiUrl'
 import { resolveTenant } from '../../../shared/tenant/resolveTenant'
 
 const ThemeContext = createContext(null)
-const DEFAULT_COMPANY_NAME = 'Empresa Teste'
+const DEFAULT_COMPANY_NAME = 'Credenciamento'
 
 const DEFAULT_THEME = {
   primary: '#1e6fff',
@@ -61,14 +61,20 @@ export default function ThemeProvider({ children }) {
   const [tenant, setTenant] = useState(null)
   const [theme, setTheme] = useState(DEFAULT_THEME)
   const [tenantResolution] = useState(() => resolveTenantSlugCandidate())
+  // Com o login unico a empresa so e conhecida depois de entrar: selectTenant troca a marca
+  const [activeTenantSlug, setActiveTenantSlug] = useState(() => tenantResolution.slug)
 
   useEffect(() => {
     let mounted = true
 
     async function loadTenant() {
       try {
-        const tenantSlug = tenantResolution.slug
-        if (!tenantSlug) return
+        const tenantSlug = activeTenantSlug
+        if (!tenantSlug) {
+          setTenant(null)
+          setTheme(DEFAULT_THEME)
+          return
+        }
 
         const res = await fetch(buildApiUrl(`/api/v1/public/init?tenant=${encodeURIComponent(tenantSlug)}`))
         if (!res.ok) throw new Error('no tenant')
@@ -86,7 +92,7 @@ export default function ThemeProvider({ children }) {
     return () => {
       mounted = false
     }
-  }, [tenantResolution.slug])
+  }, [activeTenantSlug])
 
   useEffect(() => {
     const root = document.documentElement
@@ -156,13 +162,19 @@ export default function ThemeProvider({ children }) {
     })
   }
 
+  function selectTenant(nextTenant) {
+    const slug = typeof nextTenant === 'string' ? nextTenant : nextTenant?.slug
+    setActiveTenantSlug(slug || '')
+  }
+
   const value = {
     tenant,
-    tenantSlug: tenant?.slug || tenantResolution.slug,
+    tenantSlug: tenant?.slug || activeTenantSlug,
     tenantResolution,
     tenantError: tenantResolution.error || '',
     theme,
-    updateTenantSettings
+    updateTenantSettings,
+    selectTenant
   }
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
