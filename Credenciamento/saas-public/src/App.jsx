@@ -2352,6 +2352,7 @@ export default function App({ initialData }) {
             onSelect={handleEventSelection}
             locale={locale}
             getStatusLabel={getEventStatusLabel}
+            getBanner={(event) => resolvePageContent(resolveEventSettings(tenant, event), event).bannerUrl}
           />
 
           <footer className="pp-footer">

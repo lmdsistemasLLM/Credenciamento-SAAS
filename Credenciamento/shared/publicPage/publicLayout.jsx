@@ -156,7 +156,7 @@ export function EventDetails({ sections, title = 'Sobre o evento' }) {
   )
 }
 
-export function UpcomingEvents({ events = [], selectedEventId, onSelect, locale, getStatusLabel }) {
+export function UpcomingEvents({ events = [], selectedEventId, onSelect, locale, getStatusLabel, getBanner }) {
   const others = events.filter((event) => event.id !== selectedEventId)
   if (!others.length) return null
 
@@ -174,8 +174,16 @@ export function UpcomingEvents({ events = [], selectedEventId, onSelect, locale,
 
           return (
             <button key={event.id} type="button" className="pp-event-card" onClick={() => onSelect(event.id)}>
-              <span className="pp-event-card__date" aria-hidden="true">
-                {block ? <><strong>{block.day}</strong><small>{block.month}</small></> : <PublicIcon name="calendar" />}
+              <span className="pp-event-card__media">
+                {getBanner && getBanner(event) ? (
+                  <img src={getBanner(event)} alt="" loading="lazy" />
+                ) : null}
+                {block ? (
+                  <span className="pp-event-card__date" aria-hidden="true">
+                    <strong>{block.day}</strong>
+                    <small>{block.month}</small>
+                  </span>
+                ) : null}
               </span>
               <span className="pp-event-card__body">
                 <strong>{event.name}</strong>
