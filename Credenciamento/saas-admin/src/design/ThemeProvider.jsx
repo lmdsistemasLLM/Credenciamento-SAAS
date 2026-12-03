@@ -101,9 +101,8 @@ export default function ThemeProvider({ children }) {
     try {
       root.style.setProperty('--primary', theme.primary)
       root.style.setProperty('--primary-600', theme.primaryStrong)
-      root.style.setProperty('--surface', theme.surface)
-      root.style.setProperty('--text', theme.text)
-      root.style.setProperty('--muted', theme.muted)
+      // Fundo, texto e bordas vem do modo escuro/claro (design/system.css); a empresa so
+      // define a cor de destaque
       root.style.setProperty('--background-gradient', theme.backgroundGradient)
     } catch {
       // noop

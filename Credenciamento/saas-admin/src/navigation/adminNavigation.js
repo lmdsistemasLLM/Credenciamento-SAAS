@@ -13,7 +13,10 @@ export const ADMIN_NAVIGATION = [
     title: 'Dashboard',
     breadcrumb: ['Painel', 'Dashboard'],
     component: DashboardPage,
-    icon: 'dashboard'
+    icon: 'dashboard',
+    keywords: 'inicio resumo indicadores',
+    // Tela ja adaptada ao redesenho (aceita modo escuro)
+    darkReady: true
   },
   {
     key: 'eventos',
@@ -21,7 +24,8 @@ export const ADMIN_NAVIGATION = [
     title: 'Eventos',
     breadcrumb: ['Painel', 'Eventos'],
     component: EventsPage,
-    icon: 'events'
+    icon: 'events',
+    keywords: 'evento agenda criar'
   },
   {
     key: 'credenciamento',
@@ -29,7 +33,8 @@ export const ADMIN_NAVIGATION = [
     title: 'Credenciamento',
     breadcrumb: ['Painel', 'Credenciamento'],
     component: CredenciamentoPage,
-    icon: 'credentialing'
+    icon: 'credentialing',
+    keywords: 'formulario pagina publica inscricao visual'
   },
   {
     key: 'totem',
@@ -38,35 +43,39 @@ export const ADMIN_NAVIGATION = [
     breadcrumb: ['Painel', 'Totem'],
     component: TotemPage,
     icon: 'totem',
+    keywords: 'etiqueta impressora checkin',
     requiredPermissions: ['configuracao.editar']
   },
   {
     key: 'imports',
     path: '/importacao',
-    title: 'Importacao',
-    breadcrumb: ['Painel', 'Importacao'],
+    title: 'Importação',
+    breadcrumb: ['Painel', 'Importação'],
     component: ImportsPage,
     icon: 'imports',
+    keywords: 'excel planilha importar',
     section: 'management',
     requiredPermissions: ['credenciamento.importacao.visualizar']
   },
   {
     key: 'reports',
     path: '/relatorios',
-    title: 'Relatorios',
-    breadcrumb: ['Painel', 'Relatorios'],
+    title: 'Relatórios',
+    breadcrumb: ['Painel', 'Relatórios'],
     component: ReportsPage,
     icon: 'reports',
+    keywords: 'exportar csv inscritos',
     section: 'management',
     requiredPermissions: ['inscricao.visualizar']
   },
   {
     key: 'settings',
     path: '/configuracoes',
-    title: 'Configuracoes',
-    breadcrumb: ['Painel', 'Configuracoes'],
+    title: 'Configurações',
+    breadcrumb: ['Painel', 'Configurações'],
     component: SettingsPage,
     icon: 'settings',
+    keywords: 'empresa dominio marca',
     section: 'management',
     requiredPermissions: ['configuracao.visualizar']
   }

@@ -1,7 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
+import { useColorMode } from '../design/colorMode'
+import { ADMIN_NAVIGATION } from '../navigation/adminNavigation'
 import '../design/system.css'
+
+const COLLAPSED_KEY = 'ADMIN_SIDEBAR_COLLAPSED'
+
+function readCollapsed() {
+  try {
+    return window.localStorage.getItem(COLLAPSED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 export default function Layout({
   children,
@@ -12,13 +24,28 @@ export default function Layout({
   onLogout,
   hideTopbarPageMeta = false
 }){
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(readCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const overlayRef = useRef(null)
+  const [colorMode, toggleColorMode] = useColorMode()
+
+  // Enquanto o redesenho avanca, so as telas ja adaptadas usam o modo escuro;
+  // as demais continuam no modo claro para nao ficarem com cores misturadas.
+  const darkReady = Boolean(ADMIN_NAVIGATION.find((item) => item.key === activeKey)?.darkReady)
+  const appliedMode = colorMode === 'dark' && darkReady ? 'dark' : 'light'
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', appliedMode)
+  }, [appliedMode])
 
   function toggleSidebar(){
     if (window.innerWidth <= 640){ setMobileOpen(o=>!o) }
-    else setCollapsed(c=>!c)
+    else {
+      setCollapsed((current) => {
+        const next = !current
+        try { window.localStorage.setItem(COLLAPSED_KEY, next ? '1' : '0') } catch { /* noop */ }
+        return next
+      })
+    }
   }
 
   useEffect(()=>{
@@ -34,10 +61,27 @@ export default function Layout({
 
   return (
     <div className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''}`}>
-      <Sidebar collapsed={collapsed} open={mobileOpen} activeKey={activeKey} onNavigate={handleNavigate} />
-      <div className={`sidebar-overlay ${mobileOpen? 'open':''}`} ref={overlayRef} onClick={()=>setMobileOpen(false)} />
+      <Sidebar
+        collapsed={collapsed}
+        open={mobileOpen}
+        activeKey={activeKey}
+        onNavigate={handleNavigate}
+        onLogout={onLogout}
+        onToggleCollapse={toggleSidebar}
+      />
+      <div className={`sidebar-overlay ${mobileOpen? 'open':''}`} onClick={()=>setMobileOpen(false)} />
       <div className={`app-main ${collapsed ? 'sidebar-collapsed' : ''}`}>
-        <Topbar onToggleSidebar={toggleSidebar} title={title} breadcrumb={breadcrumb} onLogout={onLogout} hidePageMeta={hideTopbarPageMeta} />
+        <Topbar
+          onToggleSidebar={toggleSidebar}
+          title={title}
+          breadcrumb={breadcrumb}
+          onLogout={onLogout}
+          hidePageMeta={hideTopbarPageMeta}
+          colorMode={colorMode}
+          darkReady={darkReady}
+          onToggleColorMode={toggleColorMode}
+          onNavigate={handleNavigate}
+        />
         <main className="app-content container">{children}</main>
       </div>
     </div>

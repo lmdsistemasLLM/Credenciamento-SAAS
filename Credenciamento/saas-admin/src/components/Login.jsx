@@ -4,13 +4,13 @@ import { useToast } from './ui'
 import { sanitizeAssetUrl } from '../utils/assetUrl'
 import { buildApiUrl, persistAdminSession } from '../services/adminSession'
 import LoginIllustration from './login/LoginIllustration'
+import { useColorMode } from '../design/colorMode'
 import '../styles/login.css'
 import '../styles/login-page.css'
 
 // Nome do produto mostrado quando o link nao indica empresa (login unico)
 const PRODUCT_NAME = 'Credenciamento'
 const COMPANY_NAME = 'LMD Sistemas'
-const LOGIN_MODE_KEY = 'LOGIN_COLOR_MODE'
 
 const SLIDES = [
   { eyebrow: 'Experiências que conectam', title: 'Check-in em segundos.', text: 'QR Code, busca por CPF e etiqueta impressa na hora, direto no totem.' },
@@ -30,14 +30,6 @@ function forgetForeignTenantInUrl(loggedTenantSlug) {
     }
   } catch {
     // noop
-  }
-}
-
-function readColorMode() {
-  try {
-    return window.localStorage.getItem(LOGIN_MODE_KEY) === 'light' ? 'light' : 'dark'
-  } catch {
-    return 'dark'
   }
 }
 
@@ -113,7 +105,7 @@ export default function Login({ onLogin, noticeMessage = '', onNoticeHandled }) 
   const [showForgotHelp, setShowForgotHelp] = useState(false)
   // Empresas oferecidas quando o mesmo e-mail e senha valem em mais de uma
   const [tenantChoices, setTenantChoices] = useState([])
-  const [colorMode, setColorMode] = useState(readColorMode)
+  const [colorMode, toggleColorMode] = useColorMode()
   const [slide, setSlide] = useState(0)
 
   useEffect(() => {
@@ -131,16 +123,6 @@ export default function Login({ onLogin, noticeMessage = '', onNoticeHandled }) 
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % SLIDES.length), 6000)
     return () => window.clearInterval(timer)
   }, [])
-
-  function toggleColorMode() {
-    const next = colorMode === 'dark' ? 'light' : 'dark'
-    setColorMode(next)
-    try {
-      window.localStorage.setItem(LOGIN_MODE_KEY, next)
-    } catch {
-      // noop
-    }
-  }
 
   async function submitLogin(chosenTenantSlug = '') {
     setLoading(true)
