@@ -21,7 +21,7 @@ const getTenantLicenseBlock = (tenant, env = process.env) => {
     return requiresTenantSync(env)
       ? {
         code: 'TENANT_LICENSE_MISSING',
-        message: 'Esta empresa ainda não tem licença do Credenciamento. Fale com a LMD Sistemas.'
+        message: 'Esta empresa ainda não tem licença do Credenciamento. Fale com sua revenda.'
       }
       : null;
   }
@@ -39,7 +39,7 @@ const getTenantLicenseBlock = (tenant, env = process.env) => {
 
   return {
     code: 'TENANT_LICENSE_BLOCKED',
-    message: `${reasons[status] || 'A licença do Credenciamento desta empresa não está ativa.'} Fale com a LMD Sistemas para regularizar.`
+    message: `${reasons[status] || 'A licença do Credenciamento desta empresa não está ativa.'} Fale com sua revenda para regularizar.`
   };
 };
 
