@@ -45,3 +45,42 @@ totemcredenciamento.lmdsistemasdev.qzz.io, totem.credenciamento.lmdsistemasdev.q
 	root * "C:/Projetos/Credenciamento SAS/Credenciamento/totem-public/dist"
 	import credenciamento_front
 }
+
+# ---------------------------------------------------------------------------
+# HOMOLOGACAO (ambiente de testes). Ver deploy/HOMOLOGACAO.md.
+# Outra pasta (clone no ramo "homologacao"), outro banco e backend na porta 3012.
+# Nada aqui aponta para a pasta ou para a porta da producao.
+# ---------------------------------------------------------------------------
+
+(credenciamento_front_homolog) {
+	encode gzip
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3012
+	}
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+
+	@semHash not path /assets/* /api/*
+	header @semHash Cache-Control "no-cache"
+	# Nao deixa o Google indexar o ambiente de testes
+	header X-Robots-Tag "noindex, nofollow"
+}
+
+admincredenciamento-homolog.lmdsistemasdev.qzz.io {
+	root * "C:/Projetos/Credenciamento-Homolog/Credenciamento/saas-admin/dist"
+	import credenciamento_front_homolog
+}
+
+credenciamento-homolog.lmdsistemasdev.qzz.io {
+	root * "C:/Projetos/Credenciamento-Homolog/Credenciamento/saas-public/dist"
+	import credenciamento_front_homolog
+}
+
+totemcredenciamento-homolog.lmdsistemasdev.qzz.io {
+	root * "C:/Projetos/Credenciamento-Homolog/Credenciamento/totem-public/dist"
+	import credenciamento_front_homolog
+}

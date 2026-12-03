@@ -14,11 +14,50 @@ $script:EnvBackend = Join-Path $script:BackendRoot '.env'
 $script:Frontends = @('saas-admin', 'saas-public', 'totem-public')
 $script:LogsDir = Join-Path $script:RepoRoot 'logs'
 $script:BackupDir = Join-Path (Split-Path -Parent $script:GitRoot) 'backups'
-$script:PortaBackend = 3002
-$script:NomeTarefaInicio = 'Credenciamento-Backend'
 $script:CaddyDir = 'C:\Projetos\caddy'
 $script:CaddyConfig = 'Caddyfile.production'
-$script:UrlPainel = 'https://admincredenciamento.lmdsistemasdev.qzz.io'
+
+function Get-EnvValor {
+  param([string]$Nome)
+  if (-not (Test-Path $script:EnvBackend)) {
+    return ''
+  }
+  $linha = Select-String -Path $script:EnvBackend -Pattern "^\s*$Nome\s*=" | Select-Object -Last 1
+  if (-not $linha) {
+    return ''
+  }
+  return ($linha.Line -replace "^\s*$Nome\s*=\s*", '').Trim().Trim('"').Trim("'")
+}
+
+# Ambiente desta pasta, lido do backend\.env:
+#   AMBIENTE=producao     (padrao, quando a linha nao existe) -> versao que os clientes usam
+#   AMBIENTE=homologacao  -> copia separada para testar mudancas antes de lancar
+# Cada ambiente tem sua pasta, seu banco, sua porta (SERVER_PORT), sua tarefa de inicio
+# automatico e seus backups, entao um nunca para ou atualiza o outro.
+$script:Ambiente = (Get-EnvValor -Nome 'AMBIENTE').ToLower()
+if (-not $script:Ambiente) {
+  $script:Ambiente = 'producao'
+}
+$script:EhProducao = ($script:Ambiente -eq 'producao')
+
+$portaEnv = Get-EnvValor -Nome 'SERVER_PORT'
+$script:PortaBackend = if ($portaEnv -match '^\d+$') { [int]$portaEnv } else { 3002 }
+
+if ($script:EhProducao) {
+  $script:NomeTarefaInicio = 'Credenciamento-Backend'
+  $script:PrefixoBackup = 'credenciamento'
+  $urlPadrao = 'https://admincredenciamento.lmdsistemasdev.qzz.io'
+} else {
+  $script:NomeTarefaInicio = "Credenciamento-Backend-$($script:Ambiente)"
+  $script:PrefixoBackup = "credenciamento-$($script:Ambiente)"
+  $urlPadrao = 'https://admincredenciamento-homolog.lmdsistemasdev.qzz.io'
+}
+$urlEnv = Get-EnvValor -Nome 'PAINEL_URL'
+$script:UrlPainel = if ($urlEnv) { $urlEnv } else { $urlPadrao }
+
+# Na producao o "Atualizar sistema" so aceita este ramo do git, para nunca lancar
+# por engano uma versao que ainda esta em teste
+$script:RamoProducao = 'main'
 
 New-Item -ItemType Directory -Force -Path $script:LogsDir | Out-Null
 
@@ -124,18 +163,6 @@ function Start-Backend {
   Write-Host "Backend no ar na porta $($script:PortaBackend)."
 }
 
-function Get-EnvValor {
-  param([string]$Nome)
-  if (-not (Test-Path $script:EnvBackend)) {
-    return ''
-  }
-  $linha = Select-String -Path $script:EnvBackend -Pattern "^\s*$Nome\s*=" | Select-Object -First 1
-  if (-not $linha) {
-    return ''
-  }
-  return ($linha.Line -replace "^\s*$Nome\s*=\s*", '').Trim().Trim('"').Trim("'")
-}
-
 # Backup do banco com pg_dump, usando o DATABASE_URL do backend\.env. Mantem os 15 mais recentes.
 function Invoke-BackupBanco {
   $pgDump = Get-ChildItem 'C:\Program Files\PostgreSQL\*\bin\pg_dump.exe' -ErrorAction SilentlyContinue |
@@ -151,7 +178,7 @@ function Invoke-BackupBanco {
   }
 
   New-Item -ItemType Directory -Force -Path $script:BackupDir | Out-Null
-  $destino = Join-Path $script:BackupDir ("credenciamento-{0}.dump" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+  $destino = Join-Path $script:BackupDir ("{0}-{1}.dump" -f $script:PrefixoBackup, (Get-Date -Format 'yyyyMMdd-HHmmss'))
 
   Write-Host "Gerando backup em $destino ..."
   & $pgDump.FullName "--dbname=$url" -F c -f $destino
@@ -165,13 +192,14 @@ function Invoke-BackupBanco {
   # Cache criptografado da licenca: sem ele o sistema depende de validar online ao subir
   $cacheLicenca = Join-Path $script:BackendRoot '.license-cache'
   if (Test-Path $cacheLicenca) {
-    $destinoCache = Join-Path $script:BackupDir 'credenciamento-license-cache'
+    $destinoCache = Join-Path $script:BackupDir "$($script:PrefixoBackup)-license-cache"
     New-Item -ItemType Directory -Force -Path $destinoCache | Out-Null
     Copy-Item -Path (Join-Path $cacheLicenca '*') -Destination $destinoCache -Recurse -Force
     Write-Host "Cache da licenca copiado para $destinoCache"
   }
 
-  Get-ChildItem $script:BackupDir -Filter 'credenciamento-*.dump' |
+  # O filtro com a data evita que os backups de um ambiente apaguem os do outro
+  Get-ChildItem $script:BackupDir -Filter "$($script:PrefixoBackup)-????????-??????.dump" |
     Sort-Object LastWriteTime -Descending |
     Select-Object -Skip 15 |
     Remove-Item -Force -ErrorAction SilentlyContinue

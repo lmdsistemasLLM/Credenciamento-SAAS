@@ -10,6 +10,9 @@ O Credenciamento sobe do mesmo jeito que o License Control e o P.I.G.O:
   quando o Windows liga e reinicia se ele cair.
 - **Painel do Servidor**: dois cliques em `Painel do Servidor.cmd` (na pasta `Credenciamento`).
 
+Para testar mudanças antes de lançar, existe um segundo ambiente separado (outra pasta, outro
+banco, porta 3012): veja [HOMOLOGACAO.md](HOMOLOGACAO.md).
+
 ## Painel do Servidor
 
 | Botão | O que faz |

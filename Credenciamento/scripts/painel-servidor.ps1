@@ -50,7 +50,8 @@ $codificacaoConsole = [System.Text.Encoding]::GetEncoding(
 
 # ---------- Janela ----------
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Painel do Servidor - Credenciamento'
+$nomeAmbiente = if ($EhProducao) { 'PRODUÇÃO' } else { $Ambiente.ToUpper() }
+$form.Text = "Painel do Servidor - Credenciamento ($nomeAmbiente)"
 $form.Size = New-Object System.Drawing.Size(940, 720)
 $form.MinimumSize = New-Object System.Drawing.Size(940, 720)
 $form.StartPosition = 'CenterScreen'
@@ -64,8 +65,18 @@ $titulo.Location = New-Object System.Drawing.Point(20, 15)
 $titulo.AutoSize = $true
 $form.Controls.Add($titulo)
 
+# Etiqueta grande com o ambiente, para nao confundir a janela da producao com a de testes
+$seloAmbiente = New-Object System.Windows.Forms.Label
+$seloAmbiente.Text = " $nomeAmbiente "
+$seloAmbiente.Font = $fonteNegrito
+$seloAmbiente.ForeColor = [System.Drawing.Color]::White
+$seloAmbiente.BackColor = if ($EhProducao) { $corVermelha } else { $corAzul }
+$seloAmbiente.Location = New-Object System.Drawing.Point(250, 22)
+$seloAmbiente.AutoSize = $true
+$form.Controls.Add($seloAmbiente)
+
 $subtitulo = New-Object System.Windows.Forms.Label
-$subtitulo.Text = "Credenciamento  -  $RepoRoot"
+$subtitulo.Text = "Credenciamento  -  $RepoRoot  -  porta $PortaBackend"
 $subtitulo.ForeColor = $corCinza
 $subtitulo.Location = New-Object System.Drawing.Point(22, 52)
 $subtitulo.AutoSize = $true
