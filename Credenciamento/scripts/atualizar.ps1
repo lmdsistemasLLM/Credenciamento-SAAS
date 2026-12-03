@@ -3,10 +3,13 @@
 #   2. dependencias do backend
 #   3. build dos 3 fronts (saas-admin, saas-public, totem-public -> dist, servidos pelo Caddy)
 #   4. backup do banco
-#   5. para o backend (porta 3002) -> prisma migrate deploy + generate
+#   5. para o backend (porta do SERVER_PORT, 3002 na producao) -> prisma migrate deploy + generate
 #   6. sobe o backend de novo em segundo plano
 #
 # Os fronts sao gerados antes de parar o backend, para o sistema ficar menos tempo fora do ar.
+#
+# Atualiza somente o ambiente desta pasta (AMBIENTE no backend\.env): rodar na pasta de
+# homologacao nao mexe na producao, e vice-versa. Na producao, so aceita o ramo main.
 #
 # Uso (PowerShell como Administrador, na pasta Credenciamento):
 #   powershell -ExecutionPolicy Bypass -File .\scripts\atualizar.ps1
@@ -51,12 +54,18 @@ if (-not (Test-Administrador)) {
   Write-Host 'Aviso: este PowerShell nao esta como Administrador. Se o backend foi iniciado como Administrador, ele nao podera ser parado.' -ForegroundColor Yellow
 }
 
+Write-Host "Ambiente: $Ambiente  |  pasta: $RepoRoot  |  porta: $PortaBackend" -ForegroundColor Cyan
+
 $backendParado = $false
 try {
   if (-not $SemPull) {
     Write-Etapa 'Baixando atualizacoes (git pull)'
     Push-Location $GitRoot
     try {
+      $ramoAtual = (git rev-parse --abbrev-ref HEAD).Trim()
+      if ($EhProducao -and $ramoAtual -ne $RamoProducao) {
+        throw "A pasta de producao esta no ramo '$ramoAtual', mas so pode ser atualizada pelo ramo '$RamoProducao'. Rode 'git checkout $RamoProducao' nesta pasta antes de atualizar."
+      }
       $alteracoes = git status --porcelain --untracked-files=no
       if ($alteracoes) {
         Write-Host $alteracoes
@@ -77,19 +86,36 @@ try {
   }
 
   if (-not $SemFrontend) {
+    # Fora da producao, os links que o painel gera (pagina do evento e totem) precisam apontar
+    # para os sites de teste. O arquivo .local sobrepoe o .env.production e nao vai para o git.
+    if (-not $EhProducao -and -not $EhLocal) {
+      $envAdminLocal = Join-Path $RepoRoot 'saas-admin\.env.production.local'
+      if (-not (Test-Path $envAdminLocal)) {
+        Write-Etapa 'Criando saas-admin\.env.production.local com os enderecos de homologacao'
+        @(
+          'VITE_ADMIN_PUBLIC_URL=https://admincredenciamento-homolog.lmdsistemasdev.qzz.io'
+          'VITE_EVENT_PUBLIC_URL=https://credenciamento-homolog.lmdsistemasdev.qzz.io'
+          'VITE_TOTEM_PUBLIC_URL=https://totemcredenciamento-homolog.lmdsistemasdev.qzz.io'
+        ) | Set-Content -Path $envAdminLocal -Encoding ASCII
+      }
+    }
+
     foreach ($front in $Frontends) {
-      Write-Etapa "Build do front $front"
+      Write-Etapa "Preparando o front $front"
       Push-Location (Join-Path $RepoRoot $front)
       try {
         Invoke-Comando "npm install ($front)" { npm install }
-        Invoke-Comando "build ($front)" { npm run build }
+        # No modo local as telas rodam no Vite (npm run dev) e nao precisam de build
+        if (-not $EhLocal) {
+          Invoke-Comando "build ($front)" { npm run build }
+        }
       } finally {
         Pop-Location
       }
     }
   }
 
-  if (-not $SemBackup) {
+  if (-not $SemBackup -and -not $EhLocal) {
     Write-Etapa 'Backup do banco'
     try {
       Invoke-BackupBanco | Out-Null

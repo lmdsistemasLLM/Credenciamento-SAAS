@@ -2,6 +2,10 @@ export const TECHNICAL_TENANT_NAMES = new Set([
   'admincredenciamento',
   'credenciamento',
   'totemcredenciamento',
+  // Ambiente de homologacao (testes antes de lancar)
+  'admincredenciamento-homolog',
+  'credenciamento-homolog',
+  'totemcredenciamento-homolog',
   'admin',
   'publico',
   'totem',

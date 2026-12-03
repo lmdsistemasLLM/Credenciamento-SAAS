@@ -31,7 +31,10 @@ test('hostnames tecnicos nunca sao tratados como tenant', () => {
   for (const hostname of [
     'admincredenciamento.lmdsistemasdev.qzz.io',
     'credenciamento.lmdsistemasdev.qzz.io',
-    'totemcredenciamento.lmdsistemasdev.qzz.io'
+    'totemcredenciamento.lmdsistemasdev.qzz.io',
+    'admincredenciamento-homolog.lmdsistemasdev.qzz.io',
+    'credenciamento-homolog.lmdsistemasdev.qzz.io',
+    'totemcredenciamento-homolog.lmdsistemasdev.qzz.io'
   ]) {
     assert.equal(resolveTenant({ hostname }).slug, '')
   }

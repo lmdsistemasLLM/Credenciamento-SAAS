@@ -14,11 +14,58 @@ $script:EnvBackend = Join-Path $script:BackendRoot '.env'
 $script:Frontends = @('saas-admin', 'saas-public', 'totem-public')
 $script:LogsDir = Join-Path $script:RepoRoot 'logs'
 $script:BackupDir = Join-Path (Split-Path -Parent $script:GitRoot) 'backups'
-$script:PortaBackend = 3002
-$script:NomeTarefaInicio = 'Credenciamento-Backend'
 $script:CaddyDir = 'C:\Projetos\caddy'
 $script:CaddyConfig = 'Caddyfile.production'
-$script:UrlPainel = 'https://admincredenciamento.lmdsistemasdev.qzz.io'
+
+function Get-EnvValor {
+  param([string]$Nome)
+  if (-not (Test-Path $script:EnvBackend)) {
+    return ''
+  }
+  $linha = Select-String -Path $script:EnvBackend -Pattern "^\s*$Nome\s*=" | Select-Object -Last 1
+  if (-not $linha) {
+    return ''
+  }
+  return ($linha.Line -replace "^\s*$Nome\s*=\s*", '').Trim().Trim('"').Trim("'")
+}
+
+# Ambiente desta pasta, lido do backend\.env:
+#   AMBIENTE=producao     (padrao, quando a linha nao existe) -> versao que os clientes usam
+#   AMBIENTE=homologacao  -> copia separada na VPS para testar mudancas antes de lancar
+#   AMBIENTE=local        -> computador de desenvolvimento: o painel sobe o backend e as
+#                            3 telas no Vite (5173/5174/5175), sem Caddy e sem build
+# Cada ambiente tem sua pasta, seu banco, sua porta (SERVER_PORT), sua tarefa de inicio
+# automatico e seus backups, entao um nunca para ou atualiza o outro.
+$script:Ambiente = (Get-EnvValor -Nome 'AMBIENTE').ToLower()
+if (-not $script:Ambiente) {
+  $script:Ambiente = 'producao'
+}
+$script:EhProducao = ($script:Ambiente -eq 'producao')
+$script:EhLocal = ($script:Ambiente -eq 'local')
+$script:PortasFront = [ordered]@{ 'saas-admin' = 5173; 'saas-public' = 5174; 'totem-public' = 5175 }
+
+$portaEnv = Get-EnvValor -Nome 'SERVER_PORT'
+$script:PortaBackend = if ($portaEnv -match '^\d+$') { [int]$portaEnv } else { 3002 }
+
+if ($script:EhProducao) {
+  $script:NomeTarefaInicio = 'Credenciamento-Backend'
+  $script:PrefixoBackup = 'credenciamento'
+  $urlPadrao = 'https://admincredenciamento.lmdsistemasdev.qzz.io'
+} elseif ($script:EhLocal) {
+  $script:NomeTarefaInicio = 'Credenciamento-Backend-local'
+  $script:PrefixoBackup = 'credenciamento-local'
+  $urlPadrao = 'http://localhost:5173'
+} else {
+  $script:NomeTarefaInicio = "Credenciamento-Backend-$($script:Ambiente)"
+  $script:PrefixoBackup = "credenciamento-$($script:Ambiente)"
+  $urlPadrao = 'https://admincredenciamento-homolog.lmdsistemasdev.qzz.io'
+}
+$urlEnv = Get-EnvValor -Nome 'PAINEL_URL'
+$script:UrlPainel = if ($urlEnv) { $urlEnv } else { $urlPadrao }
+
+# Na producao o "Atualizar sistema" so aceita este ramo do git, para nunca lancar
+# por engano uma versao que ainda esta em teste
+$script:RamoProducao = 'main'
 
 New-Item -ItemType Directory -Force -Path $script:LogsDir | Out-Null
 
@@ -44,6 +91,10 @@ function Get-ProcessoBackend {
 }
 
 function Stop-Backend {
+  if ($script:EhLocal) {
+    Stop-FrontsDev
+  }
+
   $processo = Get-ProcessoBackend
   if (-not $processo) {
     Write-Host "Backend nao esta rodando na porta $($script:PortaBackend)."
@@ -122,18 +173,66 @@ function Start-Backend {
   }
 
   Write-Host "Backend no ar na porta $($script:PortaBackend)."
+
+  if ($script:EhLocal) {
+    Start-FrontsDev
+  }
 }
 
-function Get-EnvValor {
-  param([string]$Nome)
-  if (-not (Test-Path $script:EnvBackend)) {
-    return ''
+# ---------- Modo local: as 3 telas rodam no Vite (npm run dev) ----------
+
+function Get-FrontendsParados {
+  return @($script:PortasFront.Keys | Where-Object {
+    -not (Get-ProcessoPorta -Porta $script:PortasFront[$_])
+  })
+}
+
+function Start-FrontsDev {
+  foreach ($front in $script:PortasFront.Keys) {
+    $porta = $script:PortasFront[$front]
+    if (Get-ProcessoPorta -Porta $porta) {
+      Write-Host "Tela $front ja esta rodando (http://localhost:$porta)."
+      continue
+    }
+
+    $pasta = Join-Path $script:RepoRoot $front
+    if (-not (Test-Path (Join-Path $pasta 'node_modules'))) {
+      throw "Dependencias de $front nao instaladas. Use 'Atualizar sistema' para instalar."
+    }
+
+    $log = Join-Path $script:LogsDir "$front.log"
+    Write-Host "Subindo tela $front na porta $porta..."
+    Start-Process -FilePath 'cmd.exe' `
+      -ArgumentList "/c npm run dev > `"$log`" 2>&1" `
+      -WorkingDirectory $pasta `
+      -WindowStyle Hidden | Out-Null
   }
-  $linha = Select-String -Path $script:EnvBackend -Pattern "^\s*$Nome\s*=" | Select-Object -First 1
-  if (-not $linha) {
-    return ''
+
+  $limite = (Get-Date).AddSeconds(60)
+  while (@(Get-FrontendsParados).Count -gt 0) {
+    if ((Get-Date) -gt $limite) {
+      throw "As telas nao subiram em 60 segundos: $((Get-FrontendsParados) -join ', '). Veja os logs em $($script:LogsDir)."
+    }
+    Start-Sleep -Seconds 1
   }
-  return ($linha.Line -replace "^\s*$Nome\s*=\s*", '').Trim().Trim('"').Trim("'")
+  Write-Host "Telas no ar: painel http://localhost:5173 | publico http://localhost:5174 | totem http://localhost:5175"
+}
+
+function Stop-FrontsDev {
+  foreach ($front in $script:PortasFront.Keys) {
+    $processo = Get-ProcessoPorta -Porta $script:PortasFront[$front]
+    if (-not $processo) {
+      continue
+    }
+    if ($processo.Name -ne 'node.exe') {
+      Write-Host "Porta $($script:PortasFront[$front]) em uso por '$($processo.Name)', nao pelo Vite. Ignorando."
+      continue
+    }
+    Write-Host "Parando tela $front..."
+    # Encerra tambem o cmd/npm que abriu o Vite
+    & taskkill.exe /PID $processo.ParentProcessId /T /F 2>&1 | Out-Null
+    Stop-Process -Id $processo.ProcessId -Force -ErrorAction SilentlyContinue
+  }
 }
 
 # Backup do banco com pg_dump, usando o DATABASE_URL do backend\.env. Mantem os 15 mais recentes.
@@ -151,7 +250,7 @@ function Invoke-BackupBanco {
   }
 
   New-Item -ItemType Directory -Force -Path $script:BackupDir | Out-Null
-  $destino = Join-Path $script:BackupDir ("credenciamento-{0}.dump" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
+  $destino = Join-Path $script:BackupDir ("{0}-{1}.dump" -f $script:PrefixoBackup, (Get-Date -Format 'yyyyMMdd-HHmmss'))
 
   Write-Host "Gerando backup em $destino ..."
   & $pgDump.FullName "--dbname=$url" -F c -f $destino
@@ -165,13 +264,14 @@ function Invoke-BackupBanco {
   # Cache criptografado da licenca: sem ele o sistema depende de validar online ao subir
   $cacheLicenca = Join-Path $script:BackendRoot '.license-cache'
   if (Test-Path $cacheLicenca) {
-    $destinoCache = Join-Path $script:BackupDir 'credenciamento-license-cache'
+    $destinoCache = Join-Path $script:BackupDir "$($script:PrefixoBackup)-license-cache"
     New-Item -ItemType Directory -Force -Path $destinoCache | Out-Null
     Copy-Item -Path (Join-Path $cacheLicenca '*') -Destination $destinoCache -Recurse -Force
     Write-Host "Cache da licenca copiado para $destinoCache"
   }
 
-  Get-ChildItem $script:BackupDir -Filter 'credenciamento-*.dump' |
+  # O filtro com a data evita que os backups de um ambiente apaguem os do outro
+  Get-ChildItem $script:BackupDir -Filter "$($script:PrefixoBackup)-????????-??????.dump" |
     Sort-Object LastWriteTime -Descending |
     Select-Object -Skip 15 |
     Remove-Item -Force -ErrorAction SilentlyContinue
@@ -208,6 +308,10 @@ function Disable-InicioAutomatico {
 
 # Mesmo Caddy compartilhado do License Control e do P.I.G.O
 function Start-Caddy {
+  if ($script:EhLocal) {
+    Start-FrontsDev
+    return
+  }
   if (Get-ProcessoPorta -Porta 443) {
     Write-Host 'O site (Caddy) ja esta rodando.'
     return
