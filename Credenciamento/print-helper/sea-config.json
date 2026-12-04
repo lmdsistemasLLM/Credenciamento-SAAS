@@ -5,6 +5,7 @@
   "useSnapshot": false,
   "useCodeCache": false,
   "assets": {
-    "send-raw.ps1": "scripts/send-raw.ps1"
+    "send-raw.ps1": "scripts/send-raw.ps1",
+    "helper.ico": "assets/helper.ico"
   }
 }

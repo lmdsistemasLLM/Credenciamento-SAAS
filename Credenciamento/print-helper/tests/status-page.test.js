@@ -17,7 +17,7 @@ function request(port, path, headers = {}) {
 
 test('pagina de status traz versao, impressoras e confirmacao de instalacao', () => {
   const html = buildStatusPage();
-  assert.match(html, /<title>LMD Printer Helper<\/title>/);
+  assert.match(html, /<title>LMD Robô de Impressão<\/title>/);
   assert.match(html, /Impressoras deste computador/);
   assert.match(html, /Instalação concluída/);
   assert.match(html, /fetch\('\/printers'\)/);
@@ -56,4 +56,18 @@ test('script da bandeja encerra junto com o Helper', () => {
   assert.match(script, /NotifyIcon/);
   assert.match(script, new RegExp(`\\$helperPid = ${process.pid}`));
   assert.match(script, /Get-Process -Id \$helperPid/);
+});
+
+test('status conta as impressoras com falha para a pagina e a bandeja', async (t) => {
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const { port } = server.address();
+  await new Promise((resolve) => {
+    const req = http.request({ host: '127.0.0.1', port, path: '/print', method: 'POST', headers: { 'content-type': 'application/json' } }, (res) => { res.resume(); res.on('end', resolve); });
+    req.end(JSON.stringify({ printJob: { id: 'falha-1', destination: { type: 'windows', printerName: 'NAO EXISTE' }, language: 'TSPL', contentBase64: 'U0laRQ==' } }));
+  });
+  const health = JSON.parse((await request(port, '/health')).body);
+  assert.ok(health.activity.failed >= 1);
+  assert.equal(health.activity.last.success, false);
+  assert.equal(health.activity.last.printer, 'NAO EXISTE');
 });

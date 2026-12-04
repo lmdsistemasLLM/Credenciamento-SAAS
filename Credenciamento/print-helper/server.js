@@ -21,7 +21,7 @@ if (fsSync.existsSync(envFile)) {
 const execFileAsync = promisify(execFile);
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.LMD_HELPER_PORT || 3210);
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ALLOWED_ORIGINS = 'https://admincredenciamento.lmdsistemasdev.qzz.io,https://credenciamento.lmdsistemasdev.qzz.io,https://totemcredenciamento.lmdsistemasdev.qzz.io,http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175';
 const allowedOrigins = new Set(String(process.env.LMD_ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS).split(',').map((value) => value.trim()).filter(Boolean));
@@ -51,6 +51,20 @@ function writeRuntimeLog(event, details = {}) {
   }
 }
 
+// Contadores mostrados na pagina de status e no icone da bandeja.
+const printActivity = { startedAt: new Date().toISOString(), printed: 0, failed: 0, last: null };
+
+function recordPrintActivity(success, info = {}) {
+  if (success) printActivity.printed += 1;
+  else printActivity.failed += 1;
+  printActivity.last = {
+    at: new Date().toISOString(),
+    success,
+    printer: info.printer || null,
+    message: info.message || null
+  };
+}
+
 function createPrintError(code, message, details = {}) {
   return Object.assign(new Error(message), { code, details });
 }
@@ -69,6 +83,7 @@ function buildRuntimeStatus(req) {
     port: PORT,
     origin: origin || null,
     originAllowed: !origin || allowedOrigins.has(origin),
+    activity: printActivity,
     capabilities: {
       rawPassThrough: true,
       freeLayoutBitmap: true,
@@ -1336,12 +1351,25 @@ function buildStatusPage() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LMD Printer Helper</title>
+<title>LMD Robô de Impressão</title>
 <style>
   :root { --bg:#f3f6fb; --card:#fff; --line:#e3e9f2; --text:#0f172a; --muted:#64748b; --primary:#2563eb; --ok:#16a34a; --bad:#dc2626; --warn:#d97706; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
-  main { width:min(760px, 100%); margin:0 auto; padding:32px 16px 48px; display:grid; gap:16px; }
+  main { width:min(760px, 100%); margin:0 auto; padding:24px 16px 48px; display:grid; gap:16px; }
+  .brand { display:flex; align-items:center; gap:12px; padding:4px 2px; }
+  .brand strong { display:block; font-size:17px; letter-spacing:-.01em; }
+  .brand small { color:var(--muted); font-size:13px; }
+  .live { margin-left:auto; display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background:#dcfce7; color:#166534; font-size:13px; font-weight:600; }
+  .live i { width:8px; height:8px; border-radius:50%; background:var(--ok); animation:pulse 1.6s infinite; }
+  .live.off { background:#fee2e2; color:#991b1b; } .live.off i { background:var(--bad); animation:none; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(22,163,74,.5); } 70% { box-shadow:0 0 0 8px rgba(22,163,74,0); } 100% { box-shadow:0 0 0 0 rgba(22,163,74,0); } }
+  .stats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-top:16px; }
+  .stat { padding:12px; border-radius:12px; background:#f6f8fc; }
+  .stat b { display:block; font-size:22px; letter-spacing:-.02em; }
+  .stat span { font-size:12.5px; color:var(--muted); }
+  .lastline { margin-top:10px; font-size:13px; color:var(--muted); }
+  @media (max-width:520px) { .stats { grid-template-columns:1fr 1fr; } .stats .stat:last-child { grid-column:1 / -1; } }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; }
   .hero { display:flex; gap:16px; align-items:center; }
   .badge { width:56px; height:56px; flex:0 0 56px; border-radius:16px; display:grid; place-items:center; background:#dcfce7; color:var(--ok); font-size:28px; font-weight:700; }
@@ -1375,6 +1403,12 @@ function buildStatusPage() {
 </head>
 <body>
 <main>
+  <header class="brand">
+    <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#g)"/><rect x="21" y="13" width="22" height="13" rx="2" fill="none" stroke="#fff" stroke-width="3"/><rect x="13" y="24" width="38" height="19" rx="5" fill="#fff"/><rect x="21" y="37" width="22" height="16" rx="2" fill="#fff"/><rect x="24" y="41" width="16" height="2" fill="#2563eb"/><rect x="24" y="46" width="11" height="2" fill="#2563eb"/><circle cx="44" cy="30" r="2.2" fill="#10b981"/></svg>
+    <div><strong>LMD Robô de Impressão</strong><small>Imprime as etiquetas do credenciamento neste computador</small></div>
+    <span class="live" id="live"><i></i><span id="liveText">Ativo</span></span>
+  </header>
+
   <section class="card done" id="done">
     <strong>Instalação concluída.</strong>
     <p>O robô de impressão já está rodando e vai abrir sozinho sempre que o Windows iniciar. Você pode fechar esta página.</p>
@@ -1393,6 +1427,12 @@ function buildStatusPage() {
       <span>Endereço <b>http://127.0.0.1:${PORT}</b></span>
       <span>Verificado às <b id="checkedAt">-</b></span>
     </div>
+    <div class="stats">
+      <div class="stat"><b id="printed">0</b><span>etiquetas impressas</span></div>
+      <div class="stat"><b id="failed">0</b><span>falhas</span></div>
+      <div class="stat"><b id="since">-</b><span>ligado desde</span></div>
+    </div>
+    <p class="lastline" id="lastLine">Nenhuma etiqueta impressa desde que o robô foi ligado.</p>
   </section>
 
   <section class="card">
@@ -1410,12 +1450,12 @@ function buildStatusPage() {
     <h2>Próximo passo</h2>
     <ol>
       <li>No painel, abra <b>Totem › Impressora</b>.</li>
-      <li>Clique em <b>Detectar impressoras</b> e escolha a impressora de etiquetas.</li>
+      <li>Clique em <b>Conectar</b> e escolha a impressora de etiquetas na lista.</li>
       <li>Clique em <b>Imprimir teste</b> para conferir a etiqueta.</li>
     </ol>
   </section>
 
-  <footer>LMD Printer Helper · funciona só neste computador, sem acesso pela internet.</footer>
+  <footer>LMD Robô de Impressão · funciona só neste computador, sem acesso pela internet.</footer>
 </main>
 <script>
 (function () {
@@ -1431,6 +1471,23 @@ function buildStatusPage() {
     document.getElementById('hero').classList.toggle('is-off', off);
     document.getElementById('badge').textContent = off ? '!' : '✓';
     document.getElementById('title').textContent = off ? 'Robô de impressão parado' : 'Robô de impressão ativo';
+    document.getElementById('live').classList.toggle('off', off);
+    document.getElementById('liveText').textContent = off ? 'Parado' : 'Ativo';
+    var activity = data && data.activity;
+    if (activity) {
+      document.getElementById('printed').textContent = activity.printed;
+      document.getElementById('failed').textContent = activity.failed;
+      document.getElementById('since').textContent = new Date(activity.startedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      var last = activity.last;
+      var line = document.getElementById('lastLine');
+      if (last) {
+        var when = new Date(last.at).toLocaleTimeString('pt-BR');
+        line.className = 'lastline ' + (last.success ? 'ok' : 'bad');
+        line.textContent = last.success
+          ? 'Última etiqueta impressa às ' + when + (last.printer ? ' em ' + last.printer : '') + '.'
+          : 'A última etiqueta não saiu (' + when + '): ' + String(last.message || 'erro na impressora').replace(/\.+$/, '') + '.';
+      }
+    }
     document.getElementById('subtitle').textContent = off
       ? 'Abra o LMD Printer Helper pelo menu Iniciar ou reinicie o computador.'
       : 'Este computador está pronto para imprimir as etiquetas do credenciamento.';
@@ -1488,7 +1545,7 @@ function buildStatusPage() {
   load();
   setInterval(function () {
     fetch('/health').then(function (r) { return r.json(); }).then(setOnline).catch(function () { setOnline(null); });
-  }, 10000);
+  }, 5000);
 })();
 </script>
 </body>
@@ -1550,8 +1607,10 @@ const server = http.createServer(async (req, res) => {
       try {
         const result = await printJob(body);
         rememberPrintJob(jobId, 'success', result);
+        recordPrintActivity(true, { printer: result.printerName || null, message: result.message });
         return send(res, 200, result);
       } catch (error) {
+        recordPrintActivity(false, { printer: body?.printJob?.destination?.printerName || body?.printJob?.destination?.host || null, message: error.message });
         rememberPrintJob(jobId, 'failed', {
           success: false,
           code: error.code || 'LOCAL_PRINT_ERROR',
@@ -1574,6 +1633,15 @@ const server = http.createServer(async (req, res) => {
     return send(res, 422, failure);
   }
 });
+
+function visibleShortcutPaths() {
+  const appData = process.env.APPDATA;
+  const userProfile = process.env.USERPROFILE;
+  const paths = [];
+  if (appData) paths.push(path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'LMD Robo de Impressao.lnk'));
+  if (userProfile) paths.push(path.join(userProfile, 'Desktop', 'LMD Robo de Impressao.lnk'));
+  return paths;
+}
 
 async function installPackagedHelper() {
   const localAppData = process.env.LOCALAPPDATA;
@@ -1601,6 +1669,12 @@ async function installPackagedHelper() {
   await fs.copyFile(process.execPath, installedExe);
   await fs.copyFile(process.execPath, uninstallExe);
   const rawScript = require('node:sea').getAsset('send-raw.ps1');
+  const iconFile = path.join(installDir, 'helper.ico');
+  try {
+    await fs.writeFile(iconFile, Buffer.from(require('node:sea').getAsset('helper.ico')));
+  } catch (error) {
+    writeRuntimeLog('icon_write_error', { error: error.message });
+  }
   await fs.writeFile(path.join(scriptsDir, 'send-raw.ps1'), Buffer.from(rawScript));
   await fs.writeFile(path.join(scriptsDir, 'start-hidden.ps1'), [
     '$ErrorActionPreference = "Stop"',
@@ -1613,14 +1687,19 @@ async function installPackagedHelper() {
   const configFile = path.join(configDir, '.env');
   if (!fsSync.existsSync(configFile)) await fs.writeFile(configFile, DEFAULT_ENV);
   const shortcutScript = path.join(os.tmpdir(), `lmd-helper-shortcut-${process.pid}.ps1`);
+  // Atalhos: inicializacao do Windows, menu Iniciar e area de trabalho (abrir de novo mostra o status).
+  const shortcutTargets = [shortcutPath, ...visibleShortcutPaths()];
   await fs.writeFile(shortcutScript, [
     '$shell = New-Object -ComObject WScript.Shell',
-    `$shortcut = $shell.CreateShortcut('${shortcutPath.replace(/'/g, "''")}')`,
-    `$shortcut.TargetPath = '${installedExe.replace(/'/g, "''")}'`,
-    `$shortcut.WorkingDirectory = '${installDir.replace(/'/g, "''")}'`,
-    "$shortcut.Description = 'LMD Printer Helper'",
-    '$shortcut.WindowStyle = 7',
-    '$shortcut.Save()'
+    ...shortcutTargets.flatMap((target) => [
+      `$shortcut = $shell.CreateShortcut('${target.replace(/'/g, "''")}')`,
+      `$shortcut.TargetPath = '${installedExe.replace(/'/g, "''")}'`,
+      `$shortcut.WorkingDirectory = '${installDir.replace(/'/g, "''")}'`,
+      "$shortcut.Description = 'LMD Robo de Impressao'",
+      `if (Test-Path -LiteralPath '${iconFile.replace(/'/g, "''")}') { $shortcut.IconLocation = '${iconFile.replace(/'/g, "''")}' }`,
+      '$shortcut.WindowStyle = 7',
+      '$shortcut.Save()'
+    ])
   ].join('\r\n'), 'utf8');
   await execFileAsync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', shortcutScript], { windowsHide: true });
   await fs.rm(shortcutScript, { force: true });
@@ -1670,8 +1749,8 @@ function openInBrowser(url) {
 // Icone na bandeja do Windows (perto do relogio) com o status e atalhos.
 // E um PowerShell separado: se ele falhar, a impressao continua funcionando.
 function buildTrayScript() {
-  const exe = process.execPath.replace(/'/g, "''");
-  const logDir = LOG_DIR.replace(/'/g, "''");
+  const esc = (value) => String(value).replace(/'/g, "''");
+  const iconFile = path.join(runtimeRoot, 'helper.ico');
   return [
     '$ErrorActionPreference = "SilentlyContinue"',
     'Add-Type -AssemblyName System.Windows.Forms',
@@ -1679,30 +1758,64 @@ function buildTrayScript() {
     `$helperPid = ${process.pid}`,
     `$statusUrl = 'http://${HOST}:${PORT}/status'`,
     `$healthUrl = 'http://${HOST}:${PORT}/health'`,
-    `$logDir = '${logDir}'`,
+    `$logDir = '${esc(LOG_DIR)}'`,
+    `$iconFile = '${esc(iconFile)}'`,
+    `$exeFile = '${esc(process.execPath)}'`,
     '$tray = New-Object System.Windows.Forms.NotifyIcon',
-    `try { $tray.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon('${exe}') } catch { $tray.Icon = [System.Drawing.SystemIcons]::Application }`,
-    '$tray.Text = "LMD Printer Helper - ativo"',
+    'if (Test-Path -LiteralPath $iconFile) { $tray.Icon = New-Object System.Drawing.Icon($iconFile) }',
+    'else { try { $tray.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exeFile) } catch { $tray.Icon = [System.Drawing.SystemIcons]::Application } }',
+    '$tray.Text = "LMD Robo de Impressao - ativo"',
     '$menu = New-Object System.Windows.Forms.ContextMenuStrip',
     '$itemStatus = $menu.Items.Add("Robo de impressao ativo")',
     '$itemStatus.Enabled = $false',
+    '$itemCount = $menu.Items.Add("Nenhuma etiqueta impressa ainda")',
+    '$itemCount.Enabled = $false',
     '[void]$menu.Items.Add("-")',
-    '$itemOpen = $menu.Items.Add("Abrir status e impressoras")',
+    '$itemOpen = $menu.Items.Add("Abrir painel do robo")',
+    '$itemOpen.Font = New-Object System.Drawing.Font($itemOpen.Font, [System.Drawing.FontStyle]::Bold)',
     '$itemOpen.add_Click({ Start-Process $statusUrl })',
     '$itemLogs = $menu.Items.Add("Abrir pasta de logs")',
     '$itemLogs.add_Click({ Start-Process explorer.exe $logDir })',
     '[void]$menu.Items.Add("-")',
     '$itemQuit = $menu.Items.Add("Encerrar robo de impressao")',
-    '$itemQuit.add_Click({ Stop-Process -Id $helperPid -Force; $tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })',
+    '$itemQuit.add_Click({',
+    '  $answer = [System.Windows.Forms.MessageBox]::Show("Sem o robo, o Totem para de imprimir etiquetas. Encerrar mesmo assim?", "LMD Robo de Impressao", "YesNo", "Warning")',
+    '  if ($answer -eq "Yes") { Stop-Process -Id $helperPid -Force; $tray.Visible = $false; [System.Windows.Forms.Application]::Exit() }',
+    '})',
     '$tray.ContextMenuStrip = $menu',
-    '$tray.add_DoubleClick({ Start-Process $statusUrl })',
+    '$tray.add_MouseClick({ param($sender, $e) if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) { Start-Process $statusUrl } })',
+    '$tray.add_BalloonTipClicked({ Start-Process $statusUrl })',
     '$tray.Visible = $true',
+    '$tray.ShowBalloonTip(6000, "Robo de impressao ativo", "Pronto para imprimir as etiquetas do credenciamento. Clique aqui para ver o status.", [System.Windows.Forms.ToolTipIcon]::Info)',
+    '$script:lastAt = ""',
+    '$script:wasOnline = $true',
     '$timer = New-Object System.Windows.Forms.Timer',
-    '$timer.Interval = 10000',
+    '$timer.Interval = 5000',
     '$timer.add_Tick({',
     '  if (-not (Get-Process -Id $helperPid -ErrorAction SilentlyContinue)) { $tray.Visible = $false; [System.Windows.Forms.Application]::Exit(); return }',
-    '  try { Invoke-RestMethod -Uri $healthUrl -TimeoutSec 3 | Out-Null; $tray.Text = "LMD Printer Helper - ativo"; $itemStatus.Text = "Robo de impressao ativo" }',
-    '  catch { $tray.Text = "LMD Printer Helper - sem resposta"; $itemStatus.Text = "Robo de impressao sem resposta" }',
+    '  try {',
+    '    $health = Invoke-RestMethod -Uri $healthUrl -TimeoutSec 3',
+    '    $printed = [int]$health.activity.printed',
+    '    $failed = [int]$health.activity.failed',
+    '    $tray.Text = "LMD Robo de Impressao - ativo ($printed impressas)"',
+    '    $itemStatus.Text = "Robo de impressao ativo"',
+    '    $itemCount.Text = if ($printed -eq 0 -and $failed -eq 0) { "Nenhuma etiqueta impressa ainda" } else { "$printed etiqueta(s) impressa(s), $failed falha(s)" }',
+    '    if (-not $script:wasOnline) { $tray.ShowBalloonTip(4000, "Robo de impressao voltou", "As etiquetas voltaram a ser impressas.", [System.Windows.Forms.ToolTipIcon]::Info) }',
+    '    $script:wasOnline = $true',
+    '    $last = $health.activity.last',
+    '    if ($last -and $last.at -ne $script:lastAt) {',
+    '      $script:lastAt = $last.at',
+    '      if (-not $last.success) {',
+    '        $msg = if ($last.message) { [string]$last.message } else { "Confira se a impressora esta ligada e com etiquetas." }',
+    '        if ($msg.Length -gt 200) { $msg = $msg.Substring(0, 200) }',
+    '        $tray.ShowBalloonTip(8000, "A etiqueta nao saiu", $msg, [System.Windows.Forms.ToolTipIcon]::Error)',
+    '      }',
+    '    }',
+    '  } catch {',
+    '    $tray.Text = "LMD Robo de Impressao - sem resposta"',
+    '    $itemStatus.Text = "Robo de impressao sem resposta"',
+    '    $script:wasOnline = $false',
+    '  }',
     '})',
     '$timer.Start()',
     '[System.Windows.Forms.Application]::Run()',
@@ -1732,6 +1845,7 @@ async function uninstallPackagedHelper() {
   if (!installDir.toLowerCase().startsWith(allowedRoot.toLowerCase())) throw new Error('Diretorio de desinstalacao invalido.');
   const shortcutPath = path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'LMD Printer Helper.lnk');
   await fs.rm(shortcutPath, { force: true });
+  for (const visible of visibleShortcutPaths()) await fs.rm(visible, { force: true });
   const installedExe = path.join(installDir, 'LMD-Printer-Helper.exe');
   await execFileAsync('powershell.exe', [
     '-NoProfile', '-NonInteractive', '-Command',
@@ -1763,7 +1877,14 @@ if (require.main === module && /setup/i.test(executableName)) {
 } else if (require.main === module) {
   process.on('uncaughtException', (error) => writeRuntimeLog('uncaught_exception', { error: error.stack || error.message }));
   process.on('unhandledRejection', (error) => writeRuntimeLog('unhandled_rejection', { error: error?.stack || String(error) }));
-  server.on('error', (error) => writeRuntimeLog('startup_error', { error: error.stack || error.message }));
+  server.on('error', async (error) => {
+    writeRuntimeLog('startup_error', { error: error.stack || error.message });
+    // Abriu de novo pelo atalho com o robo ja rodando: mostra a pagina de status e sai.
+    if (error.code === 'EADDRINUSE' && await waitForHelperOnline(2000)) {
+      openInBrowser(`http://${HOST}:${PORT}/status`);
+      setTimeout(() => process.exit(0), 1500);
+    }
+  });
   server.listen(PORT, HOST, () => {
     writeRuntimeLog('started');
     startTrayIcon();

@@ -1858,6 +1858,11 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
     })
   }
 
+  function handleSelectPrinter(printer) {
+    updatePrinter('connectionType', printer.shared ? 'windows-share' : 'windows')
+    updatePrinter('printerName', printer.sharePath || printer.name)
+  }
+
   function updateLabel(field, value) {
     setDraft((current) => ({
       ...current,
@@ -2193,7 +2198,7 @@ async function handleSave() {
     }
   }
 
-  async function handleLoadPrinters() {
+  async function handleLoadPrinters({ silent = false } = {}) {
     setPrintersLoading(true)
 
     try {
@@ -2201,10 +2206,10 @@ async function handleSave() {
       const discovery = result.data || result
       const printers = discovery.printers || []
       setPrinterDiscovery({ supported: true, printers, strategy: 'local-print-service' })
-      add({ type: 'success', message: `${printers.length} impressora(s) encontrada(s) neste computador.` })
+      if (!silent) add({ type: 'success', message: `${printers.length} impressora(s) encontrada(s) neste computador.` })
     } catch (error) {
       handleHelperPermissionFailure(error)
-      add({ type: 'error', message: error.message || 'Erro ao consultar as impressoras.' })
+      if (!silent) add({ type: 'error', message: error.message || 'Erro ao consultar as impressoras.' })
     } finally {
       setPrintersLoading(false)
     }
@@ -2372,21 +2377,34 @@ async function handleSave() {
   }
 
   const normalizedConnectionType = normalizePrinterConnectionType(draft.printerConfigJson?.connectionType)
-  const installedPrinterOptions = useMemo(() => {
-    return Array.isArray(printerDiscovery.printers)
-      ? printerDiscovery.printers
-          .filter((printer) => printer?.name)
-          .filter((printer) => normalizedConnectionType === 'windows-share'
-            ? printer.shared
-            : !printer.shared)
-          .map((printer) => ({
-            value: printer.sharePath || printer.name,
-            label: printer.shared
-              ? `${printer.name} — ${printer.sharePath || 'compartilhada'}`
-              : printer.name
-          }))
-      : []
-  }, [printerDiscovery.printers, normalizedConnectionType])
+
+  useEffect(() => {
+    if (helperStatus.connected && !printerDiscovery.printers?.length) {
+      handleLoadPrinters({ silent: true })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [helperStatus.connected])
+
+  // Cartoes de impressora: todas as impressoras do Windows, com a linguagem reconhecida pelo driver.
+  const printerCards = useMemo(() => {
+    const selectedName = String(draft.printerConfigJson?.printerName || '').trim()
+    return (Array.isArray(printerDiscovery.printers) ? printerDiscovery.printers : [])
+      .filter((printer) => printer?.name)
+      .map((printer) => {
+        const value = printer.sharePath || printer.name
+        const detection = detectPrinterLanguage({ name: printer.name, driverName: printer.driverName, portName: printer.portName })
+        return {
+          value,
+          source: printer,
+          name: printer.name,
+          detail: [printer.shared ? 'Compartilhada' : 'Neste computador', printer.portName, printer.driverName].filter(Boolean).join(' · '),
+          language: detection.language,
+          notLabelPrinter: detection.notLabelPrinter,
+          selected: normalizedConnectionType !== 'ip' && selectedName === value
+        }
+      })
+      .sort((left, right) => Number(Boolean(right.language)) - Number(Boolean(left.language)))
+  }, [printerDiscovery.printers, draft.printerConfigJson?.printerName, normalizedConnectionType])
 
   const printerValidationErrors = validatePrinterDraft(draft)
   const printerDiagnostics = resolveDraftPrinterDiagnostics(
@@ -2394,7 +2412,6 @@ async function handleSave() {
     runtimePrinterDiagnostics
   )
   const showIpFields = normalizedConnectionType === 'ip'
-  const showHelperFields = ['windows', 'windows-share'].includes(normalizedConnectionType)
   const canTestConnection = Boolean(helperStatus.connected && !Object.keys(validatePrinterDraft({
     ...draft,
     useLabelPrint: true
@@ -3383,7 +3400,7 @@ async function handleSave() {
                       <div className="totem-section-head totem-section-head--compact">
                         <span className="totem-section-head__eyebrow">Impressora</span>
                         <h2>Impressão deste Totem</h2>
-                        <p>Defina primeiro qual impressora será usada. Depois conecte o Helper, teste e consulte o diagnóstico somente se precisar.</p>
+                        <p>Conecte o robô de impressão, escolha a impressora de etiquetas e imprima um teste. O resto é automático.</p>
                       </div>
 
                       <HelperSetupCard
@@ -3425,44 +3442,83 @@ async function handleSave() {
                         </div>
                       ) : null}
 
-                      <section className="totem-printer-clean-section">
-                        <div className="totem-printer-clean-section__head">
-                          <span>01</span>
+                      <section className="totem-printer-simple">
+                        <div className="totem-printer-simple__head">
                           <div>
-                            <strong>Qual impressora será usada?</strong>
-                            <small>Essa é a configuração principal deste terminal.</small>
+                            <strong>Escolha a impressora de etiquetas</strong>
+                            <small>
+                              {helperStatus.connected
+                                ? 'Estas são as impressoras instaladas neste computador. Clique na de etiquetas.'
+                                : 'Conecte o robô de impressão para ver as impressoras deste computador.'}
+                            </small>
                           </div>
-                          <span className={`totem-printer-clean-state ${draft.printerConfigJson.printerName ? 'is-ready' : ''}`}>
-                            {draft.printerConfigJson.printerName || 'Não definida'}
-                          </span>
+                          {helperStatus.connected ? (
+                            <button type="button" className="totem-printer-simple__link" onClick={() => handleLoadPrinters()} disabled={printersLoading}>
+                              {printersLoading ? 'Procurando...' : 'Atualizar lista'}
+                            </button>
+                          ) : null}
                         </div>
 
-                        <div className="totem-printer-clean-main">
-                          {showHelperFields && installedPrinterOptions.length ? (
-                            <label className="totem-select-field totem-printer-clean-name">
-                              <span>Impressora / nome no Windows</span>
-                              <Select
-                                value={draft.printerConfigJson.printerName}
-                                onChange={(value) => updatePrinter('printerName', value)}
-                                options={installedPrinterOptions}
-                                placeholder="Selecione a impressora deste Totem"
-                              />
-                              <small className="totem-field-help">Selecione a impressora detectada neste computador.</small>
-                              {printerValidationErrors.printerName ? <small>{printerValidationErrors.printerName}</small> : null}
-                            </label>
-                          ) : showHelperFields ? (
-                            <div className="totem-printer-clean-name">
-                              <Input
-                                label="Impressora / nome no Windows"
-                                value={draft.printerConfigJson.printerName}
-                                onChange={(event) => updatePrinter('printerName', event.target.value)}
-                                placeholder="Ex.: Elgin L42"
-                                error={printerValidationErrors.printerName}
-                              />
-                              <small className="totem-field-help">Digite exatamente o nome exibido no Windows ou use “Detectar impressoras” abaixo.</small>
-                            </div>
-                          ) : null}
+                        {helperStatus.connected && printerCards.length ? (
+                          <div className="totem-printer-cards" role="radiogroup" aria-label="Impressoras deste computador">
+                            {printerCards.map((printer) => (
+                              <button
+                                key={printer.value}
+                                type="button"
+                                role="radio"
+                                aria-checked={printer.selected}
+                                className={`totem-printer-card ${printer.selected ? 'is-selected' : ''} ${printer.notLabelPrinter ? 'is-muted' : ''}`}
+                                onClick={() => handleSelectPrinter(printer.source)}
+                              >
+                                <span className="totem-printer-card__check" aria-hidden="true">{printer.selected ? '✓' : ''}</span>
+                                <span className="totem-printer-card__body">
+                                  <strong>{printer.name}</strong>
+                                  <small>{printer.detail}</small>
+                                </span>
+                                <span className={`totem-printer-card__tag ${printer.language ? 'is-label' : ''}`}>
+                                  {printer.language || (printer.notLabelPrinter ? 'Não é de etiqueta' : 'Linguagem ?')}
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        ) : helperStatus.connected && !printersLoading ? (
+                          <div className="totem-printer-simple__empty">Nenhuma impressora encontrada. Instale o driver da impressora de etiquetas no Windows e clique em Atualizar lista.</div>
+                        ) : null}
 
+                        {draft.printerConfigJson.printerName || showIpFields ? (
+                          <div className="totem-printer-simple__chosen">
+                            <span>
+                              Impressora do Totem: <strong>{showIpFields ? `rede ${draft.printerConfigJson.ip || '(sem IP)'}:${draft.printerConfigJson.port || 9100}` : draft.printerConfigJson.printerName}</strong>
+                            </span>
+                            <label>
+                              <span>Linguagem</span>
+                              <select
+                                value={draft.printerConfigJson.printerLanguage || ''}
+                                onChange={(event) => updatePrinter('printerLanguage', event.target.value)}
+                              >
+                                <option value="" disabled>Escolha</option>
+                                {PRINTER_LANGUAGE_OPTIONS.map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                            </label>
+                          </div>
+                        ) : null}
+                        {languageDetection?.printerName === draft.printerConfigJson.printerName ? (
+                          languageDetection.notLabelPrinter ? (
+                            <small className="totem-language-hint is-warning">{languageDetection.reason} Escolha a impressora de etiquetas.</small>
+                          ) : languageDetection.language && !languageDetection.overridden ? (
+                            <small className="totem-language-hint is-auto">Linguagem preenchida automaticamente: {languageDetection.reason}.</small>
+                          ) : !languageDetection.language ? (
+                            <small className="totem-language-hint">{languageDetection.reason} Confira no manual: Zebra usa ZPL; Elgin, TSC e Gprinter usam TSPL.</small>
+                          ) : null
+                        ) : null}
+                        {printerValidationErrors.printerLanguage && draft.printerConfigJson.printerName ? (
+                          <small className="totem-language-hint is-warning">{printerValidationErrors.printerLanguage}</small>
+                        ) : null}
+
+                        <details className="totem-printer-simple__advanced" open={showIpFields || undefined}>
+                          <summary>Impressora de rede (IP) ou digitar o nome</summary>
                           <div className="totem-printer-clean-basics">
                             <label className="totem-select-field">
                               <span>Tipo de conexão</span>
@@ -3473,27 +3529,6 @@ async function handleSave() {
                                 placeholder=""
                               />
                             </label>
-
-                            <label className="totem-select-field">
-                              <span>Linguagem</span>
-                              <Select
-                                value={draft.printerConfigJson.printerLanguage}
-                                onChange={(value) => updatePrinter('printerLanguage', value)}
-                                options={PRINTER_LANGUAGE_OPTIONS}
-                                placeholder=""
-                              />
-                              {printerValidationErrors.printerLanguage ? <small>{printerValidationErrors.printerLanguage}</small> : null}
-                              {languageDetection?.printerName === draft.printerConfigJson.printerName ? (
-                                languageDetection.notLabelPrinter ? (
-                                  <small className="totem-language-hint is-warning">{languageDetection.reason} Escolha a impressora de etiquetas.</small>
-                                ) : languageDetection.language && !languageDetection.overridden ? (
-                                  <small className="totem-language-hint is-auto">Preenchida automaticamente: {languageDetection.reason}{languageDetection.driverName ? ` (driver ${languageDetection.driverName})` : ''}.</small>
-                                ) : !languageDetection.language ? (
-                                  <small className="totem-language-hint">{languageDetection.reason} Confira no manual: Zebra usa ZPL; Elgin, TSC e Gprinter usam TSPL.</small>
-                                ) : null
-                              ) : null}
-                            </label>
-
                             {showIpFields ? (
                               <>
                                 <Input
@@ -3512,129 +3547,45 @@ async function handleSave() {
                                   error={printerValidationErrors.port}
                                 />
                               </>
-                            ) : null}
+                            ) : (
+                              <Input
+                                label="Nome da impressora no Windows"
+                                value={draft.printerConfigJson.printerName}
+                                onChange={(event) => updatePrinter('printerName', event.target.value)}
+                                placeholder="Ex.: ELGIN L42 PRO"
+                                error={printerValidationErrors.printerName}
+                              />
+                            )}
                           </div>
-
-                          {normalizedConnectionType === 'windows-share' && draft.printerConfigJson.printerName ? (
-                            <p className="totem-printer-clean-unc">
-                              <strong>Caminho configurado:</strong> {draft.printerConfigJson.printerName}
-                            </p>
-                          ) : null}
-                        </div>
+                        </details>
                       </section>
 
-                      <div className="totem-printer-clean-divider" />
-
-                      <section className="totem-printer-clean-section">
-                        <div className="totem-printer-clean-section__head">
-                          <span>02</span>
+                      <section className="totem-printer-simple totem-printer-simple--test">
+                        <div className="totem-printer-simple__head">
                           <div>
-                            <strong>Conectar e testar</strong>
-                            <small>Siga da esquerda para a direita na primeira configuração.</small>
-                          </div>
-                        </div>
-
-                        <div className="totem-printer-clean-steps">
-                          <div className="totem-printer-clean-action">
-                            <span>1</span>
-                            <div>
-                              <strong>Helper</strong>
-                              <small>{helperStatus.connected ? 'Conectado e disponível' : 'Autorize o acesso local'}</small>
-                            </div>
-                            <Button variant="secondary" onClick={handleVerifyHelper} disabled={helperStatus.checking}>
-                              {helperStatus.checking
-                                ? 'Verificando...'
+                            <strong>Imprima uma etiqueta de teste</strong>
+                            <small>
+                              {canTestPrint
+                                ? 'Se a etiqueta sair certinha, salve e publique. Pronto.'
                                 : helperStatus.connected
-                                  ? 'Verificar'
-                                  : 'Liberar acesso'}
-                            </Button>
+                                  ? 'Escolha a impressora acima para liberar o teste.'
+                                  : 'Conecte o robô de impressão para liberar o teste.'}
+                            </small>
                           </div>
-
-                          <div className="totem-printer-clean-action">
-                            <span>2</span>
-                            <div>
-                              <strong>Localizar</strong>
-                              <small>Buscar impressoras deste computador</small>
-                            </div>
-                            <Button variant="secondary" onClick={handleLoadPrinters} disabled={printersLoading || !helperStatus.connected}>
-                              {printersLoading ? 'Detectando...' : 'Detectar'}
-                            </Button>
-                          </div>
-
-                          <div className="totem-printer-clean-action">
-                            <span>3</span>
-                            <div>
-                              <strong>Comunicação</strong>
-                              <small>Validar conexão com o equipamento</small>
-                            </div>
+                          <div className="totem-printer-simple__actions">
                             <Button variant="secondary" onClick={handleTestConnection} disabled={testingConnection || !canTestConnection}>
-                              {testingConnection ? 'Testando...' : 'Testar'}
+                              {testingConnection ? 'Verificando...' : 'Verificar conexão'}
                             </Button>
-                          </div>
-
-                          <div className="totem-printer-clean-action">
-                            <span>4</span>
-                            <div>
-                              <strong>Impressão</strong>
-                              <small>Enviar uma etiqueta real de teste</small>
-                            </div>
-                            <Button variant="secondary" onClick={handleTestPrint} disabled={testingPrint || !canTestPrint}>
+                            <Button onClick={handleTestPrint} disabled={testingPrint || !canTestPrint}>
                               {testingPrint ? 'Imprimindo...' : 'Imprimir teste'}
                             </Button>
                           </div>
                         </div>
-                      </section>
-
-                      <div className="totem-printer-clean-divider" />
-
-                      <section className="totem-printer-clean-section">
-                        <div className="totem-printer-clean-section__head">
-                          <span>03</span>
-                          <div>
-                            <strong>Status</strong>
-                            <small>Veja rapidamente se o terminal está pronto para imprimir.</small>
-                          </div>
-                          <Badge tone={helperStatus.connected ? 'success' : 'danger'}>
-                            {helperStatus.connected ? 'Helper online' : 'Helper offline'}
-                          </Badge>
-                        </div>
-
-                        <div className={`totem-printer-clean-status ${helperStatus.connected ? 'is-connected' : 'is-disconnected'}`}>
-                          <div className="totem-printer-clean-status__lead">
-                            <span className="totem-helper-status__dot" aria-hidden="true" />
-                            <div>
-                              <strong>
-                                {helperStatus.connected
-                                  ? 'Terminal pronto para comunicação local'
-                                  : helperStatus.localAccessGranted
-                                    ? 'Helper não está respondendo'
-                                    : 'Acesso ao Helper ainda não autorizado'}
-                              </strong>
-                              <small>{helperStatus.errorMessage || 'As informações abaixo refletem a configuração atual deste evento.'}</small>
-                            </div>
-                          </div>
-
-                          <dl className="totem-printer-clean-summary">
-                            <div>
-                              <dt>Impressora</dt>
-                              <dd>{draft.printerConfigJson.printerName || 'Não definida'}</dd>
-                            </div>
-                            <div>
-                              <dt>Conexão</dt>
-                              <dd>{normalizedConnectionType || 'Não informada'}</dd>
-                            </div>
-                            <div>
-                              <dt>Linguagem</dt>
-                              <dd>{draft.printerConfigJson.printerLanguage || 'Não informada'}</dd>
-                            </div>
-                            <div>
-                              <dt>Helper</dt>
-                              <dd>{helperStatus.version ? `v${helperStatus.version}` : 'Não identificado'}</dd>
-                            </div>
-                          </dl>
-
-                        </div>
-
+                        {runtimePrinterDiagnostics?.message ? (
+                          <p className={`totem-printer-simple__result is-${getPrinterDiagnosticTone(runtimePrinterDiagnostics.status)}`}>
+                            {runtimePrinterDiagnostics.message}
+                          </p>
+                        ) : null}
                         <details className="totem-printer-clean-details">
                           <summary>Ver informações técnicas</summary>
 
