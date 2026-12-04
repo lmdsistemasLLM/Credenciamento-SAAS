@@ -6713,3 +6713,21 @@ body:has(.totem-page),
   .totem-helper-setup--ok { grid-template-columns: auto minmax(0, 1fr); }
   .totem-helper-setup--ok > .btn { grid-column: 1 / -1; }
 }
+
+.totem-printer-publish-warning {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, #f59e0b 45%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, #f59e0b 10%, var(--surface));
+}
+
+.totem-printer-publish-warning strong { font-size: 14px; color: var(--text); }
+.totem-printer-publish-warning > div { margin-top: 6px; }
+.totem-printer-publish-warning span { font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+.totem-select-field .totem-language-hint, .totem-language-hint { display: block; margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.totem-select-field .totem-language-hint.is-auto { color: #15803d; }
+.totem-select-field .totem-language-hint.is-warning { color: #b45309; }

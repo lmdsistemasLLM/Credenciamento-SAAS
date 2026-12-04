@@ -678,7 +678,17 @@ function buildTotemPublicationDto(persistedSetting = null) {
     draftSavedAt: publication.draftSavedAt,
     revision: publication.revision,
     publishedRevision: publication.publishedRevision,
-    publishedAt: publication.publishedAt
+    publishedAt: publication.publishedAt,
+    // O que o Totem publico usa hoje para imprimir (o rascunho so vale depois de publicar).
+    publishedPrint: publication.publishedRevision > 0 && persistedSetting
+      ? {
+          useLabelPrint: Boolean(persistedSetting.useLabelPrint),
+          connectionType: String(persistedSetting.printerConfigJson?.connectionType || ''),
+          printerName: String(persistedSetting.printerConfigJson?.printerName || '').trim(),
+          ip: String(persistedSetting.printerConfigJson?.ip || '').trim(),
+          port: persistedSetting.printerConfigJson?.port || null
+        }
+      : null
   };
 }
 

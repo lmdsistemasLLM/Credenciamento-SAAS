@@ -40,6 +40,7 @@ import {
   resetLocalHelperAccess,
   testLocalPrinter
 } from '../../../../shared/printing/localPrintHelper'
+import { detectPrinterLanguage } from '../../../../shared/printing/detectPrinterLanguage'
 import './totem-page.css'
 
 const PRINTER_CONNECTION_OPTIONS = [
@@ -1333,6 +1334,16 @@ function TotemPreview({ tenant, event, settings }) {
   )
 }
 
+function describePrinterTarget(useLabelPrint, printer = {}) {
+  if (!useLabelPrint) return 'impressão desligada'
+  const type = String(printer?.connectionType || 'windows').toLowerCase()
+  if (type === 'ip') {
+    return printer?.ip ? `impressora de rede ${printer.ip}:${printer.port || 9100}` : 'impressora de rede sem IP'
+  }
+  const name = String(printer?.printerName || '').trim()
+  return name ? `“${name}”` : 'nenhuma impressora escolhida'
+}
+
 const HELPER_INSTALLER_URL = '/downloads/LMD-Printer-Helper-Setup.exe'
 const HELPER_INSTRUCTIONS_URL = '/downloads/printer-helper-instrucoes.html'
 
@@ -1466,7 +1477,8 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
     draftSavedAt: null,
     revision: 0,
     publishedRevision: 0,
-    publishedAt: null
+    publishedAt: null,
+    publishedPrint: null
   })
   const [testingConnection, setTestingConnection] = useState(false)
   const [testingPrint, setTestingPrint] = useState(false)
@@ -1479,6 +1491,7 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
   const [savedSettings, setSavedSettings] = useState(() => createDefaultSettings(null, null, theme))
   const [draft, setDraft] = useState(() => createDefaultSettings(null, null, theme))
   const [runtimePrinterDiagnostics, setRuntimePrinterDiagnostics] = useState(null)
+  const [languageDetection, setLanguageDetection] = useState(null)
   const [printerDiscovery, setPrinterDiscovery] = useState({ supported: false, printers: [], strategy: '' })
   const [helperStatus, setHelperStatus] = useState({
     connected: false,
@@ -1609,7 +1622,8 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
           draftSavedAt: body.data?.publication?.draftSavedAt || null,
           revision: Number(body.data?.publication?.revision || 0),
           publishedRevision: Number(body.data?.publication?.publishedRevision || 0),
-          publishedAt: body.data?.publication?.publishedAt || null
+          publishedAt: body.data?.publication?.publishedAt || null,
+          publishedPrint: body.data?.publication?.publishedPrint || null
         })
         setRuntimePrinterDiagnostics(body.data?.settings?.printerDiagnostics || normalized.printerDiagnostics || null)
       } catch (error) {
@@ -1794,10 +1808,37 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
 
   function updatePrinter(field, value) {
     setRuntimePrinterDiagnostics(null)
+    // Ao escolher a impressora, a linguagem e preenchida pelo modelo/driver quando der para reconhecer.
+    let detectedLanguage = null
+    if (field === 'printerName') {
+      const discovered = (printerDiscovery.printers || []).find((printer) => (printer?.sharePath || printer?.name) === value)
+      const detection = detectPrinterLanguage({
+        name: discovered?.name || value,
+        driverName: discovered?.driverName || '',
+        portName: discovered?.portName || ''
+      })
+      detectedLanguage = detection.language
+      setLanguageDetection(String(value || '').trim()
+        ? { ...detection, printerName: value, driverName: discovered?.driverName || '' }
+        : null)
+    } else if (field === 'printerLanguage') {
+      setLanguageDetection((current) => (current ? { ...current, overridden: current.language !== value } : current))
+    }
     setDraft((current) => {
       const nextValue = field === 'connectionType'
         ? normalizePrinterConnectionType(value)
         : value
+      if (detectedLanguage) {
+        return {
+          ...current,
+          printerConfigJson: {
+            ...current.printerConfigJson,
+            ...FIXED_PRINTER_PROFILE,
+            printerName: nextValue,
+            printerLanguage: detectedLanguage
+          }
+        }
+      }
 
       if (field === 'connectionType' && import.meta.env.DEV) {
         console.debug('[PRINT_CONNECTION_CHANGE]', {
@@ -2073,7 +2114,8 @@ async function handleSave() {
         draftSavedAt: body.data?.publication?.draftSavedAt || null,
         revision: Number(body.data?.publication?.revision || 0),
         publishedRevision: Number(body.data?.publication?.publishedRevision || 0),
-        publishedAt: body.data?.publication?.publishedAt || null
+        publishedAt: body.data?.publication?.publishedAt || null,
+        publishedPrint: body.data?.publication?.publishedPrint || null
       })
       setRuntimePrinterDiagnostics(body.data?.settings?.printerDiagnostics || normalized.printerDiagnostics || null)
       add({ type: 'success', message: body?.message || 'Rascunho do Totem salvo com sucesso.' })
@@ -2139,7 +2181,8 @@ async function handleSave() {
         draftSavedAt: body.data?.publication?.draftSavedAt || null,
         revision: Number(body.data?.publication?.revision || 0),
         publishedRevision: Number(body.data?.publication?.publishedRevision || 0),
-        publishedAt: body.data?.publication?.publishedAt || null
+        publishedAt: body.data?.publication?.publishedAt || null,
+        publishedPrint: body.data?.publication?.publishedPrint || null
       })
       setRuntimePrinterDiagnostics(body.data?.settings?.printerDiagnostics || normalized.printerDiagnostics || null)
       add({ type: 'success', message: body?.message || 'Totem publicado com sucesso.' })
@@ -2411,6 +2454,15 @@ async function handleSave() {
     }
   }, [draft, savedSettings])
 
+  const neverPublished = Boolean(selectedEventId && !settingsLoading && publication.publishedRevision === 0)
+  const draftPrinterLabel = describePrinterTarget(draft.useLabelPrint, draft.printerConfigJson)
+  const publishedPrinterLabel = publication.publishedPrint
+    ? describePrinterTarget(publication.publishedPrint.useLabelPrint, publication.publishedPrint)
+    : ''
+  const printerPendingPublish = Boolean(selectedEventId && !settingsLoading && (
+    neverPublished || (publication.publishedPrint && draftPrinterLabel !== publishedPrinterLabel)
+  ))
+
   useEffect(() => {
     setEventSwitchGuard(
       hasUnsavedChanges,
@@ -2438,12 +2490,14 @@ async function handleSave() {
               <div className="totem-header__title-row">
                 <h1>Totem</h1>
                 {selectedEventId ? (
-                  <Badge tone={hasUnsavedChanges || publication.hasDraft ? 'warning' : 'success'}>
+                  <Badge tone={hasUnsavedChanges || publication.hasDraft || neverPublished ? 'warning' : 'success'}>
                     {hasUnsavedChanges
                       ? 'Alterações não salvas'
                       : publication.hasDraft
                         ? 'Rascunho salvo'
-                        : 'Publicado'}
+                        : neverPublished
+                          ? 'Não publicado'
+                          : 'Publicado'}
                   </Badge>
                 ) : null}
               </div>
@@ -2454,7 +2508,9 @@ async function handleSave() {
                     ? 'Existem mudanças locais. Salve o rascunho antes de publicar.'
                     : publication.hasDraft
                       ? 'O Totem público continua na versão anterior até você clicar em Publicar.'
-                      : 'Esta é a versão atualmente publicada no Totem.'}
+                      : neverPublished
+                        ? 'O Totem ainda não tem versão publicada. Salve o rascunho e clique em Publicar.'
+                        : 'Esta é a versão atualmente publicada no Totem.'}
                 </span>
               ) : null}
             </div>
@@ -2470,7 +2526,7 @@ async function handleSave() {
                 <Button
                   variant="secondary"
                   onClick={handleSave}
-                  disabled={!selectedEventId || !hasUnsavedChanges || saving || publishing || settingsLoading}
+                  disabled={!selectedEventId || !(hasUnsavedChanges || (neverPublished && !publication.hasDraft)) || saving || publishing || settingsLoading}
                 >
                   {saving ? 'Salvando...' : 'Salvar rascunho'}
                 </Button>
@@ -3336,6 +3392,39 @@ async function handleSave() {
                         onConnect={handleVerifyHelper}
                       />
 
+                      {!draft.useLabelPrint ? (
+                        <div className="totem-printer-publish-warning" role="status">
+                          <strong>A impressão de etiquetas está desligada</strong>
+                          <span>Com ela desligada, o Totem faz o check-in mas não chama a impressora. Ligue aqui (ou na aba Etiqueta, em “Imprimir etiqueta após o check-in”) e depois salve e publique.</span>
+                          <div>
+                            <Button
+                              variant="secondary"
+                              onClick={() => {
+                                setRuntimePrinterDiagnostics(null)
+                                setDraft((current) => ({ ...current, useLabelPrint: true }))
+                              }}
+                            >
+                              Ligar impressão de etiqueta
+                            </Button>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {printerPendingPublish ? (
+                        <div className="totem-printer-publish-warning" role="status">
+                          <strong>
+                            {neverPublished
+                              ? 'O Totem ainda não imprime: falta publicar'
+                              : 'Esta impressora ainda não está valendo no Totem'}
+                          </strong>
+                          <span>
+                            {neverPublished
+                              ? 'O Totem só usa a configuração depois de publicada. Clique em Salvar rascunho e depois em Publicar, no topo da página.'
+                              : `Hoje o Totem imprime em: ${publishedPrinterLabel}. Para passar a usar ${draftPrinterLabel}, clique em Salvar rascunho e depois em Publicar, no topo da página.`}
+                          </span>
+                        </div>
+                      ) : null}
+
                       <section className="totem-printer-clean-section">
                         <div className="totem-printer-clean-section__head">
                           <span>01</span>
@@ -3394,6 +3483,15 @@ async function handleSave() {
                                 placeholder=""
                               />
                               {printerValidationErrors.printerLanguage ? <small>{printerValidationErrors.printerLanguage}</small> : null}
+                              {languageDetection?.printerName === draft.printerConfigJson.printerName ? (
+                                languageDetection.notLabelPrinter ? (
+                                  <small className="totem-language-hint is-warning">{languageDetection.reason} Escolha a impressora de etiquetas.</small>
+                                ) : languageDetection.language && !languageDetection.overridden ? (
+                                  <small className="totem-language-hint is-auto">Preenchida automaticamente: {languageDetection.reason}{languageDetection.driverName ? ` (driver ${languageDetection.driverName})` : ''}.</small>
+                                ) : !languageDetection.language ? (
+                                  <small className="totem-language-hint">{languageDetection.reason} Confira no manual: Zebra usa ZPL; Elgin, TSC e Gprinter usam TSPL.</small>
+                                ) : null
+                              ) : null}
                             </label>
 
                             {showIpFields ? (
