@@ -31,6 +31,7 @@ const {
 const {
   buildLabelModel,
   buildFreeHelperRenderSpec,
+  buildDriverHelperRenderSpec,
   buildWhatsAppUrl,
   normalizePublicQrUrl,
   resolveConfiguredLabelFields
@@ -809,6 +810,14 @@ function buildLocalPrintJob({ labelModel, printerConfig, kind = 'label' }) {
   const normalizedPrinterConfig = { ...printerConfig, ...FIXED_PRINTER_PROFILE };
   const languageResolution = resolveLanguageProvider(normalizedPrinterConfig);
   const isTspl = languageResolution.language === 'TSPL';
+  const isDriver = languageResolution.language === 'DRIVER';
+  if (isDriver && normalizePrinterConnectionType(normalizedPrinterConfig.connectionType) === 'ip') {
+    throw new BusinessRuleError(
+      'Impressoras de rede por IP precisam de uma linguagem de etiqueta (TSPL, ZPL ou EPL). Para imprimir pelo driver, instale a impressora no Windows.',
+      [],
+      { code: 'TOTEM_DRIVER_REQUIRES_WINDOWS_PRINTER' }
+    );
+  }
   const payload = languageResolution.provider.buildLabel(labelModel, normalizedPrinterConfig);
   const layoutDiagnostics = payload?.layoutDiagnostics || null;
   if (isTspl && String(labelModel?.printLayoutMode || 'LEGACY').toUpperCase() === 'FREE' && layoutDiagnostics?.renderedMode === 'LEGACY') {
@@ -822,9 +831,11 @@ function buildLocalPrintJob({ labelModel, printerConfig, kind = 'label' }) {
       }
     );
   }
-  const helperRenderSpec = isTspl
-    ? buildFreeHelperRenderSpec(labelModel, normalizedPrinterConfig)
-    : null;
+  const helperRenderSpec = isDriver
+    ? buildDriverHelperRenderSpec(labelModel, normalizedPrinterConfig)
+    : isTspl
+      ? buildFreeHelperRenderSpec(labelModel, normalizedPrinterConfig)
+      : null;
   const qrDiagnostics = payload?.qrDiagnostics || null;
   const encoding = isTspl ? 'ascii' : 'utf8';
   const contentBuffer = Buffer.isBuffer(payload)

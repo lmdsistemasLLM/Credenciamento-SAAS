@@ -2196,6 +2196,56 @@ function buildFreeHelperRenderSpec(labelModel, printerConfig = {}) {
   };
 }
 
+// Impressao pelo driver do Windows (qualquer impressora): sempre gera a imagem da etiqueta.
+// Com layout personalizado usa o proprio layout; no layout padrao monta um equivalente:
+// nome do evento em cima, campos empilhados e QR Code a direita.
+function buildDriverLegacyElements(labelModel, width, height) {
+  const hasQr = Boolean(normalizePublicQrUrl(labelModel?.activeQrcodeValue || ''));
+  const qrSize = hasQr ? Math.max(14, Math.min(height - 4, 26, width * 0.32)) : 0;
+  const textWidth = Math.max(20, width - 4 - (hasQr ? qrSize + 4 : 0));
+  const elements = [];
+  let y = 2;
+  if (labelModel?.event && labelModel?.header?.showEventName !== false) {
+    elements.push({ id: 'drv-title', type: 'title', x: 2, y, width: textWidth, height: 7, fontSizeMm: 3, alignY: 'center', alignX: 'start' });
+    y += 8;
+  }
+  const fields = Array.isArray(labelModel?.visibleFields) ? labelModel.visibleFields : [];
+  fields.forEach((field, index) => {
+    const fieldKey = String(field?.fieldId || field?.key || '').trim();
+    if (!fieldKey || !String(field?.value || '').trim()) return;
+    const fontSizeMm = index === 0 ? 4 : 2.6;
+    const lineHeight = index === 0 ? 9 : (field?.showLabel === false ? 5 : 8);
+    if (y + lineHeight > height - 1.5) return;
+    elements.push({ id: `drv-field-${index}`, type: 'field', fieldKey, label: field?.label || '', x: 2, y, width: textWidth, height: lineHeight, fontSizeMm, alignY: 'start', alignX: 'start' });
+    y += lineHeight + 1;
+  });
+  if (hasQr) {
+    elements.push({ id: 'drv-qr', type: 'qr', x: width - qrSize - 2, y: Math.max(1, (height - qrSize) / 2), width: qrSize, height: qrSize });
+  }
+  return elements;
+}
+
+function buildDriverHelperRenderSpec(labelModel, printerConfig = {}) {
+  const driverConfig = { ...printerConfig, dpi: 300 };
+  const usesFreeLayout = normalizeFreePrintMode(labelModel?.printLayoutMode) === FREE_PRINT_LAYOUT_MODE
+    && getFreePrintElements(labelModel).length > 0;
+  const width = Number(printerConfig.labelWidth || labelModel?.labelWidth || 100);
+  const height = Number(printerConfig.labelHeight || labelModel?.labelHeight || 40);
+  const model = usesFreeLayout
+    ? labelModel
+    : {
+        ...labelModel,
+        printLayoutMode: FREE_PRINT_LAYOUT_MODE,
+        editorLayout: { enabled: true, elements: buildDriverLegacyElements(labelModel, width, height) }
+      };
+  const spec = buildFreeHelperRenderSpec(model, driverConfig);
+  return {
+    ...spec,
+    output: 'windows-driver',
+    diagnostics: { ...spec.diagnostics, driverSource: usesFreeLayout ? 'FREE' : 'LEGACY' }
+  };
+}
+
 function buildTsplFreeLabelPayload(labelModel, printerConfig = {}) {
   const width = Number(printerConfig.labelWidth || labelModel.labelWidth || 100);
   const height = Number(printerConfig.labelHeight || labelModel.labelHeight || 40);
@@ -2355,6 +2405,7 @@ module.exports = {
   buildLabelModel,
   buildTsplLabelPayload,
   buildFreeHelperRenderSpec,
+  buildDriverHelperRenderSpec,
   buildTsplMinimalTestPayload,
   buildTsplTestPayload,
   buildWhatsAppUrl,

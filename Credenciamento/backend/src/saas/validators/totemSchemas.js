@@ -236,7 +236,7 @@ const totemPrinterConfigSchema = z.object({
   transportMode: z.enum(['raw', 'windows-driver']).optional(),
   printerLanguage: z.preprocess(
     (value) => typeof value === 'string' ? value.trim().toUpperCase() : value,
-    z.enum(['AUTO', 'TSPL', 'ZPL', 'EPL', 'ESC/POS']).optional()
+    z.enum(['AUTO', 'TSPL', 'ZPL', 'EPL', 'ESC/POS', 'DRIVER']).optional()
   ),
   speed: z.enum(['low', 'normal', 'high']).optional(),
   density: z.number().int().min(1).max(15).optional(),
@@ -272,7 +272,7 @@ const totemPrinterConfigSchema = z.object({
     model: nullableTrimmedString,
     language: z.preprocess(
       (value) => typeof value === 'string' ? value.trim().toUpperCase() : value,
-      z.enum(['TSPL', 'ZPL', 'EPL']).optional()
+      z.enum(['TSPL', 'ZPL', 'EPL', 'ESC/POS', 'DRIVER']).optional()
     ),
     dpi: nullablePositiveInt,
     widthMm: nullablePositiveNumber,
@@ -336,7 +336,7 @@ const printerTestConfigSchema = z.object({
   ),
   printerLanguage: z.preprocess(
     (value) => typeof value === 'string' ? value.trim().toLowerCase() : value,
-    z.enum(['auto', 'tspl', 'zpl', 'epl', 'esc/pos'])
+    z.enum(['auto', 'tspl', 'zpl', 'epl', 'esc/pos', 'driver'])
   ),
   printerName: z.string().trim().optional().default(''),
   ip: z.string().trim().optional().default(''),

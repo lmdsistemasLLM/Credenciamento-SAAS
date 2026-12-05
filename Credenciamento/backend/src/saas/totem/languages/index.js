@@ -2,12 +2,14 @@ const tsplProvider = require('./tsplProvider');
 const zplProvider = require('./zplProvider');
 const eplProvider = require('./eplProvider');
 const escposProvider = require('./escposProvider');
+const driverProvider = require('./driverProvider');
 
 const providers = new Map([
   ['TSPL', tsplProvider],
   ['ZPL', zplProvider],
   ['EPL', eplProvider],
-  ['ESC/POS', escposProvider]
+  ['ESC/POS', escposProvider],
+  ['DRIVER', driverProvider]
 ]);
 
 function normalizeLanguage(value) {

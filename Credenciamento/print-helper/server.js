@@ -21,14 +21,14 @@ if (fsSync.existsSync(envFile)) {
 const execFileAsync = promisify(execFile);
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.LMD_HELPER_PORT || 3210);
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ALLOWED_ORIGINS = 'https://admincredenciamento.lmdsistemasdev.qzz.io,https://credenciamento.lmdsistemasdev.qzz.io,https://totemcredenciamento.lmdsistemasdev.qzz.io,http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175';
 const allowedOrigins = new Set(String(process.env.LMD_ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS).split(',').map((value) => value.trim()).filter(Boolean));
 // A pagina de status do proprio Helper (http://127.0.0.1:3210/) tambem precisa chamar a API.
 allowedOrigins.add(`http://${HOST}:${PORT}`);
 allowedOrigins.add(`http://localhost:${PORT}`);
-const SUPPORTED_LANGUAGES = new Set(['TSPL', 'ZPL', 'EPL', 'ESC/POS']);
+const SUPPORTED_LANGUAGES = new Set(['TSPL', 'ZPL', 'EPL', 'ESC/POS', 'DRIVER']);
 const DEFAULT_ENV = `LMD_HELPER_PORT=3210\r\nLMD_ALLOWED_ORIGINS=${DEFAULT_ALLOWED_ORIGINS}\r\n`;
 const LOG_DIR = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'LMD', 'PrinterHelper', 'logs');
 
@@ -831,6 +831,7 @@ async function renderFreeLayoutBitmap(renderSpec) {
     const content = buildFullBitmapTspl(renderSpec, monochrome);
     return {
       content,
+      monochrome,
       diagnostics: {
         mode: 'FREE_BITMAP_V1',
         widthDots: monochrome.width,
@@ -1233,6 +1234,130 @@ function getRememberedPrintJob(jobId) {
   return recentPrintJobs.get(String(jobId || '').trim()) || null;
 }
 
+// ---------- Impressao pelo driver do Windows (qualquer impressora) ----------
+// Converte o bitmap 1-bit da etiqueta (bit 1 = branco) em um BMP monocromatico.
+function monochromeToBmp(monochrome, dpi = 300) {
+  const { width, height, widthBytes, data } = monochrome;
+  const rowStride = Math.ceil(widthBytes / 4) * 4;
+  const pixelBytes = rowStride * height;
+  const headerSize = 14 + 40 + 8;
+  const buffer = Buffer.alloc(headerSize + pixelBytes, 0);
+  const pixelsPerMeter = Math.round((dpi / 25.4) * 1000);
+  buffer.write('BM', 0, 'ascii');
+  buffer.writeUInt32LE(buffer.length, 2);
+  buffer.writeUInt32LE(headerSize, 10);
+  buffer.writeUInt32LE(40, 14);
+  buffer.writeInt32LE(width, 18);
+  buffer.writeInt32LE(height, 22);
+  buffer.writeUInt16LE(1, 26);
+  buffer.writeUInt16LE(1, 28);
+  buffer.writeUInt32LE(0, 30);
+  buffer.writeUInt32LE(pixelBytes, 34);
+  buffer.writeInt32LE(pixelsPerMeter, 38);
+  buffer.writeInt32LE(pixelsPerMeter, 42);
+  buffer.writeUInt32LE(2, 46);
+  buffer.writeUInt32LE(2, 50);
+  // Paleta: indice 0 = preto, indice 1 = branco.
+  buffer.writeUInt32LE(0x00000000, 54);
+  buffer.writeUInt32LE(0x00ffffff, 58);
+  for (let y = 0; y < height; y += 1) {
+    const sourceRow = y * widthBytes;
+    const targetRow = headerSize + ((height - 1 - y) * rowStride);
+    data.copy(buffer, targetRow, sourceRow, sourceRow + widthBytes);
+    for (let pad = widthBytes; pad < rowStride; pad += 1) buffer[targetRow + pad] = 0xff;
+  }
+  return buffer;
+}
+
+const DRIVER_PRINT_POWERSHELL = String.raw`
+param(
+  [Parameter(Mandatory=$true)][string]$PrinterName,
+  [Parameter(Mandatory=$true)][string]$ImagePath,
+  [double]$WidthMm = 100,
+  [double]$HeightMm = 40,
+  [int]$Copies = 1
+)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Drawing
+$image = [System.Drawing.Image]::FromFile($ImagePath)
+$document = New-Object System.Drawing.Printing.PrintDocument
+$document.PrinterSettings.PrinterName = $PrinterName
+if (-not $document.PrinterSettings.IsValid) { throw "Impressora nao encontrada no Windows: $PrinterName" }
+$document.DocumentName = 'Etiqueta LMD Credenciamento'
+$document.PrinterSettings.Copies = [int16][Math]::Max(1, $Copies)
+$document.DefaultPageSettings.Margins = New-Object System.Drawing.Printing.Margins(0, 0, 0, 0)
+$script:placement = $null
+$document.add_PrintPage({
+  param($sender, $e)
+  $graphics = $e.Graphics
+  $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::NearestNeighbor
+  $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::Half
+  # Unidade padrao: 1/100 de polegada.
+  $labelWidth = $WidthMm / 25.4 * 100
+  $labelHeight = $HeightMm / 25.4 * 100
+  $page = $e.PageBounds
+  $hardX = $e.PageSettings.HardMarginX
+  $hardY = $e.PageSettings.HardMarginY
+  $printableWidth = $e.PageSettings.PrintableArea.Width
+  $printableHeight = $e.PageSettings.PrintableArea.Height
+  # Folha grande (A4/carta): etiqueta no tamanho real, a 1 cm do canto. Papel pequeno: encaixa.
+  $margin = 0
+  if ($page.Width -ge ($labelWidth + 80) -and $page.Height -ge ($labelHeight + 80)) { $margin = 39.37 }
+  $x = [Math]::Max($margin - $hardX, 0)
+  $y = [Math]::Max($margin - $hardY, 0)
+  $scale = [Math]::Min(1, [Math]::Min(($printableWidth - $x) / $labelWidth, ($printableHeight - $y) / $labelHeight))
+  if ($scale -le 0) { $scale = 1 }
+  $drawWidth = $labelWidth * $scale
+  $drawHeight = $labelHeight * $scale
+  $graphics.DrawImage($image, [single]$x, [single]$y, [single]$drawWidth, [single]$drawHeight)
+  $script:placement = @{ pageWidthMm = [Math]::Round($page.Width * 0.254, 1); pageHeightMm = [Math]::Round($page.Height * 0.254, 1); scale = [Math]::Round($scale, 3) }
+  $e.HasMorePages = $false
+})
+try { $document.Print() } finally { $image.Dispose(); $document.Dispose() }
+@{ spooled = $true; printer = $PrinterName; placement = $script:placement } | ConvertTo-Json -Compress
+`;
+
+async function printWindowsDriverImage(printerName, bmp, renderSpec, { timeoutMs = 30000 } = {}) {
+  if (process.platform !== 'win32') {
+    throw createPrintError('DRIVER_PRINT_WINDOWS_REQUIRED', 'A impressao pelo driver precisa do Windows.');
+  }
+  const token = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  const imagePath = path.join(os.tmpdir(), `lmd-driver-label-${token}.bmp`);
+  const ps1Path = path.join(os.tmpdir(), `lmd-driver-print-${token}.ps1`);
+  try {
+    await fs.writeFile(imagePath, bmp);
+    await fs.writeFile(ps1Path, `﻿${DRIVER_PRINT_POWERSHELL}`, 'utf8');
+    const { stdout, stderr } = await execFileAsync('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', ps1Path,
+      '-PrinterName', printerName,
+      '-ImagePath', imagePath,
+      '-WidthMm', String(Number(renderSpec.widthMm || 100)),
+      '-HeightMm', String(Number(renderSpec.heightMm || 40)),
+      '-Copies', String(Math.max(1, Number(renderSpec.copies || 1)))
+    ], { windowsHide: true, timeout: timeoutMs, maxBuffer: 1024 * 1024 });
+    const outputLine = String(stdout || '').trim().split(/\r?\n/).filter(Boolean).at(-1) || '{}';
+    const output = JSON.parse(outputLine);
+    return {
+      printerName,
+      bytesSent: bmp.length,
+      exitCode: 0,
+      stderr: String(stderr || '').trim(),
+      spoolAccepted: output.spooled === true,
+      transport: 'windows-driver',
+      placement: output.placement || null
+    };
+  } catch (error) {
+    if (error?.code && String(error.code).startsWith('DRIVER_PRINT_')) throw error;
+    const detail = String(error?.stderr || error?.message || '').split(/\r?\n/).find((line) => line.trim()) || '';
+    throw createPrintError('DRIVER_PRINT_FAILED', `O Windows nao conseguiu imprimir a etiqueta pelo driver da impressora. ${detail}`.trim(), {
+      cause: error?.message || String(error)
+    });
+  } finally {
+    await fs.rm(imagePath, { force: true }).catch(() => {});
+    await fs.rm(ps1Path, { force: true }).catch(() => {});
+  }
+}
+
 async function printJob(body, dependencies = {}) {
   const startedAt = Date.now();
   const job = normalizePrintJob(body);
@@ -1245,9 +1370,19 @@ async function printJob(body, dependencies = {}) {
   });
   let content = decodeBase64Strict(job.contentBase64);
   let freeRenderDiagnostics = null;
+  const driverMode = String(job.language || job.profile?.language || '').toUpperCase() === 'DRIVER';
+  if (driverMode && job.renderSpec?.mode !== 'FREE_BITMAP_V1') {
+    throw createPrintError('DRIVER_RENDER_SPEC_MISSING', 'O sistema nao enviou o desenho da etiqueta para imprimir pelo driver. Atualize o painel.');
+  }
+  if (driverMode && job.destination.type === 'network') {
+    throw createPrintError('DRIVER_REQUIRES_WINDOWS_PRINTER', 'Para imprimir pelo driver, a impressora precisa estar instalada no Windows.');
+  }
   if (job.renderSpec?.mode === 'FREE_BITMAP_V1') {
-    const rendered = await renderFreeLayoutBitmap(job.renderSpec);
-    content = rendered.content;
+    const renderer = dependencies.renderFreeLayoutBitmap || renderFreeLayoutBitmap;
+    const rendered = await renderer(job.renderSpec);
+    content = driverMode
+      ? monochromeToBmp(rendered.monochrome, Number(job.renderSpec.dpi || 300))
+      : rendered.content;
     freeRenderDiagnostics = rendered.diagnostics;
     writeRuntimeLog('FREE_LAYOUT_RENDERED', { jobId: job.id, ...freeRenderDiagnostics });
   }
@@ -1297,20 +1432,25 @@ async function printJob(body, dependencies = {}) {
       matchedPrinterName: queueResolution.matchedPrinter.name,
       matchType: queueResolution.matchType
     });
-    const sendWindowsRaw = dependencies.printWindowsRaw || printWindowsRaw;
-    transportResult = await sendWindowsRaw(
-      queueResolution.matchedPrinter.name,
-      content,
-      { timeoutMs: 15000 }
-    );
+    if (driverMode) {
+      const sendDriver = dependencies.printWindowsDriverImage || printWindowsDriverImage;
+      transportResult = await sendDriver(queueResolution.matchedPrinter.name, content, job.renderSpec);
+    } else {
+      const sendWindowsRaw = dependencies.printWindowsRaw || printWindowsRaw;
+      transportResult = await sendWindowsRaw(
+        queueResolution.matchedPrinter.name,
+        content,
+        { timeoutMs: 15000 }
+      );
+    }
   }
   const result = {
     success: true,
-    code: 'RAW_PRINT_ACCEPTED',
+    code: driverMode ? 'DRIVER_PRINT_ACCEPTED' : 'RAW_PRINT_ACCEPTED',
     jobId,
     provider: 'lmd-totem-helper',
     printedAt: new Date().toISOString(),
-    message: 'Trabalho enviado para a impressora.',
+    message: driverMode ? 'Etiqueta enviada pelo driver do Windows.' : 'Trabalho enviado para a impressora.',
     language: config.language,
     durationMs: Date.now() - startedAt,
     renderedMode: freeRenderDiagnostics?.mode || 'RAW_PASSTHROUGH',
@@ -1907,6 +2047,8 @@ module.exports = {
   testPrinter,
   printJob,
   printWindowsRaw,
+  printWindowsDriverImage,
+  monochromeToBmp,
   installPackagedHelper,
   buildStatusPage,
   buildTrayScript

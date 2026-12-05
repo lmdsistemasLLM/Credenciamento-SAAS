@@ -53,7 +53,8 @@ const PRINTER_LANGUAGE_OPTIONS = [
   { value: 'TSPL', label: 'TSPL' },
   { value: 'ZPL', label: 'ZPL' },
   { value: 'EPL', label: 'EPL' },
-  { value: 'ESC/POS', label: 'ESC/POS' }
+  { value: 'ESC/POS', label: 'ESC/POS' },
+  { value: 'DRIVER', label: 'Qualquer impressora (pelo Windows)' }
 ]
 
 const FIXED_PRINTER_PROFILE = Object.freeze({
@@ -1334,6 +1335,13 @@ function TotemPreview({ tenant, event, settings }) {
   )
 }
 
+// Etiquetas com linguagem propria primeiro, depois as que imprimem pelo Windows.
+function printerCardRank(card) {
+  if (!card.language) return 0
+  if (card.language === 'DRIVER') return card.regularPrinter ? 1 : 2
+  return 3
+}
+
 function describePrinterTarget(useLabelPrint, printer = {}) {
   if (!useLabelPrint) return 'impressão desligada'
   const type = String(printer?.connectionType || 'windows').toLowerCase()
@@ -2400,10 +2408,11 @@ async function handleSave() {
           detail: [printer.shared ? 'Compartilhada' : 'Neste computador', printer.portName, printer.driverName].filter(Boolean).join(' · '),
           language: detection.language,
           notLabelPrinter: detection.notLabelPrinter,
+          regularPrinter: Boolean(detection.regularPrinter),
           selected: normalizedConnectionType !== 'ip' && selectedName === value
         }
       })
-      .sort((left, right) => Number(Boolean(right.language)) - Number(Boolean(left.language)))
+      .sort((left, right) => printerCardRank(right) - printerCardRank(left))
   }, [printerDiscovery.printers, draft.printerConfigJson?.printerName, normalizedConnectionType])
 
   const printerValidationErrors = validatePrinterDraft(draft)
@@ -3445,10 +3454,10 @@ async function handleSave() {
                       <section className="totem-printer-simple">
                         <div className="totem-printer-simple__head">
                           <div>
-                            <strong>Escolha a impressora de etiquetas</strong>
+                            <strong>Escolha a impressora</strong>
                             <small>
                               {helperStatus.connected
-                                ? 'Estas são as impressoras instaladas neste computador. Clique na de etiquetas.'
+                                ? 'Estas são as impressoras instaladas neste computador. Pode ser de etiqueta ou comum: clique na que vai usar.'
                                 : 'Conecte o robô de impressão para ver as impressoras deste computador.'}
                             </small>
                           </div>
@@ -3476,7 +3485,9 @@ async function handleSave() {
                                   <small>{printer.detail}</small>
                                 </span>
                                 <span className={`totem-printer-card__tag ${printer.language ? 'is-label' : ''}`}>
-                                  {printer.language || (printer.notLabelPrinter ? 'Não é de etiqueta' : 'Linguagem ?')}
+                                  {printer.language === 'DRIVER'
+                                    ? (printer.regularPrinter ? 'Comum · pelo Windows' : 'Pelo Windows')
+                                    : printer.language || 'Não imprime'}
                                 </span>
                               </button>
                             ))}
