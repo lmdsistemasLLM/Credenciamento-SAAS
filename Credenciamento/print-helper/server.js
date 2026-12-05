@@ -93,7 +93,8 @@ function buildRuntimeStatus(req) {
       freeTextWordWrapV2: true,
       printJobStatus: true,
       freeLogoDataUrl: true,
-      freeLogoHttp: true
+      freeLogoHttp: true,
+      driverImagePrint: true
     }
   };
 }

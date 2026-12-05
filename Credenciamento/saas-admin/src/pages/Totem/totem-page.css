@@ -6814,3 +6814,4 @@ body:has(.totem-page),
 .totem-printer-simple__result.is-warning,
 .totem-printer-simple__result.is-primary,
 .totem-printer-simple__result.is-neutral { background: var(--surface-2); color: var(--text); }
+.totem-printer-card:disabled { cursor: not-allowed; }

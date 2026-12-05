@@ -1669,6 +1669,7 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
         localAccessGranted: true,
         url: `http://${result?.host || '127.0.0.1'}:${result?.port || 3210}`,
         version: result?.version || '',
+        capabilities: result?.capabilities || {},
         checkedAt: new Date().toISOString(),
         errorCode: '',
         errorMessage: ''
@@ -2234,6 +2235,7 @@ async function handleSave() {
         localAccessGranted: connected,
         url: `http://${result?.host || '127.0.0.1'}:${result?.port || 3210}`,
         version: result?.version || '',
+        capabilities: result?.capabilities || {},
         checkedAt: new Date().toISOString(),
         errorCode: '',
         errorMessage: ''
@@ -2342,6 +2344,11 @@ async function handleSave() {
 
     if (firstPrinterError) {
       add({ type: 'error', message: firstPrinterError })
+      return
+    }
+
+    if (helperNeedsUpdateForDriver) {
+      add({ type: 'error', message: 'O robô de impressão deste computador está desatualizado e ainda não imprime em impressoras comuns. Baixe e instale a versão nova.' })
       return
     }
 
@@ -2480,6 +2487,11 @@ async function handleSave() {
     }
   }, [draft, savedSettings])
 
+  const helperNeedsUpdateForDriver = Boolean(
+    helperStatus.connected
+    && String(draft.printerConfigJson?.printerLanguage || '').toUpperCase() === 'DRIVER'
+    && !helperStatus.capabilities?.driverImagePrint
+  )
   const neverPublished = Boolean(selectedEventId && !settingsLoading && publication.publishedRevision === 0)
   const draftPrinterLabel = describePrinterTarget(draft.useLabelPrint, draft.printerConfigJson)
   const publishedPrinterLabel = publication.publishedPrint
@@ -3451,6 +3463,19 @@ async function handleSave() {
                         </div>
                       ) : null}
 
+                      {helperNeedsUpdateForDriver ? (
+                        <div className="totem-printer-publish-warning" role="alert">
+                          <strong>Atualize o robô de impressão deste computador</strong>
+                          <span>
+                            O robô instalado aqui{helperStatus.version ? ` (versão ${helperStatus.version})` : ''} ainda não imprime em impressoras comuns.
+                            Baixe o instalador novo e abra: ele substitui o antigo sozinho. Depois clique em Conectar de novo.
+                          </span>
+                          <div>
+                            <a className="btn btn-primary btn-md" href={HELPER_INSTALLER_URL} download>Baixar robô atualizado</a>
+                          </div>
+                        </div>
+                      ) : null}
+
                       <section className="totem-printer-simple">
                         <div className="totem-printer-simple__head">
                           <div>
@@ -3478,6 +3503,8 @@ async function handleSave() {
                                 aria-checked={printer.selected}
                                 className={`totem-printer-card ${printer.selected ? 'is-selected' : ''} ${printer.notLabelPrinter ? 'is-muted' : ''}`}
                                 onClick={() => handleSelectPrinter(printer.source)}
+                                disabled={printer.notLabelPrinter && !printer.selected}
+                                title={printer.notLabelPrinter ? 'Esta impressora só gera arquivo (PDF/XPS) e não imprime no papel.' : undefined}
                               >
                                 <span className="totem-printer-card__check" aria-hidden="true">{printer.selected ? '✓' : ''}</span>
                                 <span className="totem-printer-card__body">
