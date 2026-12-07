@@ -229,8 +229,19 @@ function Stop-FrontsDev {
       continue
     }
     Write-Host "Parando tela $front..."
-    # Encerra tambem o cmd/npm que abriu o Vite
-    & taskkill.exe /PID $processo.ParentProcessId /T /F 2>&1 | Out-Null
+    # Encerra tambem o cmd/npm que abriu o Vite. O processo pai pode ja ter fechado
+    # (ex.: janela fechada a mao); nesse caso o taskkill reclama e nao pode parar a atualizacao.
+    $pai = Get-Process -Id $processo.ParentProcessId -ErrorAction SilentlyContinue
+    $alvo = if ($pai) { $processo.ParentProcessId } else { $processo.ProcessId }
+    $preferencia = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+      & taskkill.exe /PID $alvo /T /F 2>&1 | Out-Null
+    } catch {
+      # Ignora: o Stop-Process abaixo garante que o Vite parou.
+    } finally {
+      $ErrorActionPreference = $preferencia
+    }
     Stop-Process -Id $processo.ProcessId -Force -ErrorAction SilentlyContinue
   }
 }
