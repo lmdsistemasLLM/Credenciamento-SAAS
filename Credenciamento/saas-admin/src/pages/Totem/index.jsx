@@ -3211,7 +3211,7 @@ async function handleSave() {
                         <p className="totem-identification-simple__next">
                           <strong>Layout da impressão:</strong>{' '}
                           {printLayoutMode === 'FREE'
-                            ? 'Personalizado (TSPL) — usa o editor e mantém fallback automático para o modelo homologado se alguma composição não couber.'
+                            ? 'Personalizado (TSPL ou qualquer impressora pelo Windows) — usa o editor e mantém fallback automático para o modelo homologado se alguma composição não couber.'
                             : 'Modelo homologado atual — nenhuma mudança na impressão existente.'}
                         </p>
 

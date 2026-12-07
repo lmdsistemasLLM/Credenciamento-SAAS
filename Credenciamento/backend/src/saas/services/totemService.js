@@ -198,9 +198,10 @@ function assertFreePrintLayoutConfiguration(settings) {
     ...settings.printerConfigJson,
     ...FIXED_PRINTER_PROFILE
   });
-  if (languageResolution.language && languageResolution.language !== 'TSPL') {
+  // TSPL recebe o layout como bitmap; DRIVER imprime a mesma imagem pelo Windows.
+  if (languageResolution.language && !['TSPL', 'DRIVER'].includes(languageResolution.language)) {
     throw new BusinessRuleError(
-      'O layout personalizado da etiqueta esta homologado inicialmente apenas para impressoras TSPL.',
+      `O layout personalizado ainda nao sai em ${languageResolution.language}. Na aba Impressora, escolha a linguagem "Qualquer impressora (pelo Windows)" ou TSPL.`,
       [],
       { code: 'TOTEM_FREE_LABEL_TSPL_REQUIRED' }
     );
