@@ -21,7 +21,7 @@ if (fsSync.existsSync(envFile)) {
 const execFileAsync = promisify(execFile);
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.LMD_HELPER_PORT || 3210);
-const VERSION = '1.7.1';
+const VERSION = '1.7.2';
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ALLOWED_ORIGINS = 'https://admincredenciamento.lmdsistemasdev.qzz.io,https://credenciamento.lmdsistemasdev.qzz.io,https://totemcredenciamento.lmdsistemasdev.qzz.io,http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175';
 const allowedOrigins = new Set(String(process.env.LMD_ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS).split(',').map((value) => value.trim()).filter(Boolean));
@@ -1370,6 +1370,13 @@ function describeRenderWarnings(renderSpec, diagnostics) {
       ? `A logo nao foi impressa (${diagnostics.logoError || 'imagem nao carregou'}).`
       : 'A logo nao foi impressa porque o Totem e a empresa nao tem logo cadastrada.');
   }
+  const qrStatus = renderSpec.diagnostics?.qrStatus;
+  const hasQr = elements.some((element) => element?.type === 'qr');
+  if (!hasQr && qrStatus === 'no-phone') {
+    warnings.push('O QR Code nao saiu: este participante nao tem telefone valido no cadastro.');
+  } else if (!hasQr && qrStatus === 'disabled' && renderSpec.diagnostics?.layoutHasQr) {
+    warnings.push('O QR Code nao saiu porque esta desligado na aba Etiqueta.');
+  }
   return warnings;
 }
 
@@ -2068,6 +2075,7 @@ module.exports = {
   printWindowsRaw,
   printWindowsDriverImage,
   monochromeToBmp,
+  overlayQrBitmap,
   installPackagedHelper,
   buildStatusPage,
   buildTrayScript

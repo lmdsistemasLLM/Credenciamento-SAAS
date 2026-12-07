@@ -2371,12 +2371,19 @@ async function handleSave() {
       }
 
       const localResult = await printLocalJob(body.data?.printJob, { source: 'admin-test' })
-      const sentElements = body.data?.printJob?.renderSpec?.elements || []
+      const sentSpec = body.data?.printJob?.renderSpec || null
+      const sentElements = sentSpec?.elements || []
+      const qrStatus = sentSpec?.diagnostics?.qrStatus
       const qrNotes = []
-      if (draft.labelConfigJson?.printLayoutMode === 'FREE' && !sentElements.some((element) => element?.type === 'qr')) {
-        qrNotes.push(draft.labelConfigJson?.qr?.enabled === false
-          ? 'O QR Code não saiu porque está desligado na aba Etiqueta.'
-          : 'O QR Code não saiu: confira na aba Etiqueta se ele está ligado e qual campo de telefone usa.')
+      if (!sentElements.some((element) => element?.type === 'qr') && !String(localResult.message || '').includes('QR Code')) {
+        if (qrStatus === 'disabled' || draft.labelConfigJson?.printWhatsAppQrCode === false) {
+          qrNotes.push('O QR Code não saiu porque está desligado: na aba Etiqueta, ligue “Adicionar QR Code do WhatsApp”, salve e publique.')
+        } else if (sentSpec) {
+          qrNotes.push('O QR Code não saiu: confira na aba Etiqueta qual campo de telefone ele usa.')
+        }
+      }
+      if (qrNotes.length && hasUnsavedChanges) {
+        qrNotes.push('Atenção: o teste usa a etiqueta salva. Salve o rascunho para testar as mudanças feitas agora.')
       }
       if (qrNotes.length) localResult.message = [localResult.message, ...qrNotes].filter(Boolean).join(' ')
       setRuntimePrinterDiagnostics({

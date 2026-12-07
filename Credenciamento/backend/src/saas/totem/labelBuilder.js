@@ -858,6 +858,8 @@ return {
     activeQrcodeValue,
     activeQrcodeLabel,
     printWhatsAppQrCode,
+    // Por que o QR saiu ou nao: ok | disabled | no-phone
+    qrStatus: !qrEnabled ? 'disabled' : (activeQrcodeValue ? 'ok' : 'no-phone'),
     footerText: toDisplayValue(
       totemSettings?.footerText
       || layoutConfig.footerText
@@ -2191,6 +2193,8 @@ function buildFreeHelperRenderSpec(labelModel, printerConfig = {}) {
       requestedMode: FREE_PRINT_LAYOUT_MODE,
       renderedMode: 'FREE_BITMAP_V1',
       elementCount: renderElements.length,
+      qrStatus: labelModel?.qrStatus || null,
+      layoutHasQr: sourceElements.some((element) => element.type === 'qr'),
       autoAdjustedCount: elements.filter((element) => element.autoAdjusted).length
     }
   };
@@ -2248,7 +2252,11 @@ function buildDriverHelperRenderSpec(labelModel, printerConfig = {}) {
   return {
     ...spec,
     output: 'windows-driver',
-    diagnostics: { ...spec.diagnostics, driverSource: usesFreeLayout ? 'FREE' : 'LEGACY' }
+    diagnostics: {
+      ...spec.diagnostics,
+      driverSource: usesFreeLayout ? 'FREE' : 'LEGACY',
+      qrStatus: labelModel?.qrStatus || (normalizePublicQrUrl(labelModel?.activeQrcodeValue || '') ? 'ok' : 'disabled')
+    }
   };
 }
 
