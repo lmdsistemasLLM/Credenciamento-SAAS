@@ -52,3 +52,27 @@ test('linguagem DRIVER sem desenho da etiqueta explica o problema', async () => 
     profile: { language: 'DRIVER', widthMm: 100, heightMm: 40 }
   }, { printers: [officePrinter] }), { code: 'DRIVER_RENDER_SPEC_MISSING' });
 });
+
+test('guarda a ultima etiqueta desenhada e explica o papel do driver', async () => {
+  const http = require('node:http');
+  const { server } = require('../server');
+  const result = await printJob({
+    id: 'drv-3',
+    destination: { type: 'windows', printerName: 'HP LaserJet Recepcao' },
+    language: 'DRIVER',
+    contentBase64: Buffer.from('X').toString('base64'),
+    renderSpec: { mode: 'FREE_BITMAP_V1', output: 'windows-driver', dpi: 300, widthMm: 100, heightMm: 40, elements: [{ type: 'title' }] },
+    profile: { language: 'DRIVER', widthMm: 100, heightMm: 40 }
+  }, {
+    printers: [officePrinter],
+    renderFreeLayoutBitmap: async () => ({ content: Buffer.from('T'), monochrome: fakeMonochrome(), diagnostics: { mode: 'FREE_BITMAP_V1' } }),
+    printWindowsDriverImage: async (name, bmp) => ({ printerName: name, bytesSent: bmp.length, exitCode: 0, stderr: '', spoolAccepted: true, placement: { pageWidthMm: 100, pageHeightMm: 12, scale: 1 } })
+  });
+  assert.match(result.message, /100 x 12 mm/);
+  assert.match(result.message, /menor que a etiqueta/);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const body = await new Promise((resolve) => http.get({ host: '127.0.0.1', port, path: '/last-label.bmp' }, (res) => { const chunks = []; res.on('data', (c) => chunks.push(c)); res.on('end', () => resolve(Buffer.concat(chunks))); }));
+  server.close();
+  assert.equal(body.toString('ascii', 0, 2), 'BM');
+});

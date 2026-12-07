@@ -1,6 +1,6 @@
 {
   "name": "lmd-totem-helper",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "private": true,
   "description": "Servico local de impressao do Credenciamento SaaS White Label - quebra real de nomes longos",
   "main": "server.js",

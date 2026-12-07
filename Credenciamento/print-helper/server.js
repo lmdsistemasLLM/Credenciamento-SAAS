@@ -21,7 +21,7 @@ if (fsSync.existsSync(envFile)) {
 const execFileAsync = promisify(execFile);
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.LMD_HELPER_PORT || 3210);
-const VERSION = '1.7.2';
+const VERSION = '1.7.3';
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ALLOWED_ORIGINS = 'https://admincredenciamento.lmdsistemasdev.qzz.io,https://credenciamento.lmdsistemasdev.qzz.io,https://totemcredenciamento.lmdsistemasdev.qzz.io,http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175';
 const allowedOrigins = new Set(String(process.env.LMD_ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS).split(',').map((value) => value.trim()).filter(Boolean));
@@ -52,6 +52,9 @@ function writeRuntimeLog(event, details = {}) {
 }
 
 // Contadores mostrados na pagina de status e no icone da bandeja.
+// Ultima etiqueta desenhada pelo robo, mostrada na pagina de status para conferir.
+let lastLabelImage = null;
+
 const printActivity = { startedAt: new Date().toISOString(), printed: 0, failed: 0, last: null };
 
 function recordPrintActivity(success, info = {}) {
@@ -1359,6 +1362,18 @@ async function printWindowsDriverImage(printerName, bmp, renderSpec, { timeoutMs
   }
 }
 
+function describePlacement(placement, renderSpec) {
+  const width = Number(placement.pageWidthMm || 0);
+  const height = Number(placement.pageHeightMm || 0);
+  const scale = Number(placement.scale || 1);
+  const labelWidth = Number(renderSpec?.widthMm || 100);
+  const labelHeight = Number(renderSpec?.heightMm || 40);
+  let note = `Papel configurado no driver: ${width} x ${height} mm (etiqueta de ${labelWidth} x ${labelHeight} mm).`;
+  if (scale < 0.98) note += ` A etiqueta foi reduzida para ${Math.round(scale * 100)}% para caber.`;
+  if (height && height < labelHeight - 1) note += ' O papel do driver e menor que a etiqueta: ajuste o tamanho do papel nas preferencias da impressora no Windows.';
+  return note;
+}
+
 // Avisos para quem testa: o que estava no layout e nao saiu na etiqueta.
 function describeRenderWarnings(renderSpec, diagnostics) {
   if (!renderSpec || !diagnostics) return [];
@@ -1402,9 +1417,11 @@ async function printJob(body, dependencies = {}) {
   if (job.renderSpec?.mode === 'FREE_BITMAP_V1') {
     const renderer = dependencies.renderFreeLayoutBitmap || renderFreeLayoutBitmap;
     const rendered = await renderer(job.renderSpec);
-    content = driverMode
-      ? monochromeToBmp(rendered.monochrome, Number(job.renderSpec.dpi || 300))
-      : rendered.content;
+    const labelBmp = rendered.monochrome ? monochromeToBmp(rendered.monochrome, Number(job.renderSpec.dpi || 300)) : null;
+    if (labelBmp) {
+      lastLabelImage = { bmp: labelBmp, at: new Date().toISOString(), printer: job.destination.printerName || job.destination.host || null, mode: driverMode ? 'driver' : 'raw', placement: null, elements: (job.renderSpec.elements || []).map((element) => element?.type) };
+    }
+    content = driverMode ? labelBmp : rendered.content;
     freeRenderDiagnostics = rendered.diagnostics;
     writeRuntimeLog('FREE_LAYOUT_RENDERED', { jobId: job.id, ...freeRenderDiagnostics });
   }
@@ -1466,6 +1483,10 @@ async function printJob(body, dependencies = {}) {
       );
     }
   }
+  if (lastLabelImage && transportResult?.placement) lastLabelImage.placement = transportResult.placement;
+  const placementNote = driverMode && transportResult?.placement
+    ? describePlacement(transportResult.placement, job.renderSpec)
+    : '';
   const result = {
     success: true,
     code: driverMode ? 'DRIVER_PRINT_ACCEPTED' : 'RAW_PRINT_ACCEPTED',
@@ -1474,8 +1495,9 @@ async function printJob(body, dependencies = {}) {
     printedAt: new Date().toISOString(),
     message: [
       driverMode ? 'Etiqueta enviada pelo driver do Windows.' : 'Trabalho enviado para a impressora.',
-      ...describeRenderWarnings(job.renderSpec, freeRenderDiagnostics)
-    ].join(' '),
+      ...describeRenderWarnings(job.renderSpec, freeRenderDiagnostics),
+      placementNote
+    ].filter(Boolean).join(' '),
     warnings: describeRenderWarnings(job.renderSpec, freeRenderDiagnostics),
     language: config.language,
     durationMs: Date.now() - startedAt,
@@ -1505,7 +1527,7 @@ function sendHtml(res, html) {
     'content-type': 'text/html; charset=utf-8',
     'cache-control': 'no-store',
     'x-frame-options': 'DENY',
-    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:"
+    'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data: 'self'"
   });
   res.end(html);
 }
@@ -1612,6 +1634,12 @@ function buildStatusPage() {
     <ul id="printers"><li class="empty">Carregando impressoras...</li></ul>
   </section>
 
+  <section class="card" id="lastLabelCard" style="display:none">
+    <h2>Última etiqueta desenhada</h2>
+    <p id="lastLabelInfo">É exatamente isto que o robô mandou para a impressora.</p>
+    <img id="lastLabelImg" alt="Última etiqueta" style="display:block;width:100%;max-width:520px;margin-top:12px;border:1px solid var(--line);border-radius:8px;image-rendering:pixelated;background:#fff">
+  </section>
+
   <section class="card">
     <h2>Próximo passo</h2>
     <ol>
@@ -1707,6 +1735,22 @@ function buildStatusPage() {
       });
   }
 
+  var lastLabelAt = '';
+  function loadLastLabel() {
+    fetch('/last-label').then(function (r) { return r.json(); }).then(function (body) {
+      var info = body && body.data;
+      if (!info || info.at === lastLabelAt) return;
+      lastLabelAt = info.at;
+      document.getElementById('lastLabelCard').style.display = '';
+      document.getElementById('lastLabelImg').src = '/last-label.bmp?t=' + encodeURIComponent(info.at);
+      var text = 'Gerada às ' + new Date(info.at).toLocaleTimeString('pt-BR') + (info.printer ? ' para ' + info.printer : '') + '. Itens: ' + (info.elements || []).join(', ') + '.';
+      if (info.placement) text += ' Papel do driver: ' + info.placement.pageWidthMm + ' x ' + info.placement.pageHeightMm + ' mm, escala ' + Math.round(info.placement.scale * 100) + '%.';
+      document.getElementById('lastLabelInfo').textContent = text;
+    }).catch(function () {});
+  }
+  loadLastLabel();
+  setInterval(loadLastLabel, 5000);
+
   document.getElementById('reload').addEventListener('click', load);
   load();
   setInterval(function () {
@@ -1725,6 +1769,14 @@ const server = http.createServer(async (req, res) => {
   try {
     const pathname = String(req.url || '/').split('?')[0];
     if (req.method === 'GET' && (pathname === '/status' || (pathname === '/' && wantsHtml(req)))) return sendHtml(res, buildStatusPage());
+    if (req.method === 'GET' && pathname === '/last-label.bmp') {
+      if (!lastLabelImage) return send(res, 404, { success: false, code: 'NO_LABEL_YET', message: 'Nenhuma etiqueta desenhada ainda.' });
+      res.writeHead(200, { 'content-type': 'image/bmp', 'cache-control': 'no-store' });
+      return res.end(lastLabelImage.bmp);
+    }
+    if (req.method === 'GET' && pathname === '/last-label') {
+      return send(res, 200, { success: true, data: lastLabelImage ? { at: lastLabelImage.at, printer: lastLabelImage.printer, mode: lastLabelImage.mode, placement: lastLabelImage.placement, elements: lastLabelImage.elements } : null });
+    }
     if (req.method === 'GET' && (pathname === '/' || pathname === '/health')) return send(res, 200, buildRuntimeStatus(req));
     if (req.method === 'GET' && req.url === '/printers') return send(res, 200, { success: true, data: { printers: await listWindowsPrinters() } });
     if (req.method === 'POST' && req.url === '/printer/test') {
