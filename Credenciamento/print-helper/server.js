@@ -21,7 +21,7 @@ if (fsSync.existsSync(envFile)) {
 const execFileAsync = promisify(execFile);
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.LMD_HELPER_PORT || 3210);
-const VERSION = '1.7.3';
+const VERSION = '1.7.4';
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ALLOWED_ORIGINS = 'https://admincredenciamento.lmdsistemasdev.qzz.io,https://credenciamento.lmdsistemasdev.qzz.io,https://totemcredenciamento.lmdsistemasdev.qzz.io,http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175';
 const allowedOrigins = new Set(String(process.env.LMD_ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS).split(',').map((value) => value.trim()).filter(Boolean));
@@ -1970,7 +1970,10 @@ function buildTrayScript() {
   const esc = (value) => String(value).replace(/'/g, "''");
   const iconFile = path.join(runtimeRoot, 'helper.ico');
   return [
-    '$ErrorActionPreference = "SilentlyContinue"',
+    '$ErrorActionPreference = "Stop"',
+    `$trayLog = '${esc(path.join(LOG_DIR, 'tray.log'))}'`,
+    'function Write-TrayLog([string]$text) { try { Add-Content -LiteralPath $trayLog -Value ((Get-Date).ToString("s") + " " + $text) } catch {} }',
+    'trap { Write-TrayLog ("erro: " + $_.Exception.Message + " (linha " + $_.InvocationInfo.ScriptLineNumber + ")"); exit 1 }',
     'Add-Type -AssemblyName System.Windows.Forms',
     'Add-Type -AssemblyName System.Drawing',
     `$helperPid = ${process.pid}`,
@@ -1980,8 +1983,10 @@ function buildTrayScript() {
     `$iconFile = '${esc(iconFile)}'`,
     `$exeFile = '${esc(process.execPath)}'`,
     '$tray = New-Object System.Windows.Forms.NotifyIcon',
-    'if (Test-Path -LiteralPath $iconFile) { $tray.Icon = New-Object System.Drawing.Icon($iconFile) }',
-    'else { try { $tray.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exeFile) } catch { $tray.Icon = [System.Drawing.SystemIcons]::Application } }',
+    // Sem icone o Windows nao mostra nada na bandeja: tenta o nosso, depois o do .exe, depois o padrao.
+    'try { $tray.Icon = New-Object System.Drawing.Icon($iconFile, 16, 16) } catch { Write-TrayLog ("icone proprio falhou: " + $_.Exception.Message) }',
+    'if (-not $tray.Icon) { try { $tray.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon($exeFile) } catch {} }',
+    'if (-not $tray.Icon) { $tray.Icon = [System.Drawing.SystemIcons]::Application }',
     '$tray.Text = "LMD Robo de Impressao - ativo"',
     '$menu = New-Object System.Windows.Forms.ContextMenuStrip',
     '$itemStatus = $menu.Items.Add("Robo de impressao ativo")',
@@ -2004,12 +2009,14 @@ function buildTrayScript() {
     '$tray.add_MouseClick({ param($sender, $e) if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) { Start-Process $statusUrl } })',
     '$tray.add_BalloonTipClicked({ Start-Process $statusUrl })',
     '$tray.Visible = $true',
+    'Write-TrayLog "icone na bandeja exibido"',
     '$tray.ShowBalloonTip(6000, "Robo de impressao ativo", "Pronto para imprimir as etiquetas do credenciamento. Clique aqui para ver o status.", [System.Windows.Forms.ToolTipIcon]::Info)',
     '$script:lastAt = ""',
     '$script:wasOnline = $true',
     '$timer = New-Object System.Windows.Forms.Timer',
     '$timer.Interval = 5000',
     '$timer.add_Tick({',
+    '  $ErrorActionPreference = "Continue"',
     '  if (-not (Get-Process -Id $helperPid -ErrorAction SilentlyContinue)) { $tray.Visible = $false; [System.Windows.Forms.Application]::Exit(); return }',
     '  try {',
     '    $health = Invoke-RestMethod -Uri $healthUrl -TimeoutSec 3',
@@ -2036,6 +2043,7 @@ function buildTrayScript() {
     '  }',
     '})',
     '$timer.Start()',
+    '$ErrorActionPreference = "Continue"',
     '[System.Windows.Forms.Application]::Run()',
     '$tray.Dispose()'
   ].join('\r\n');
@@ -2049,6 +2057,8 @@ function startTrayIcon() {
     fsSync.writeFileSync(trayScript, `\ufeff${buildTrayScript()}`, 'utf8');
     const child = require('node:child_process').spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-File', trayScript], { detached: true, stdio: 'ignore', windowsHide: true });
     child.on('error', (error) => writeRuntimeLog('tray_error', { error: error.message }));
+    child.on('exit', (code) => writeRuntimeLog('tray_exit', { code }));
+    writeRuntimeLog('tray_started', { pid: child.pid });
     child.unref();
   } catch (error) {
     writeRuntimeLog('tray_error', { error: error.message });
