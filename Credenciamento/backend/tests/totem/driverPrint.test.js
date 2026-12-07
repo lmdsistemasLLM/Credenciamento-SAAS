@@ -32,3 +32,10 @@ test('layout padrao vira imagem com titulo, campos e QR para o driver', () => {
   assert.ok(types.includes('qr'));
   assert.ok(spec.elements.some((element) => element.type === 'field' && /Maria/.test(element.value)));
 });
+
+test('layout padrao leva a logo quando o evento tem logo', () => {
+  const spec = buildDriverHelperRenderSpec({ ...legacyModel, logoUrl: 'data:image/png;base64,iVBORw0KGgo=', header: { showLogo: true } }, {});
+  const logo = spec.elements.find((element) => element.type === 'logo');
+  assert.ok(logo);
+  assert.match(logo.logoUrl, /^data:image/);
+});

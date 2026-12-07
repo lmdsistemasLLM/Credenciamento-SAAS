@@ -2205,10 +2205,16 @@ function buildDriverLegacyElements(labelModel, width, height) {
   const textWidth = Math.max(20, width - 4 - (hasQr ? qrSize + 4 : 0));
   const elements = [];
   let y = 2;
-  if (labelModel?.event && labelModel?.header?.showEventName !== false) {
-    elements.push({ id: 'drv-title', type: 'title', x: 2, y, width: textWidth, height: 7, fontSizeMm: 3, alignY: 'center', alignX: 'start' });
-    y += 8;
+  const showLogo = labelModel?.header?.showLogo !== false && Boolean(String(labelModel?.logoUrl || '').trim());
+  const logoWidth = showLogo ? 22 : 0;
+  if (showLogo) {
+    elements.push({ id: 'drv-logo', type: 'logo', x: 2, y, width: logoWidth, height: 9 });
   }
+  if (labelModel?.event && labelModel?.header?.showEventName !== false) {
+    const titleX = showLogo ? logoWidth + 4 : 2;
+    elements.push({ id: 'drv-title', type: 'title', x: titleX, y, width: Math.max(16, textWidth - (titleX - 2)), height: 9, fontSizeMm: 3, alignY: 'center', alignX: 'start' });
+  }
+  if (showLogo || (labelModel?.event && labelModel?.header?.showEventName !== false)) y += 11;
   const fields = Array.isArray(labelModel?.visibleFields) ? labelModel.visibleFields : [];
   fields.forEach((field, index) => {
     const fieldKey = String(field?.fieldId || field?.key || '').trim();

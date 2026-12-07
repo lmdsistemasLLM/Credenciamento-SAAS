@@ -2371,6 +2371,14 @@ async function handleSave() {
       }
 
       const localResult = await printLocalJob(body.data?.printJob, { source: 'admin-test' })
+      const sentElements = body.data?.printJob?.renderSpec?.elements || []
+      const qrNotes = []
+      if (draft.labelConfigJson?.printLayoutMode === 'FREE' && !sentElements.some((element) => element?.type === 'qr')) {
+        qrNotes.push(draft.labelConfigJson?.qr?.enabled === false
+          ? 'O QR Code não saiu porque está desligado na aba Etiqueta.'
+          : 'O QR Code não saiu: confira na aba Etiqueta se ele está ligado e qual campo de telefone usa.')
+      }
+      if (qrNotes.length) localResult.message = [localResult.message, ...qrNotes].filter(Boolean).join(' ')
       setRuntimePrinterDiagnostics({
         ...(body.data?.diagnostics || resolveDraftPrinterDiagnostics(draft)),
         ...(localResult.data?.diagnostics || localResult.diagnostics || {}),

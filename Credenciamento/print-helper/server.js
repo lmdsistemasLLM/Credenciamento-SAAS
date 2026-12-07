@@ -21,7 +21,7 @@ if (fsSync.existsSync(envFile)) {
 const execFileAsync = promisify(execFile);
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.LMD_HELPER_PORT || 3210);
-const VERSION = '1.7.0';
+const VERSION = '1.7.1';
 const MAX_BODY_BYTES = 10 * 1024 * 1024;
 const DEFAULT_ALLOWED_ORIGINS = 'https://admincredenciamento.lmdsistemasdev.qzz.io,https://credenciamento.lmdsistemasdev.qzz.io,https://totemcredenciamento.lmdsistemasdev.qzz.io,http://localhost:5173,http://localhost:5174,http://localhost:5175,http://127.0.0.1:5173,http://127.0.0.1:5174,http://127.0.0.1:5175';
 const allowedOrigins = new Set(String(process.env.LMD_ALLOWED_ORIGINS || DEFAULT_ALLOWED_ORIGINS).split(',').map((value) => value.trim()).filter(Boolean));
@@ -1359,6 +1359,20 @@ async function printWindowsDriverImage(printerName, bmp, renderSpec, { timeoutMs
   }
 }
 
+// Avisos para quem testa: o que estava no layout e nao saiu na etiqueta.
+function describeRenderWarnings(renderSpec, diagnostics) {
+  if (!renderSpec || !diagnostics) return [];
+  const warnings = [];
+  const elements = Array.isArray(renderSpec.elements) ? renderSpec.elements : [];
+  const logo = elements.find((element) => element?.type === 'logo');
+  if (logo && !diagnostics.logoRendered) {
+    warnings.push(logo.logoUrl
+      ? `A logo nao foi impressa (${diagnostics.logoError || 'imagem nao carregou'}).`
+      : 'A logo nao foi impressa porque o Totem e a empresa nao tem logo cadastrada.');
+  }
+  return warnings;
+}
+
 async function printJob(body, dependencies = {}) {
   const startedAt = Date.now();
   const job = normalizePrintJob(body);
@@ -1451,7 +1465,11 @@ async function printJob(body, dependencies = {}) {
     jobId,
     provider: 'lmd-totem-helper',
     printedAt: new Date().toISOString(),
-    message: driverMode ? 'Etiqueta enviada pelo driver do Windows.' : 'Trabalho enviado para a impressora.',
+    message: [
+      driverMode ? 'Etiqueta enviada pelo driver do Windows.' : 'Trabalho enviado para a impressora.',
+      ...describeRenderWarnings(job.renderSpec, freeRenderDiagnostics)
+    ].join(' '),
+    warnings: describeRenderWarnings(job.renderSpec, freeRenderDiagnostics),
     language: config.language,
     durationMs: Date.now() - startedAt,
     renderedMode: freeRenderDiagnostics?.mode || 'RAW_PASSTHROUGH',

@@ -742,6 +742,14 @@ function buildTenantSummary(tenant) {
   };
 }
 
+// A etiqueta usa a mesma logo que o Totem mostra: a do Totem ou, se nao houver, a da empresa.
+function withLabelBranding(settings, tenant, event = null) {
+  const layout = settings?.layoutJson || {};
+  const logoUrl = String(layout.logoUrl || event?.logoUrl || tenant?.settings?.logoUrl || tenant?.logoUrl || '').trim();
+  if (!settings || logoUrl === String(layout.logoUrl || '')) return settings;
+  return { ...settings, layoutJson: { ...layout, logoUrl } };
+}
+
 function buildTestLabelModel(event, settings) {
   const eventName = event?.name || 'Evento de demonstracao';
   const labelConfig = settings?.labelConfigJson || {};
@@ -1862,7 +1870,7 @@ class TotemService {
     const labelModel = buildLabelModel({
       registrant: buildLabelRegistrant(registrant),
       event,
-      totemSettings: settings
+      totemSettings: withLabelBranding(settings, tenant, event)
     });
     const languageResolution = printerLanguages.resolve(settings.printerConfigJson);
     const rawCommandPreview = languageResolution.provider
@@ -2052,10 +2060,10 @@ class TotemService {
     }
 
     try {
-      const labelModel = buildTestLabelModel(event, {
+      const labelModel = buildTestLabelModel(event, withLabelBranding({
         ...currentSettings,
         printerConfigJson: printerConfig
-      });
+      }, tenant, event));
       const printJob = buildLocalPrintJob({
         labelModel,
         printerConfig,
@@ -2389,7 +2397,7 @@ class TotemService {
 const labelModel = buildLabelModel({
       registrant: buildLabelRegistrant(registrant),
       event,
-      totemSettings: settings
+      totemSettings: withLabelBranding(settings, tenant, event)
     });
     const labelPayload = buildLabelPreview(settings, labelModel, false);
     const printerDiagnostics = resolvePrinterDiagnostics({ settings });
@@ -2599,7 +2607,7 @@ const labelModel = buildLabelModel({
       const labelModel = buildLabelModel({
         registrant: buildLabelRegistrant(registrant),
         event,
-        totemSettings: settings
+        totemSettings: withLabelBranding(settings, tenant, event)
       });
 
       return {
@@ -2631,7 +2639,7 @@ const labelModel = buildLabelModel({
     const labelModel = buildLabelModel({
       registrant: buildLabelRegistrant(registrant),
       event,
-      totemSettings: settings
+      totemSettings: withLabelBranding(settings, tenant, event)
     });
     const printJob = buildLocalPrintJob({
       labelModel,
