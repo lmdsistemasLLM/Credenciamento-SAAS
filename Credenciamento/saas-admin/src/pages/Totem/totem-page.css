@@ -7337,3 +7337,8 @@ body:has(.totem-page),
 .ls-add > *, .ls-add .ds-select, .ls-add button { width: 100%; }
 .ls-template small { line-height: 1.45; }
 .ls-add .ds-select select { width: 100%; }
+
+/* Posicionamento livre: o texto fica dentro da caixa, igual à impressão */
+.totem-label-editor-element__field,
+.totem-label-editor-element__title { overflow: hidden; max-height: 100%; }
+.totem-label-canvas.has-free-editor .totem-label-editor-element.has-auto-overflow { border-color: #dc2626; background: rgba(220, 38, 38, 0.06); }

@@ -498,11 +498,6 @@ function buildPersistedEditorLayout(elements, snapEnabled) {
 }
 
 
-const AUTO_TEXT_QR_GAP_MM = 2
-const AUTO_TEXT_BLOCK_GAP_MM = 0.8
-const AUTO_TEXT_MIN_WIDTH_MM = 18
-const AUTO_TEXT_PADDING_MM = 0.8
-
 function rangesOverlap(startA, endA, startB, endB) {
   return startA < endB && endA > startB
 }
@@ -514,216 +509,27 @@ function rectanglesOverlap(a, b, gap = 0) {
   )
 }
 
-function estimateWrappedLineCount(text, widthMm, fontSizeMm) {
-  const normalizedText = String(text || '').trim()
-  if (!normalizedText) return 1
-
-  const usableWidth = Math.max(4, Number(widthMm) - (AUTO_TEXT_PADDING_MM * 2))
-  const averageCharacterWidth = Math.max(0.72, Number(fontSizeMm || 2.2) * 0.64)
-  const maxUnitsPerLine = Math.max(4, Math.floor(usableWidth / averageCharacterWidth))
-  const words = normalizedText.split(/\s+/).filter(Boolean)
-
-  if (!words.length) return 1
-
-  let lines = 1
-  let currentUnits = 0
-
-  words.forEach((word) => {
-    const wordUnits = Math.max(1, word.length)
-    const separator = currentUnits > 0 ? 1 : 0
-
-    if (currentUnits > 0 && currentUnits + separator + wordUnits > maxUnitsPerLine) {
-      lines += 1
-      currentUnits = wordUnits
-      return
-    }
-
-    if (wordUnits > maxUnitsPerLine) {
-      const extraLines = Math.max(0, Math.ceil(wordUnits / maxUnitsPerLine) - 1)
-      lines += extraLines
-      currentUnits = wordUnits % maxUnitsPerLine
-      return
-    }
-
-    currentUnits += separator + wordUnits
-  })
-
-  return Math.max(1, lines)
-}
-
-function estimateAutoTextHeight(element, field, widthMm) {
-  const fontSizeMm = Number(element?.fontSizeMm || (element?.type === 'title' ? 2.8 : 2.2))
-  const lineHeightMm = fontSizeMm * 1.16
-
-  if (element?.type === 'title') {
-    const lines = estimateWrappedLineCount(
-      field?.value || field?.label || '',
-      widthMm,
-      fontSizeMm
-    )
-
-    return Math.max(
-      Number(element.height || EDITOR_MIN_SIZE_MM),
-      (lines * lineHeightMm) + (AUTO_TEXT_PADDING_MM * 2)
-    )
-  }
-
-  const value = field?.value || element?.label || ''
-  const label = field?.label || ''
-  const valueLines = estimateWrappedLineCount(value, widthMm, fontSizeMm)
-  const labelSizeMm = Math.max(1.2, fontSizeMm * 0.58)
-  const labelHeightMm = label ? labelSizeMm * 1.05 : 0
-  const spacingMm = label ? 0.35 : 0
-
-  return Math.max(
-    Number(element.height || EDITOR_MIN_SIZE_MM),
-    labelHeightMm
-      + spacingMm
-      + (valueLines * lineHeightMm)
-      + (AUTO_TEXT_PADDING_MM * 2)
-  )
-}
-
 function buildAutoFlowEditorElements({
-  elements,
-  normalizedSettings,
-  visibleFieldsByKey,
-  sampleData
+  elements
 }) {
+  // Posicionamento livre: cada item fica exatamente onde o usuário colocou.
+  // Não empurramos nem encolhemos nada; só marcamos em vermelho o que estiver
+  // encostando no QR Code ou em outro texto, para o usuário decidir.
   const source = Array.isArray(elements) ? elements : []
-  if (!source.length) {
-    return []
-  }
+  const blocking = source.filter((element) => ['title', 'field', 'qr'].includes(element.type))
 
-  const safe = EDITOR_SAFE_MARGIN_MM
-  const safeBottom = normalizedSettings.height - safe
-  const qr = source.find((element) => element.type === 'qr') || null
-  const resolvedTextElements = []
+  return source.map((element) => {
+    const isText = ['title', 'field'].includes(element.type)
+    const collides = isText && blocking.some((other) => (
+      other.id !== element.id && rectanglesOverlap(element, other, 0)
+    ))
 
-  // Processa os textos de cima para baixo (pela posição Y), não pela ordem da lista.
-  // Assim, arrastar um campo para cima de outro funciona e não "volta" sozinho.
-  const flowOrder = source.map((_, index) => index).sort((left, right) => (
-    (Number(source[left].y) - Number(source[right].y)) || (Number(source[left].x) - Number(source[right].x)) || (left - right)
-  ))
-  const flowed = new Array(source.length)
-  const flowElement = (baseElement) => {
-    if (!['title', 'field'].includes(baseElement.type)) {
-      return {
-        ...baseElement,
-        autoAdjusted: false,
-        autoOverflow: false
-      }
-    }
-
-    const field = baseElement.type === 'field'
-      ? visibleFieldsByKey.get(String(baseElement.fieldKey))
-      : {
-          label: baseElement.label,
-          value: sampleData.eventName
-        }
-
-    let next = {
-      ...baseElement,
+    return {
+      ...element,
       autoAdjusted: false,
-      autoOverflow: false
+      autoOverflow: collides
     }
-
-    let nextWidth = Number(baseElement.width)
-    let nextY = Number(baseElement.y)
-    let nextHeight = estimateAutoTextHeight(next, field, nextWidth)
-
-    if (qr) {
-      const qrTop = qr.y - AUTO_TEXT_QR_GAP_MM
-      const qrBottom = qr.y + qr.height + AUTO_TEXT_QR_GAP_MM
-      const verticalQrOverlap = rangesOverlap(
-        nextY,
-        nextY + nextHeight,
-        qrTop,
-        qrBottom
-      )
-      const horizontalQrOverlap = rangesOverlap(
-        next.x,
-        next.x + nextWidth,
-        qr.x - AUTO_TEXT_QR_GAP_MM,
-        qr.x + qr.width + AUTO_TEXT_QR_GAP_MM
-      )
-
-      if (verticalQrOverlap && horizontalQrOverlap) {
-        const widthBeforeQr = qr.x - AUTO_TEXT_QR_GAP_MM - next.x
-
-        if (widthBeforeQr >= AUTO_TEXT_MIN_WIDTH_MM) {
-          nextWidth = Math.min(nextWidth, widthBeforeQr)
-          nextHeight = estimateAutoTextHeight(next, field, nextWidth)
-        } else {
-          nextY = Math.max(nextY, qrBottom)
-        }
-      }
-    }
-
-    resolvedTextElements.forEach((previous) => {
-      const nextRect = {
-        x: next.x,
-        y: nextY,
-        width: nextWidth,
-        height: nextHeight
-      }
-
-      if (rectanglesOverlap(nextRect, previous, AUTO_TEXT_BLOCK_GAP_MM)) {
-        nextY = previous.y + previous.height + AUTO_TEXT_BLOCK_GAP_MM
-      }
-    })
-
-    if (qr) {
-      const nextRect = {
-        x: next.x,
-        y: nextY,
-        width: nextWidth,
-        height: nextHeight
-      }
-
-      if (rectanglesOverlap(nextRect, qr, AUTO_TEXT_QR_GAP_MM)) {
-        const widthBeforeQr = qr.x - AUTO_TEXT_QR_GAP_MM - next.x
-
-        if (widthBeforeQr >= AUTO_TEXT_MIN_WIDTH_MM) {
-          nextWidth = Math.min(nextWidth, widthBeforeQr)
-          nextHeight = estimateAutoTextHeight(next, field, nextWidth)
-        } else {
-          nextY = qr.y + qr.height + AUTO_TEXT_QR_GAP_MM
-        }
-      }
-    }
-
-    const overflow = nextY + nextHeight > safeBottom
-    if (overflow) {
-      nextY = Math.max(safe, safeBottom - nextHeight)
-    }
-
-    const changed = (
-      Math.abs(nextWidth - Number(baseElement.width)) > 0.05
-      || Math.abs(nextY - Number(baseElement.y)) > 0.05
-      || Math.abs(nextHeight - Number(baseElement.height)) > 0.05
-    )
-
-    next = {
-      ...next,
-      width: Number(nextWidth.toFixed(1)),
-      y: Number(nextY.toFixed(1)),
-      height: Number(nextHeight.toFixed(1)),
-      autoAdjusted: changed,
-      autoOverflow: overflow
-    }
-
-    resolvedTextElements.push({
-      x: next.x,
-      y: next.y,
-      width: next.width,
-      height: next.height
-    })
-
-    return next
-  }
-  flowOrder.forEach((index) => { flowed[index] = flowElement(source[index]) })
-  return flowed
+  })
 }
 
 function mergeStoredEditorElements(previewModel, storedLayout, snapEnabled) {

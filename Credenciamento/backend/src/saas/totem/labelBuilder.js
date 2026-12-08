@@ -1844,99 +1844,23 @@ function estimateFreeTextHeightMm(labelModel, element, widthMm) {
 }
 
 function buildFreePrintFlow(labelModel, sourceElements, widthMm, heightMm) {
+  // Posicionamento livre: imprime cada item exatamente na posicao e no tamanho
+  // definidos no editor. So garante que nada saia da area segura da etiqueta.
+  // O texto que nao couber na caixa e quebrado/cortado dentro dela.
   const safe = FREE_PRINT_SAFE_MARGIN_MM;
-  const safeBottom = heightMm - safe;
-  const qr = sourceElements.find((element) => element.type === 'qr') || null;
-  const resolvedTextElements = [];
 
-  // Processa os textos de cima para baixo (pela posição Y), não pela ordem da lista.
-  // Assim, arrastar um campo para cima de outro funciona e não "volta" sozinho.
-  const flowOrder = sourceElements.map((_, index) => index).sort((left, right) => (
-    (Number(sourceElements[left].y) - Number(sourceElements[right].y)) || (Number(sourceElements[left].x) - Number(sourceElements[right].x)) || (left - right)
-  ));
-  const flowed = new Array(sourceElements.length);
-  const flowElement = (baseElement) => {
-    const bounded = {
+  return sourceElements.map((baseElement) => {
+    const width = Math.max(1, Math.min(baseElement.width, widthMm - (safe * 2)));
+    const height = Math.max(1, Math.min(baseElement.height, heightMm - (safe * 2)));
+    return {
       ...baseElement,
-      x: Math.max(safe, Math.min(widthMm - safe - baseElement.width, baseElement.x)),
-      y: Math.max(safe, Math.min(heightMm - safe - baseElement.height, baseElement.y)),
-      width: Math.min(baseElement.width, widthMm - (safe * 2)),
-      height: Math.min(baseElement.height, heightMm - (safe * 2))
+      x: Math.max(safe, Math.min(widthMm - safe - width, baseElement.x)),
+      y: Math.max(safe, Math.min(heightMm - safe - height, baseElement.y)),
+      width,
+      height,
+      autoAdjusted: false
     };
-
-    if (!['title', 'field'].includes(bounded.type)) {
-      return { ...bounded, autoAdjusted: false };
-    }
-
-    let nextWidth = bounded.width;
-    let nextY = bounded.y;
-    let nextHeight = estimateFreeTextHeightMm(labelModel, bounded, nextWidth);
-
-    if (qr) {
-      const qrTop = qr.y - FREE_PRINT_QR_GAP_MM;
-      const qrBottom = qr.y + qr.height + FREE_PRINT_QR_GAP_MM;
-      const verticalQrOverlap = freeRangesOverlap(nextY, nextY + nextHeight, qrTop, qrBottom);
-      const horizontalQrOverlap = freeRangesOverlap(
-        bounded.x,
-        bounded.x + nextWidth,
-        qr.x - FREE_PRINT_QR_GAP_MM,
-        qr.x + qr.width + FREE_PRINT_QR_GAP_MM
-      );
-
-      if (verticalQrOverlap && horizontalQrOverlap) {
-        const widthBeforeQr = qr.x - FREE_PRINT_QR_GAP_MM - bounded.x;
-        if (widthBeforeQr >= FREE_PRINT_MIN_TEXT_WIDTH_MM) {
-          nextWidth = Math.min(nextWidth, widthBeforeQr);
-          nextHeight = estimateFreeTextHeightMm(labelModel, bounded, nextWidth);
-        } else {
-          nextY = Math.max(nextY, qrBottom);
-        }
-      }
-    }
-
-    resolvedTextElements.forEach((previous) => {
-      const nextRect = { x: bounded.x, y: nextY, width: nextWidth, height: nextHeight };
-      if (freeRectanglesOverlap(nextRect, previous, FREE_PRINT_BLOCK_GAP_MM)) {
-        nextY = previous.y + previous.height + FREE_PRINT_BLOCK_GAP_MM;
-      }
-    });
-
-    if (qr) {
-      const nextRect = { x: bounded.x, y: nextY, width: nextWidth, height: nextHeight };
-      if (freeRectanglesOverlap(nextRect, qr, FREE_PRINT_QR_GAP_MM)) {
-        const widthBeforeQr = qr.x - FREE_PRINT_QR_GAP_MM - bounded.x;
-        if (widthBeforeQr >= FREE_PRINT_MIN_TEXT_WIDTH_MM) {
-          nextWidth = Math.min(nextWidth, widthBeforeQr);
-          nextHeight = estimateFreeTextHeightMm(labelModel, bounded, nextWidth);
-        } else {
-          nextY = qr.y + qr.height + FREE_PRINT_QR_GAP_MM;
-        }
-      }
-    }
-
-    if (nextY + nextHeight > safeBottom) {
-      const error = new Error(`O campo ${bounded.label || bounded.id} nao cabe na area segura do layout personalizado.`);
-      error.code = 'FREE_LABEL_LAYOUT_OVERFLOW';
-      throw error;
-    }
-
-    const next = {
-      ...bounded,
-      y: Number(nextY.toFixed(2)),
-      width: Number(nextWidth.toFixed(2)),
-      height: Number(nextHeight.toFixed(2)),
-      autoAdjusted: (
-        Math.abs(nextY - bounded.y) > 0.05
-        || Math.abs(nextWidth - bounded.width) > 0.05
-        || Math.abs(nextHeight - bounded.height) > 0.05
-      )
-    };
-
-    resolvedTextElements.push({ x: next.x, y: next.y, width: next.width, height: next.height });
-    return next;
-  };
-  flowOrder.forEach((index) => { flowed[index] = flowElement(sourceElements[index]); });
-  return flowed;
+  });
 }
 
 function resolveFreeTsplFont(fontSizeMm) {
@@ -2046,7 +1970,6 @@ function renderFreeTsplTextBlock({ labelModel, element, dotsPerMm, rotation }) {
 
 function validateFreePrintElements(elements, widthMm, heightMm) {
   const safe = FREE_PRINT_SAFE_MARGIN_MM;
-  const qr = elements.find((element) => element.type === 'qr') || null;
 
   elements.forEach((element) => {
     if (
@@ -2060,11 +1983,6 @@ function validateFreePrintElements(elements, widthMm, heightMm) {
       throw error;
     }
 
-    if (qr && ['title', 'field'].includes(element.type) && freeRectanglesOverlap(element, qr, FREE_PRINT_QR_GAP_MM - 0.01)) {
-      const error = new Error(`O elemento ${element.label || element.id} ainda colide com o QR Code.`);
-      error.code = 'FREE_LABEL_QR_COLLISION';
-      throw error;
-    }
   });
 
   return true;
