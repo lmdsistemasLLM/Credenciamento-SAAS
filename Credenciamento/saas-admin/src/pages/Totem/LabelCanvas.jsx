@@ -516,11 +516,10 @@ function buildAutoFlowEditorElements({
   // Não empurramos nem encolhemos nada; só marcamos em vermelho o que estiver
   // encostando no QR Code ou em outro texto, para o usuário decidir.
   const source = Array.isArray(elements) ? elements : []
-  const blocking = source.filter((element) => ['title', 'field', 'qr'].includes(element.type))
+  const blocking = source.filter((element) => ['title', 'field', 'qr', 'logo'].includes(element.type))
 
   return source.map((element) => {
-    const isText = ['title', 'field'].includes(element.type)
-    const collides = isText && blocking.some((other) => (
+    const collides = blocking.includes(element) && blocking.some((other) => (
       other.id !== element.id && rectanglesOverlap(element, other, 0)
     ))
 
@@ -786,18 +785,22 @@ export function LabelCanvas({
     const pointerX = ((event.clientX - rect.left) / rect.width) * normalizedSettings.width
     const pointerY = ((event.clientY - rect.top) / rect.height) * normalizedSettings.height
 
-    onChangeElement?.(
-      element.id,
-      clampEditorElement(
-        {
-          ...element,
-          x: pointerX - drag.offsetX,
-          y: pointerY - drag.offsetY
-        },
-        normalizedSettings,
-        snapEnabled
-      )
-    )
+    // Itens sólidos: um item não entra em cima de outro. Se o movimento
+    // completo colidir, tenta deslizar só na horizontal ou só na vertical.
+    const others = (Array.isArray(editorElements) ? editorElements : [])
+      .filter((other) => other.id !== element.id)
+      .filter((other) => !(other.type === 'logo' && !showLogo) && !(other.type === 'title' && !showEventName))
+    const hits = (candidate) => others.some((other) => rectanglesOverlap(candidate, other, 0))
+    const place = (x, y) => clampEditorElement({ ...element, x, y }, normalizedSettings, snapEnabled)
+    const wanted = place(pointerX - drag.offsetX, pointerY - drag.offsetY)
+    const alreadyStuck = hits(element)
+    const next = (!hits(wanted) || alreadyStuck)
+      ? wanted
+      : [place(wanted.x, element.y), place(element.x, wanted.y)].find((candidate) => !hits(candidate))
+
+    if (next) {
+      onChangeElement?.(element.id, next)
+    }
   }
 
   function handleEditorPointerUp(event) {
