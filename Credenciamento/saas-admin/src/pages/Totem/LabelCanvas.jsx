@@ -1425,18 +1425,18 @@ export default function LabelPreviewCard({
     <Card className="totem-preview-card totem-label-preview-card">
       <div className="totem-section-head">
         <span className="totem-section-head__eyebrow">Etiqueta</span>
-        <h2>Preview da etiqueta</h2>
-        <p>Use este modelo visual para revisar campos, proporcao e leitura antes de salvar ou imprimir.</p>
+        <h2>Prévia da etiqueta</h2>
+        <p>Use este modelo visual para revisar campos, proporção e leitura antes de salvar ou imprimir.</p>
       </div>
 
       <div className="totem-label-preview-card__toolbar">
         <div className="totem-label-preview-card__meta">
           <Badge tone={previewModel.normalizedSettings.enabled ? 'primary' : 'warning'}>
-            {previewModel.normalizedSettings.enabled ? 'Emissao ativa' : 'Emissao desativada'}
+            {previewModel.normalizedSettings.enabled ? 'Impressão ligada' : 'Impressão desligada'}
           </Badge>
           <Badge tone="neutral">{previewModel.normalizedSettings.width} x {previewModel.normalizedSettings.height} mm</Badge>
           <Badge tone="neutral">{previewModel.normalizedSettings.model}</Badge>
-          <Badge tone="neutral">{previewModel.normalizedSettings.copies} copia(s)</Badge>
+          <Badge tone="neutral">{previewModel.normalizedSettings.copies} cópia(s)</Badge>
         </div>
 
         <div className="totem-label-preview-card__toolbar-actions">
@@ -1507,11 +1507,11 @@ export default function LabelPreviewCard({
         </div>
 
         <div className="totem-label-preview-card__legend">
-          <span>Os dados acima sao exemplos visuais. A etiqueta real usara o participante lido no check-in deste evento.</span>
-          {showPhysicalGuides ? <small>As guias em milimetros servem apenas para edicao e nao sao impressas.</small> : null}
+          <span>Os dados acima são exemplos. A etiqueta real usa o participante do check-in.</span>
+          {showPhysicalGuides ? <small>As guias em milímetros aparecem só aqui e não são impressas.</small> : null}
           {hasCustomLayout ? (
             <small>
-              Layout personalizado no rascunho. Textos longos quebram linha e respeitam automaticamente a área do QR. A impressão real ainda usa o modo homologado.
+              Layout personalizado. Textos longos quebram linha e respeitam a área do QR Code.
             </small>
           ) : null}
         </div>

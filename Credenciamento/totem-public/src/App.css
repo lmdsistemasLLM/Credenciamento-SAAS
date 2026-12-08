@@ -1680,3 +1680,319 @@
   }
 }
 
+
+/* ============================================================
+   REDESENHO 2026-12 - Tela do participante
+   Camada final: organiza a tela em colunas no modo paisagem,
+   leitor quadrado (sem esticar) e status com ponto colorido.
+   ============================================================ */
+
+.totem-shell .totem-stage {
+  align-content: center;
+  justify-items: center;
+  grid-template-rows: none;
+}
+
+/* Leitor de QR: sempre quadrado, nunca ocupa a altura toda. */
+.totem-shell .totem-scanner-frame {
+  width: min(100%, 460px, 52vh);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1 / 1;
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--totem-primary, #1e6fff) 22%, transparent), transparent 55%),
+    rgba(2, 6, 23, 0.9);
+}
+
+.totem-shell .totem-scanner-frame__content {
+  gap: 10px;
+  padding: 0 12px;
+}
+
+.totem-scanner-frame__glyph {
+  width: clamp(64px, 9vh, 104px);
+  height: clamp(64px, 9vh, 104px);
+  margin: 4px 0 6px;
+  fill: none;
+  stroke: var(--totem-scanner-frame, #93c5fd);
+  stroke-width: 2.4;
+  opacity: 0.92;
+}
+
+.totem-scanner-frame__glyph .is-fill {
+  fill: var(--totem-scanner-frame, #93c5fd);
+  stroke: none;
+}
+
+.totem-shell .totem-scanner-frame__content strong {
+  font-size: clamp(22px, 2.2vw, 32px);
+  letter-spacing: -0.02em;
+}
+
+.totem-shell .totem-scanner-frame__content p.totem-scanner-frame__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: clamp(15px, 1.3vw, 19px);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.totem-scanner-frame__status span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--totem-online-status, #22c55e);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--totem-online-status, #22c55e) 22%, transparent);
+  animation: totem-status-pulse 1.8s ease-in-out infinite;
+}
+
+.totem-scanner-frame.is-warning .totem-scanner-frame__status span { background: #f59e0b; box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22); }
+.totem-scanner-frame.is-processing .totem-scanner-frame__status span,
+.totem-scanner-frame.is-neutral .totem-scanner-frame__status span { background: #60a5fa; box-shadow: 0 0 0 5px rgba(96, 165, 250, 0.22); }
+
+@keyframes totem-status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.totem-shell .totem-scanner-frame__content small {
+  max-width: 300px;
+  font-size: clamp(13px, 1vw, 15px);
+}
+
+/* Busca manual: campo grande e botão do mesmo tamanho. */
+.totem-shell .totem-manual-form input {
+  min-height: 62px;
+  border-radius: 18px;
+  font-size: 19px;
+}
+
+.totem-shell .totem-primary-button {
+  min-height: 62px;
+  border-radius: 18px;
+  font-size: 17px;
+}
+
+.totem-shell .totem-manual-section__hint {
+  color: color-mix(in srgb, var(--totem-text, #f8fafc) 62%, transparent);
+  font-size: 13px;
+}
+
+.totem-shell .totem-manual-section__open-keypad {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: color-mix(in srgb, var(--totem-text, #f8fafc) 82%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 48px;
+}
+
+.totem-shell .totem-numeric-keypad__key {
+  min-height: clamp(52px, 7vh, 72px);
+  font-size: clamp(20px, 2.4vh, 26px);
+  border-radius: 16px;
+}
+
+/* Paisagem + modo Híbrido: texto e busca à esquerda, leitor à direita. */
+@media (orientation: landscape) and (min-width: 1000px) {
+  .totem-shell .totem-stage.is-hybrid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-areas:
+      'copy scanner'
+      'manual scanner';
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: clamp(28px, 4vw, 64px);
+    row-gap: clamp(18px, 3vh, 32px);
+    padding-inline: clamp(28px, 4vw, 64px);
+    text-align: left;
+  }
+
+  .totem-shell .totem-stage.is-hybrid .totem-stage__copy {
+    grid-area: copy;
+    align-self: end;
+    justify-self: stretch;
+    max-width: 640px;
+  }
+
+  .totem-shell .totem-stage.is-hybrid .totem-stage__copy h1 {
+    font-size: clamp(40px, 4.4vw, 68px);
+  }
+
+  .totem-shell .totem-stage.is-hybrid .totem-scanner-frame {
+    grid-area: scanner;
+    width: min(100%, 520px, 62vh);
+    justify-self: center;
+  }
+
+  .totem-shell .totem-stage.is-hybrid .totem-manual-section {
+    grid-area: manual;
+    align-self: start;
+    justify-self: stretch;
+    width: min(640px, 100%);
+  }
+
+  .totem-shell .totem-stage.is-hybrid .totem-manual-section__separator {
+    justify-content: flex-start;
+  }
+
+  .totem-shell .totem-stage.is-hybrid .totem-manual-section__separator::before {
+    display: none;
+  }
+
+  .totem-shell .totem-stage.is-hybrid .totem-numeric-keypad {
+    width: min(460px, 100%);
+    margin: 0;
+  }
+
+  .totem-shell .totem-stage.is-hybrid .totem-manual-section__hint {
+    text-align: left;
+  }
+}
+
+/* Retrato (totem de pé): tudo empilhado e centralizado. */
+@media (orientation: portrait) {
+  .totem-shell .totem-stage {
+    align-content: center;
+    gap: clamp(20px, 3vh, 40px);
+  }
+
+  .totem-shell .totem-scanner-frame {
+    width: min(100%, 72vw, 560px);
+  }
+
+  .totem-shell .totem-stage__copy h1 {
+    font-size: clamp(34px, 6.4vw, 72px);
+  }
+
+  .totem-shell .totem-stage__copy p {
+    font-size: clamp(15px, 2.2vw, 22px);
+  }
+
+  .totem-shell .totem-manual-section {
+    width: min(100%, 720px);
+  }
+}
+
+.totem-shell .totem-inline-warning .totem-primary-button {
+  min-height: 40px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+@media (orientation: landscape) and (min-width: 1000px) {
+  .totem-shell .totem-stage.is-hybrid .totem-manual-section__open-keypad {
+    justify-self: start;
+  }
+}
+
+@media (orientation: portrait) and (min-height: 1400px) {
+  .totem-shell .totem-scanner-frame { width: min(100%, 72vw, 680px); }
+  .totem-shell .totem-manual-form input { min-height: 76px; font-size: 24px; }
+  .totem-shell .totem-primary-button { min-height: 76px; font-size: 22px; min-width: 200px; }
+  .totem-shell .totem-manual-section__open-keypad { min-height: 60px; font-size: 18px; }
+  .totem-shell .totem-manual-section__hint { font-size: 16px; }
+  .totem-shell .totem-scanner-frame__content strong { font-size: 36px; }
+  .totem-shell .totem-scanner-frame__content p.totem-scanner-frame__status { font-size: 22px; }
+  .totem-shell .totem-scanner-frame__content small { font-size: 18px; max-width: 420px; }
+  .totem-shell .totem-numeric-keypad { width: min(620px, 100%); }
+  .totem-shell .totem-numeric-keypad__key { min-height: 88px; font-size: 32px; }
+}
+
+@media (orientation: landscape) and (min-width: 1000px) {
+  .totem-shell .totem-stage.is-hybrid .totem-numeric-keypad-shell {
+    justify-self: start;
+    width: min(460px, 100%);
+    margin: 0;
+  }
+}
+
+/* Tela de confirmação: ícones desenhados e etiqueta menor. */
+.totem-shell .totem-feedback-card__icon svg {
+  width: 46px;
+  height: 46px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.totem-shell .totem-feedback-card__icon.is-success {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 0 0 10px rgba(22, 163, 74, 0.14);
+}
+
+.totem-feedback-card__spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 4px solid rgba(29, 78, 216, 0.2);
+  border-top-color: #1d4ed8;
+  animation: totem-spin 0.9s linear infinite;
+}
+
+@keyframes totem-spin {
+  to { transform: rotate(360deg); }
+}
+
+.totem-shell .totem-feedback-card {
+  gap: 14px;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: 30px;
+}
+
+.totem-shell .totem-feedback-card.has-label-preview {
+  width: min(760px, 100%);
+}
+
+.totem-shell .totem-label-preview__viewport {
+  width: min(100%, 560px);
+}
+
+.totem-shell .totem-label-preview__sheet {
+  border-radius: 18px;
+  border-style: solid;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+}
+
+.totem-shell .totem-feedback-card__copy small:empty {
+  display: none;
+}
+
+/* A mensagem do resultado ficava branca sobre o cartão branco. */
+.totem-shell .totem-feedback-card__copy p {
+  color: #334155;
+  font-size: clamp(16px, 1.4vw, 20px);
+}
+
+.totem-shell .totem-feedback-card__copy .totem-kicker {
+  color: #64748b;
+}
+
+.totem-shell .totem-feedback-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.totem-shell .totem-feedback-card__action.is-primary {
+  background: var(--totem-button, #1e6fff);
+}
+
+.totem-shell .totem-feedback-card__action.is-quiet {
+  background: #e2e8f0;
+  color: #0f172a;
+  box-shadow: none;
+}

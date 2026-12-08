@@ -49,7 +49,7 @@ function hexToRgbChannels(value) {
 }
 
 function formatEventDate(value) {
-  if (!value) return 'Horario nao informado'
+  if (!value) return 'Horário não informado'
 
   try {
     return new Intl.DateTimeFormat('pt-BR', {
@@ -57,7 +57,7 @@ function formatEventDate(value) {
       timeStyle: 'short'
     }).format(new Date(value))
   } catch {
-    return 'Horario nao informado'
+    return 'Horário não informado'
   }
 }
 
@@ -72,7 +72,7 @@ function getCompanyContact(event, tenant) {
     tenant?.settings?.senderEmail
   ].filter(Boolean)
 
-  return channels.length ? channels.join(' | ') : 'Contato nao informado'
+  return channels.length ? channels.join(' | ') : ''
 }
 
 function getInitials(value) {
@@ -213,7 +213,7 @@ async function openManualLabelPrintWindow({ label, eventName, companyName }) {
   const printWindow = window.open('', '_blank', 'width=720,height=520')
 
   if (!printWindow) {
-    throw new Error('Nao foi possivel abrir a janela de impressao. Libere pop-ups neste navegador.')
+    throw new Error('Não foi possível abrir a janela de impressão. Libere pop-ups neste navegador.')
   }
 
   const safeEventName = escapeHtml(eventName || previewData.event?.name || 'Evento')
@@ -434,12 +434,6 @@ function TotemLabelPreview({ label }) {
 
   return (
     <div className="totem-label-preview">
-      <div className="totem-label-preview__meta">
-        <span>{printer.width || 100} x {printer.height || 40} mm</span>
-        <span>{printer.model || 'TSPL'}</span>
-        <span>{printer.copies || 1} copia(s)</span>
-      </div>
-
       <div className="totem-label-preview__viewport">
         <div
           className={`totem-label-preview__sheet ${hasPrintableQr ? 'has-qr' : 'has-no-qr'}`}
@@ -483,10 +477,29 @@ function TotemLabelPreview({ label }) {
         </div>
       </div>
 
-      <div className={`totem-label-preview__status ${label.printed ? 'is-success' : 'is-warning'}`}>
-        {label.printed ? 'Etiqueta enviada para impressao.' : 'Etiqueta pronta. Retornando para nova leitura.'}
-      </div>
+      {label.printed ? (
+        <div className="totem-label-preview__status is-success">Etiqueta enviada para a impressora.</div>
+      ) : null}
     </div>
+  )
+}
+
+function FeedbackIcon({ name }) {
+  const paths = {
+    success: <path d="M6 12.5 10 16.5 18 8" />,
+    warning: <><path d="M12 7v6" /><path d="M12 16.8h.01" /></>,
+    error: <path d="M8 8l8 8M16 8l-8 8" />,
+    info: <><path d="M12 11v6" /><path d="M12 7.2h.01" /></>
+  }
+
+  if (name === 'processing') {
+    return <span className="totem-feedback-card__spinner" aria-hidden="true" />
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {paths[name] || paths.info}
+    </svg>
   )
 }
 
@@ -504,7 +517,7 @@ function FeedbackOverlay({
 
   const tone = processingState ? 'processing' : feedback?.tone || 'info'
   const icon = processingState ? 'processing' : feedback?.icon || 'info'
-  const hasLabelPreview = !processingState && feedback?.label?.enabled && feedback?.label?.previewData
+  const hasLabelPreview = !processingState && feedback?.tone === 'success' && feedback?.label?.enabled && feedback?.label?.previewData
   const canReprint = !processingState && feedback?.allowReprint && typeof onReprint === 'function'
   const canRequestHelperAccess = !processingState
     && feedback?.allowHelperAccess
@@ -515,12 +528,12 @@ function FeedbackOverlay({
     <div className="totem-feedback-overlay" role="status" aria-live="polite">
       <div className={`totem-feedback-card totem-feedback-card--${tone} ${hasLabelPreview ? 'has-label-preview' : ''}`}>
         <div className={`totem-feedback-card__icon is-${icon}`}>
-          {icon === 'success' ? 'OK' : icon === 'warning' ? '!' : icon === 'error' ? 'X' : '...'}
+          <FeedbackIcon name={icon} />
         </div>
 
         <div className="totem-feedback-card__copy">
           <span className="totem-kicker">
-            {processingState ? 'Processando' : feedback?.tone === 'success' ? 'Sucesso' : feedback?.tone === 'warning' ? 'Atencao' : 'Aviso'}
+            {processingState ? 'Processando' : feedback?.tone === 'success' ? 'Sucesso' : feedback?.tone === 'warning' ? 'Atenção' : 'Aviso'}
           </span>
           <h2>{processingState?.title || feedback?.title}</h2>
           {feedback?.headline ? <strong>{feedback.headline}</strong> : null}
@@ -534,42 +547,23 @@ function FeedbackOverlay({
           <TotemLabelPreview label={feedback.label} />
         ) : null}
 
-        {canReprint ? (
+        {canReprint || canRequestHelperAccess || canManualPrint ? (
           <div className="totem-feedback-card__actions">
-            <button
-              type="button"
-              className="totem-feedback-card__action"
-              onClick={onReprint}
-              disabled={reprinting}
-            >
-              {reprinting ? 'Reimprimindo...' : 'Tentar imprimir novamente'}
-            </button>
-          </div>
-        ) : null}
-
-        {canRequestHelperAccess ? (
-          <div className="totem-feedback-card__actions">
-            <button
-              type="button"
-              className="totem-feedback-card__action"
-              onClick={onRequestHelperAccess}
-              disabled={helperAccessRequesting}
-            >
-              {helperAccessRequesting ? 'Solicitando permissao...' : 'Liberar acesso ao Helper'}
-            </button>
-          </div>
-        ) : null}
-
-        {canManualPrint ? (
-          <div className="totem-feedback-card__actions">
-            <button
-              type="button"
-              className="totem-feedback-card__action"
-              onClick={onManualPrint}
-              disabled={manualPrinting}
-            >
-              {manualPrinting ? 'Abrindo impressao...' : 'Imprimir etiqueta'}
-            </button>
+            {canManualPrint ? (
+              <button type="button" className="totem-feedback-card__action is-primary" onClick={onManualPrint} disabled={manualPrinting}>
+                {manualPrinting ? 'Abrindo impressão...' : 'Imprimir etiqueta'}
+              </button>
+            ) : null}
+            {canReprint ? (
+              <button type="button" className="totem-feedback-card__action" onClick={onReprint} disabled={reprinting}>
+                {reprinting ? 'Reimprimindo...' : 'Tentar imprimir novamente'}
+              </button>
+            ) : null}
+            {canRequestHelperAccess ? (
+              <button type="button" className="totem-feedback-card__action is-quiet" onClick={onRequestHelperAccess} disabled={helperAccessRequesting}>
+                {helperAccessRequesting ? 'Solicitando permissão...' : 'Liberar acesso ao robô de impressão'}
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -605,8 +599,18 @@ function mapTotemErrorToFeedback(error, currentEvent, tenant, normalizedSettings
     return createFeedback({
       tone: 'error',
       icon: 'error',
-      title: 'Nao encontramos seu cadastro',
-      message: normalizedSettings?.invalidQrMessage || 'Procure a equipe responsavel pelo evento para localizar sua inscricao.',
+      title: 'Não encontramos seu cadastro',
+      message: normalizedSettings?.invalidQrMessage || 'Procure a equipe responsável pelo evento para localizar sua inscrição.',
+      description: genericContact
+    })
+  }
+
+  if (code.startsWith('TOTEM_INVALID_QR')) {
+    return createFeedback({
+      tone: 'error',
+      icon: 'error',
+      title: 'QR Code não reconhecido',
+      message: 'Use o QR Code recebido na inscrição deste evento ou procure a equipe de apoio.',
       description: genericContact
     })
   }
@@ -616,7 +620,7 @@ function mapTotemErrorToFeedback(error, currentEvent, tenant, normalizedSettings
       tone: 'warning',
       icon: 'warning',
       title: 'Encontramos mais de um cadastro',
-      message: 'Procure a equipe responsavel pelo evento para concluir o atendimento.',
+      message: 'Procure a equipe responsável pelo evento para concluir o atendimento.',
       description: genericContact
     })
   }
@@ -625,8 +629,8 @@ function mapTotemErrorToFeedback(error, currentEvent, tenant, normalizedSettings
     return createFeedback({
       tone: 'warning',
       icon: 'warning',
-      title: 'Evento indisponivel',
-      message: currentEvent?.cancelReason || 'Este evento foi cancelado pela organizacao.',
+      title: 'Evento indisponível',
+      message: currentEvent?.cancelReason || 'Este evento foi cancelado pela organização.',
       description: genericContact
     })
   }
@@ -634,8 +638,8 @@ function mapTotemErrorToFeedback(error, currentEvent, tenant, normalizedSettings
   return createFeedback({
     tone: 'error',
     icon: 'error',
-    title: 'Leitura nao concluida',
-    message: error?.message || 'Tente novamente ou procure um atendente.',
+    title: 'Leitura não concluída',
+    message: error?.message || 'Tente novamente ou procure a equipe de apoio.',
     description: genericContact
   })
 }
@@ -730,7 +734,7 @@ export default function App({ initialData }) {
         applyTotemTheme(nextData?.tenant || tenant, nextData)
       } catch (error) {
         if (!active) return
-        setConfigError(error.message || 'Nao foi possivel carregar a configuracao do Totem.')
+        setConfigError(error.message || 'Não foi possível carregar a configuração do Totem.')
       } finally {
         if (active) setConfigLoading(false)
       }
@@ -983,19 +987,19 @@ export default function App({ initialData }) {
     })
 
     if (!printJob) {
-      const error = new Error('O backend nao retornou o trabalho de impressao.')
+      const error = new Error('O servidor não retornou o trabalho de impressão.')
       error.code = 'TOTEM_PRINT_JOB_MISSING'
       throw error
     }
 
     if (!explicitReprint && jobId && printedJobIdsRef.current.has(jobId)) {
-      const error = new Error('Este trabalho de impressao ja foi enviado com sucesso.')
+      const error = new Error('Esta etiqueta já foi enviada com sucesso.')
       error.code = 'TOTEM_PRINT_JOB_ALREADY_SENT'
       throw error
     }
 
     if (jobId && printingJobIdsRef.current.has(jobId)) {
-      const error = new Error('Este trabalho de impressao ja esta sendo enviado.')
+      const error = new Error('Esta etiqueta já está sendo enviada.')
       error.code = 'TOTEM_PRINT_JOB_IN_PROGRESS'
       throw error
     }
@@ -1007,7 +1011,7 @@ export default function App({ initialData }) {
     setProcessingState({
       title: explicitReprint ? 'Reimprimindo etiqueta' : 'Enviando a etiqueta',
       message: 'Aguardando a confirmacao da impressora.',
-      description: 'Nao desligue ou atualize este terminal.'
+      description: 'Não desligue ou atualize este terminal.'
     })
 
     console.log('[TOTEM_HELPER_REQUEST]', {
@@ -1021,7 +1025,7 @@ export default function App({ initialData }) {
 
       if (helperResult?.success !== true || helperResult?.spoolAccepted !== true) {
         const error = new Error(
-          helperResult?.message || 'O Helper nao confirmou o envio a impressora.'
+          helperResult?.message || 'O robô de impressão não confirmou o envio à impressora.'
         )
         error.code = helperResult?.code || 'TOTEM_HELPER_SPOOL_NOT_CONFIRMED'
         error.details = helperResult
@@ -1206,12 +1210,12 @@ export default function App({ initialData }) {
             description: 'Aguarde alguns instantes.'
           },
           {
-            title: 'Preparando identificacao',
-            message: 'Organizando os dados da etiqueta para impressao.',
-            description: 'Nao retire o participante da fila de leitura.'
+            title: 'Preparando identificação',
+            message: 'Organizando os dados da etiqueta para impressão.',
+            description: 'Não retire o participante da fila de leitura.'
           },
           {
-            title: 'Imprimindo identificacao',
+            title: 'Imprimindo identificação',
             message: 'Finalizando o atendimento no terminal.',
             description: 'Obrigado por aguardar.'
           }
@@ -1312,7 +1316,7 @@ export default function App({ initialData }) {
       const body = await response.json().catch(() => ({}))
 
       if (!response.ok) {
-        const error = new Error(body?.message || 'Nao foi possivel reenviar a etiqueta para a impressora.')
+        const error = new Error(body?.message || 'Não foi possível reenviar a etiqueta para a impressora.')
         error.code = body?.code || 'TOTEM_LABEL_REPRINT_FAILED'
         throw error
       }
@@ -1326,7 +1330,7 @@ export default function App({ initialData }) {
         result.print = { ...result.print, ...localResult, success: true, localRequired: false }
         if (result.label) result.label = { ...result.label, printed: true }
       } else if (!result?.print?.manualRequired) {
-        const error = new Error('O backend nao retornou um trabalho para reimpressao.')
+        const error = new Error('O servidor não retornou a etiqueta para reimpressão.')
         error.code = 'TOTEM_REPRINT_JOB_MISSING'
         throw error
       }
@@ -1337,7 +1341,7 @@ export default function App({ initialData }) {
           title: 'Etiqueta reenviada',
           headline: result?.participant?.name || feedback?.participant?.name || 'Participante',
           message: result?.message || 'A etiqueta foi reenviada para a impressora configurada.',
-          description: 'O atendimento sera retomado automaticamente em instantes.',
+          description: 'O atendimento será retomado automaticamente em instantes.',
           autoResetMs: PRINT_RESET_MS,
           label: result?.label || feedback?.label || null,
           participant: result?.participant || feedback?.participant || null,
@@ -1359,10 +1363,10 @@ export default function App({ initialData }) {
         return createFeedback({
           tone: 'warning',
           icon: 'warning',
-          title: 'Check-in realizado, mas a etiqueta nao foi impressa',
+          title: 'Check-in realizado, mas a etiqueta não foi impressa',
           headline: current?.headline || current?.participant?.name || 'Participante',
-          message: error.message || 'Nao foi possivel reenviar a etiqueta para a impressora configurada.',
-          description: 'Procure um atendente para concluir a impressao manualmente.',
+          message: error.message || 'Não foi possível reenviar a etiqueta para a impressora configurada.',
+          description: 'Procure um atendente para concluir a impressão manualmente.',
           autoResetMs: null,
           label: current?.label || null,
           participant: current?.participant || null,
@@ -1447,9 +1451,9 @@ export default function App({ initialData }) {
         return createFeedback({
           tone: 'success',
           icon: 'success',
-          title: 'Janela de impressao aberta',
+          title: 'Janela de impressão aberta',
           headline: current.headline || current?.participant?.name || 'Participante',
-          message: 'Conclua a impressao da etiqueta no dialogo do navegador.',
+          message: 'Conclua a impressão da etiqueta no diálogo do navegador.',
           description: 'Retornando para nova leitura em instantes.',
           autoResetMs: PRINT_RESET_MS,
           label: current.label ? { ...current.label, printed: true } : null,
@@ -1464,10 +1468,10 @@ export default function App({ initialData }) {
       setFeedback((current) => createFeedback({
         tone: 'warning',
         icon: 'warning',
-        title: 'Nao foi possivel abrir a impressao',
+        title: 'Não foi possível abrir a impressão',
         headline: current?.headline || current?.participant?.name || 'Participante',
         message: error.message || 'Libere pop-ups no navegador para imprimir a etiqueta manualmente.',
-        description: 'Se preferir, procure um atendente para concluir a impressao.',
+        description: 'Se preferir, procure um atendente para concluir a impressão.',
         autoResetMs: null,
         label: current?.label || null,
         participant: current?.participant || null,
@@ -1493,7 +1497,7 @@ export default function App({ initialData }) {
           tone: 'error',
           icon: 'error',
           title: 'Informe um dado para continuar',
-          message: 'Use o QR Code, CPF, telefone ou codigo do participante.',
+          message: 'Use o QR Code, CPF, telefone ou código do participante.',
           description: getCompanyContact(currentEvent, tenant)
         })
       )
@@ -1545,7 +1549,7 @@ export default function App({ initialData }) {
       })
 
       if (!response.ok) {
-        const error = new Error(body?.message || 'Nao foi possivel validar esta leitura.')
+        const error = new Error(body?.message || 'Não foi possível validar esta leitura.')
         error.code = body?.code || 'TOTEM_CHECKIN_ERROR'
         throw error
       }
@@ -1595,7 +1599,7 @@ export default function App({ initialData }) {
           createFeedback({
             tone: 'warning',
             icon: 'warning',
-            title: 'Check-in ja realizado',
+            title: 'Check-in já realizado',
             headline: participantName,
             message: normalizedSettings.alreadyCheckedInMessage || `Este QR Code ja foi utilizado em ${formatEventDate(data.checkedInAt)}.`,
             description: `Ultima leitura: ${formatEventDate(data.checkedInAt)}`,
@@ -1630,14 +1634,14 @@ export default function App({ initialData }) {
             title: 'Entrada liberada',
             headline: participantName,
             message: manualPrintRequired
-              ? 'Seu check-in foi registrado. Toque em "Imprimir etiqueta" para concluir a impressao.'
+              ? 'Seu check-in foi registrado. Toque em "Imprimir etiqueta" para concluir a impressão.'
               : printFailed
-              ? 'Seu check-in foi registrado. Procure um atendente para retirar sua identificacao.'
+              ? 'Seu check-in foi registrado. Procure um atendente para retirar sua identificação.'
               : normalizedSettings.successMessage || 'Credenciamento realizado com sucesso.',
             description: manualPrintRequired
-              ? 'A impressao sera aberta neste navegador.'
+              ? 'A impressão será aberta neste navegador.'
               : printFailed
-              ? 'A equipe de apoio pode concluir a impressao para voce.'
+              ? 'A equipe de apoio pode concluir a impressão para você.'
               : settings.useLabelPrint
                 ? 'Etiqueta gerada. Retornando para nova leitura...'
                 : 'Retornando para nova leitura...',
@@ -1717,24 +1721,24 @@ export default function App({ initialData }) {
   const scannerPresentation = useMemo(() => {
     if (!currentEvent?.id) {
       return {
-        label: 'Totem indisponivel',
-        description: 'Nenhum evento publico foi carregado para este terminal.',
+        label: 'Totem indisponível',
+        description: 'Nenhum evento público foi carregado para este terminal.',
         tone: 'warning'
       }
     }
 
     if (showBlockedState) {
       return {
-        label: 'Evento indisponivel',
-        description: currentEvent?.cancelReason || 'Este evento foi cancelado pela organizacao.',
+        label: 'Evento indisponível',
+        description: currentEvent?.cancelReason || 'Este evento foi cancelado pela organização.',
         tone: 'warning'
       }
     }
 
     if (configLoading) {
       return {
-        label: 'Sincronizando configuracoes',
-        description: 'Carregando layout e regras operacionais do evento.',
+        label: 'Sincronizando configurações',
+        description: 'Carregando as configurações do evento.',
         tone: 'processing'
       }
     }
@@ -1758,7 +1762,7 @@ export default function App({ initialData }) {
     if (configError) {
       return {
         label: 'Leitor pronto',
-        description: 'O terminal segue pronto para leitura, mas a ultima sincronizacao falhou.',
+        description: 'O terminal segue pronto para leitura, mas a última sincronização falhou.',
         tone: 'warning'
       }
     }
@@ -1783,7 +1787,7 @@ export default function App({ initialData }) {
   ])
 
   const headerStatusLabel = configError
-    ? 'Atencao'
+    ? 'Atenção'
     : isOnline
       ? 'Online'
       : 'Offline'
@@ -1856,7 +1860,7 @@ export default function App({ initialData }) {
 
         {!localAccessGranted ? (
           <div className="totem-inline-warning">
-            <strong>Acesso ao Helper ainda não autorizado</strong>
+            <strong>Robô de impressão ainda não autorizado neste navegador</strong>
             <span>{helperAccessError}</span>
             <button
               type="button"
@@ -1864,7 +1868,7 @@ export default function App({ initialData }) {
               onClick={handleRequestHelperAccess}
               disabled={helperAccessRequesting}
             >
-              {helperAccessRequesting ? 'Solicitando permissão...' : 'Liberar acesso ao Helper'}
+              {helperAccessRequesting ? 'Solicitando permissão...' : 'Liberar acesso'}
             </button>
           </div>
         ) : null}
@@ -1907,7 +1911,7 @@ export default function App({ initialData }) {
           <section className="totem-state-card is-blocked">
             <span className="totem-kicker">Evento cancelado</span>
             <h1>{eventDisplayName}</h1>
-            <p>{currentEvent?.cancelReason || 'Este evento foi cancelado pela organizacao.'}</p>
+            <p>{currentEvent?.cancelReason || 'Este evento foi cancelado pela organização.'}</p>
             <strong>{getCompanyContact(currentEvent, tenant)}</strong>
           </section>
         ) : currentEvent ? (
@@ -1930,8 +1934,18 @@ export default function App({ initialData }) {
 
                 <div className="totem-scanner-frame__content">
                   <span className="totem-scanner-frame__eyebrow">{scannerEyebrow}</span>
+                  <svg className="totem-scanner-frame__glyph" viewBox="0 0 48 48" aria-hidden="true">
+                    <rect x="6" y="6" width="14" height="14" rx="3" />
+                    <rect x="28" y="6" width="14" height="14" rx="3" />
+                    <rect x="6" y="28" width="14" height="14" rx="3" />
+                    <path d="M11 11h4v4h-4zM33 11h4v4h-4zM11 33h4v4h-4z" className="is-fill" />
+                    <path d="M28 28h5v5h-5zM37 28h5v5h-5zM32.5 37.5h5v4.5h-5z" className="is-fill" />
+                  </svg>
                   <strong>{scannerHeadline}</strong>
-                  <p>{scannerPresentation.label}</p>
+                  <p className="totem-scanner-frame__status">
+                    <span aria-hidden="true" />
+                    {scannerPresentation.label}
+                  </p>
                   <small>{scannerPresentation.description}</small>
                 </div>
               </div>
@@ -2010,7 +2024,7 @@ export default function App({ initialData }) {
           </section>
         ) : (
           <section className="totem-state-card">
-            <span className="totem-kicker">Totem indisponivel</span>
+            <span className="totem-kicker">Totem indisponível</span>
             <h1>{configError || 'Nenhum evento foi vinculado a este terminal'}</h1>
             <p>{configError
               ? 'Verifique o link informado ou tente novamente em alguns instantes.'
@@ -2026,7 +2040,7 @@ export default function App({ initialData }) {
 
         {configError ? (
           <div className="totem-inline-warning">
-            <strong>Falha ao carregar a configuracao mais recente do Totem.</strong>
+            <strong>Falha ao carregar a configuração mais recente do Totem.</strong>
             <span>{configError}</span>
           </div>
         ) : null}

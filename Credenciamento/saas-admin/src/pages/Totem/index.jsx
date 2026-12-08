@@ -41,7 +41,10 @@ import {
   testLocalPrinter
 } from '../../../../shared/printing/localPrintHelper'
 import { detectPrinterLanguage } from '../../../../shared/printing/detectPrinterLanguage'
+import CredIcon from '../Credenciamento/CredIcon'
+import '../Credenciamento/credenciamento-shell.css'
 import './totem-page.css'
+import './totem-dark.css'
 
 const PRINTER_CONNECTION_OPTIONS = [
   { value: 'windows', label: 'Impressora instalada no Windows' },
@@ -152,30 +155,40 @@ function getSearchFieldValue(field) {
 const TOTEM_EDITOR_SECTIONS = [
   {
     key: 'identification',
+    icon: 'scan',
+    hint: 'Scanner ou busca',
     step: '01',
     label: 'Identificação',
     description: 'Defina primeiro como o participante será localizado: Scanner, Busca ou Híbrido.'
   },
   {
     key: 'experience',
+    icon: 'message',
+    hint: 'Textos e mensagens',
     step: '02',
     label: 'Experiência',
     description: 'Textos, mensagens e comportamento visual percebido pelo participante.'
   },
   {
     key: 'appearance',
+    icon: 'palette',
+    hint: 'Marca e cores',
     step: '03',
     label: 'Aparência',
     description: 'Marca, imagens, cores e identidade visual do Totem.'
   },
   {
     key: 'label',
+    icon: 'tag',
+    hint: 'O que é impresso',
     step: '04',
     label: 'Etiqueta',
     description: 'Conteúdo impresso, QR Code e campos selecionados.'
   },
   {
     key: 'printer',
+    icon: 'printer',
+    hint: 'Robô e testes',
     step: '05',
     label: 'Impressora',
     description: 'Helper local, conexão, testes e diagnóstico operacional.'
@@ -222,16 +235,16 @@ function createDefaultSettings(event = null, tenant = null, theme = null) {
       scannerEyebrow: 'Scanner USB',
       actionButtonLabel: 'Buscar',
       manualSearchLabel: 'Ou use a busca manual',
-      manualSearchPlaceholder: 'Digite CPF, CNPJ, telefone ou codigo',
+      manualSearchPlaceholder: 'Digite CPF, CNPJ, telefone ou código',
       searchDescription: 'Use o teclado numérico abaixo. A busca será feita por {campos}.',
       searchSectionLabel: 'Busca por {campos}',
       searchHint: 'Busca exata no banco por {campos}. Somente números.',
-      scannerHeadline: 'Scanner fisico ativo',
+      scannerHeadline: 'Scanner físico ativo',
       scannerReadyMessage: 'Aproxime o QR Code do leitor.',
       processingMessage: 'Processando leitura...',
       successMessage: 'Entrada registrada com sucesso.',
-      alreadyCheckedInMessage: 'Participante ja realizou entrada.',
-      invalidQrMessage: 'QR Code nao encontrado.',
+      alreadyCheckedInMessage: 'Participante já realizou entrada.',
+      invalidQrMessage: 'QR Code não encontrado.',
       showFooter: false,
       footerText: ''
     },
@@ -849,7 +862,7 @@ function getEventStatusLabel(status) {
 }
 
 function formatTimestamp(value) {
-  if (!value) return 'Sem historico recente'
+  if (!value) return 'data não registrada'
 
   try {
     return new Intl.DateTimeFormat('pt-BR', {
@@ -1191,9 +1204,9 @@ function TotemPreview({ tenant, event, settings }) {
   return (
     <Card className="totem-preview-card">
       <div className="totem-section-head">
-        <span className="totem-section-head__eyebrow">Pre-visualizacao</span>
+        <span className="totem-section-head__eyebrow">Prévia</span>
         <h2>Tela do terminal</h2>
-        <p>Veja como o Totem sera apresentado para este evento antes de salvar.</p>
+        <p>Como o participante verá o Totem deste evento.</p>
       </div>
 
       <div
@@ -1267,8 +1280,15 @@ function TotemPreview({ tenant, event, settings }) {
                 </div>
                 <div className="totem-preview__scanner-line" aria-hidden="true" />
                 <span className="totem-preview__scanner-tag">{normalized.scannerEyebrow}</span>
+                <svg className="totem-preview__scanner-glyph" viewBox="0 0 48 48" aria-hidden="true">
+                  <rect x="6" y="6" width="14" height="14" rx="3" />
+                  <rect x="28" y="6" width="14" height="14" rx="3" />
+                  <rect x="6" y="28" width="14" height="14" rx="3" />
+                  <path d="M11 11h4v4h-4zM33 11h4v4h-4zM11 33h4v4h-4z" className="is-fill" />
+                  <path d="M28 28h5v5h-5zM37 28h5v5h-5zM32.5 37.5h5v4.5h-5z" className="is-fill" />
+                </svg>
                 <strong>{normalized.scannerHeadline}</strong>
-                <p>Leitor pronto</p>
+                <p className="totem-preview__scanner-status"><span aria-hidden="true" />Leitor pronto</p>
                 <small>{normalized.scannerReadyMessage}</small>
               </div>
             ) : null}
@@ -2492,8 +2512,6 @@ async function handleSave() {
     : (draft.labelConfigJson?.qr?.phoneFieldKey
         ? `key:${draft.labelConfigJson.qr.phoneFieldKey}`
         : '')
-  const activeEditorMeta = TOTEM_EDITOR_SECTIONS.find((section) => section.key === activeEditorSection)
-    || TOTEM_EDITOR_SECTIONS[0]
   const hasUnsavedChanges = useMemo(() => {
     try {
       return JSON.stringify(buildPayload(draft)) !== JSON.stringify(buildPayload(savedSettings))
@@ -2508,6 +2526,13 @@ async function handleSave() {
     && !helperStatus.capabilities?.driverImagePrint
   )
   const neverPublished = Boolean(selectedEventId && !settingsLoading && publication.publishedRevision === 0)
+  const publishState = hasUnsavedChanges
+    ? { tone: 'amber', title: 'Alterações não salvas', detail: 'Salve o rascunho para não perder as mudanças.' }
+    : publication.hasDraft
+      ? { tone: 'blue', title: 'Rascunho pronto para publicar', detail: `Salvo em ${formatTimestamp(publication.draftSavedAt)}. O Totem ainda usa a versão anterior.` }
+      : neverPublished
+        ? { tone: 'amber', title: 'Ainda não publicado', detail: 'Salve o rascunho e clique em Publicar para o Totem usar esta configuração.' }
+        : { tone: 'green', title: 'Publicado', detail: `Publicado em ${formatTimestamp(publication.publishedAt)}. Edite qualquer etapa para começar uma nova versão.` }
   const draftPrinterLabel = describePrinterTarget(draft.useLabelPrint, draft.printerConfigJson)
   const publishedPrinterLabel = publication.publishedPrint
     ? describePrinterTarget(publication.publishedPrint.useLabelPrint, publication.publishedPrint)
@@ -2532,66 +2557,40 @@ async function handleSave() {
       activeKey={activeKey}
       onNavigate={navigateTo}
       onLogout={onLogout}
+      hideTopbarPageMeta
     >
       {eventsLoading ? (
         <TotemPageSkeleton />
       ) : (
-        <section className="totem-page">
-          <div className="totem-header totem-header--editor">
-            <div className="totem-header__copy">
-              <span className="totem-header__kicker">Editor do autoatendimento</span>
-              <div className="totem-header__title-row">
-                <h1>Totem</h1>
-                {selectedEventId ? (
-                  <Badge tone={hasUnsavedChanges || publication.hasDraft || neverPublished ? 'warning' : 'success'}>
-                    {hasUnsavedChanges
-                      ? 'Alterações não salvas'
-                      : publication.hasDraft
-                        ? 'Rascunho salvo'
-                        : neverPublished
-                          ? 'Não publicado'
-                          : 'Publicado'}
-                  </Badge>
-                ) : null}
-              </div>
-              <p>Configure o Totem por etapas e acompanhe a prévia do evento enquanto edita.</p>
-              {selectedEventId ? (
-                <span className="totem-header__publication-note">
-                  {hasUnsavedChanges
-                    ? 'Existem mudanças locais. Salve o rascunho antes de publicar.'
-                    : publication.hasDraft
-                      ? 'O Totem público continua na versão anterior até você clicar em Publicar.'
-                      : neverPublished
-                        ? 'O Totem ainda não tem versão publicada. Salve o rascunho e clique em Publicar.'
-                        : 'Esta é a versão atualmente publicada no Totem.'}
-                </span>
-              ) : null}
+        <section className="totem-page cp-page">
+          <header className="cp-head">
+            <div className="cp-head__copy">
+              <p className="cp-eyebrow">Autoatendimento</p>
+              <h1>Totem</h1>
+              <p className="cp-head__sub">
+                {selectedEvent
+                  ? <>Configure o terminal de check-in e a etiqueta de <strong>{selectedEvent.name}</strong>.</>
+                  : 'Configure o terminal de check-in e a etiqueta do evento.'}
+              </p>
             </div>
 
-            <div className="totem-header__actions totem-header__actions--editor">
-              <div className="totem-header__select totem-header__select--global">
-                <span>Evento atual</span>
-                <strong>{selectedEvent?.name || 'Nenhum evento selecionado'}</strong>
-                <small>Troque o evento pelo seletor global no topo.</small>
+            {selectedEvent && selectedTotemUrl ? (
+              <div className="cp-head__links">
+                <button type="button" className="cp-btn cp-btn--ghost" onClick={handleCopyTotemLink}>
+                  <CredIcon name="copy" />
+                  Copiar link
+                </button>
+                <button type="button" className="cp-btn cp-btn--ghost" onClick={() => handleOpenTotem()}>
+                  <CredIcon name="external" />
+                  Abrir Totem
+                </button>
+                <button type="button" className="cp-btn cp-btn--ghost" onClick={() => handleOpenTotem({ fullscreen: true })} title="Abre o Totem em tela cheia">
+                  <CredIcon name="expand" />
+                  <span className="cp-hide-sm">Tela cheia</span>
+                </button>
               </div>
-
-              <div className="totem-header__publish-actions">
-                <Button
-                  variant="secondary"
-                  onClick={handleSave}
-                  disabled={!selectedEventId || !(hasUnsavedChanges || (neverPublished && !publication.hasDraft)) || saving || publishing || settingsLoading}
-                >
-                  {saving ? 'Salvando...' : 'Salvar rascunho'}
-                </Button>
-                <Button
-                  onClick={handlePublish}
-                  disabled={!selectedEventId || hasUnsavedChanges || !publication.hasDraft || saving || publishing || settingsLoading}
-                >
-                  {publishing ? 'Publicando...' : 'Publicar'}
-                </Button>
-              </div>
-            </div>
-          </div>
+            ) : null}
+          </header>
 
           {(loadError || eventsError) ? (
             <Card className="totem-shell-card">
@@ -2617,67 +2616,76 @@ async function handleSave() {
             <Card className="totem-shell-card">
               <EmptyState
                 title="Selecione um evento"
-                description="Cada evento possui layout, etiqueta e impressora proprios no modulo Totem."
+                description="Cada evento tem a própria tela de Totem, etiqueta e impressora."
               />
             </Card>
           ) : null}
 
           {selectedEventId && selectedEvent ? (
             <div className="totem-workspace">
-              <Card className="totem-context-card">
-                <div className="totem-context-card__main">
+              <div className={`cp-bar cp-bar--${publishState.tone}`}>
+                <div className="cp-bar__state">
+                  <span className="cp-bar__dot" aria-hidden="true" />
                   <div>
-                    <span className="totem-section-head__eyebrow">Evento selecionado</span>
-                    <h2>{selectedEvent.name}</h2>
-                    <p>{selectedEvent.description || 'Evento sem descrição operacional cadastrada.'}</p>
-                  </div>
-                  <Badge tone={getEventStatusTone(selectedEvent.status)}>{getEventStatusLabel(selectedEvent.status)}</Badge>
-                </div>
-
-                <div className="totem-context-card__footer">
-                  <div className="totem-event-link totem-event-link--compact">
-                    <strong>URL pública</strong>
-                    <span>{selectedTotemUrl || 'Selecione um evento para gerar o link do terminal.'}</span>
-                  </div>
-
-                  <div className="totem-context-card__actions">
-                    <Button variant="secondary" onClick={handleRestoreDefaults} disabled={saving || settingsLoading}>Restaurar padrão</Button>
-                    <Button variant="secondary" onClick={handleCopyTotemLink} disabled={!selectedTotemUrl}>Copiar link</Button>
-                    <Button variant="secondary" onClick={() => handleOpenTotem()} disabled={!selectedTotemUrl}>Abrir Totem</Button>
-                    <Button variant="secondary" onClick={() => handleOpenTotem({ fullscreen: true })} disabled={!selectedTotemUrl}>Tela cheia</Button>
+                    <strong>{publishState.title}</strong>
+                    <span>{publishState.detail}</span>
                   </div>
                 </div>
-              </Card>
 
-              <div className="totem-editor-nav" role="tablist" aria-label="Etapas de configuração do Totem">
+                <div className="cp-bar__actions">
+                  <button
+                    type="button"
+                    className="cp-btn cp-btn--quiet"
+                    onClick={handleRestoreDefaults}
+                    disabled={saving || publishing || settingsLoading}
+                    title="Volta para a configuração padrão do Totem"
+                  >
+                    <CredIcon name="undo" />
+                    <span className="cp-hide-sm">Restaurar padrão</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="cp-btn cp-btn--ghost"
+                    onClick={handleSave}
+                    disabled={!(hasUnsavedChanges || (neverPublished && !publication.hasDraft)) || saving || publishing || settingsLoading}
+                  >
+                    <CredIcon name="save" />
+                    {saving ? 'Salvando...' : 'Salvar rascunho'}
+                  </button>
+                  <button
+                    type="button"
+                    className="cp-btn cp-btn--primary"
+                    onClick={handlePublish}
+                    disabled={hasUnsavedChanges || !publication.hasDraft || saving || publishing || settingsLoading}
+                    title={hasUnsavedChanges ? 'Salve o rascunho antes de publicar' : !publication.hasDraft ? 'Nada novo para publicar' : 'Publicar no Totem'}
+                  >
+                    <CredIcon name="send" />
+                    {publishing ? 'Publicando...' : 'Publicar'}
+                  </button>
+                </div>
+              </div>
+
+              <nav className="cp-tabs totem-tabs" role="tablist" aria-label="Etapas de configuração do Totem">
                 {TOTEM_EDITOR_SECTIONS.map((section) => (
                   <button
                     key={section.key}
                     type="button"
                     role="tab"
                     aria-selected={activeEditorSection === section.key}
-                    className={`totem-editor-nav__item ${activeEditorSection === section.key ? 'is-active' : ''}`}
+                    className={`cp-tab ${activeEditorSection === section.key ? 'is-active' : ''}`}
                     onClick={() => setActiveEditorSection(section.key)}
                   >
-                    <span className="totem-editor-nav__step">{section.step}</span>
-                    <span className="totem-editor-nav__copy">
+                    <span className="cp-tab__icon"><CredIcon name={section.icon} /></span>
+                    <span className="cp-tab__text">
                       <strong>{section.label}</strong>
-                      <small>{section.description}</small>
+                      <small>{section.hint}</small>
                     </span>
                   </button>
                 ))}
-              </div>
+              </nav>
 
               <div className="totem-editor-layout">
                 <div className="totem-editor-main">
-                  <div className="totem-editor-section-heading">
-                    <div>
-                      <span>{activeEditorMeta.step} / 05</span>
-                      <h2>{activeEditorMeta.label}</h2>
-                      <p>{activeEditorMeta.description}</p>
-                    </div>
-                  </div>
-
                   {activeEditorSection === 'experience' ? (
                     <Card className="totem-shell-card totem-experience-editor">
                       <div className="totem-section-head totem-section-head--compact">
@@ -3185,8 +3193,8 @@ async function handleSave() {
                             label="Usar layout personalizado na impressão"
                             description={customPrintLayoutReady
                               ? (printLayoutMode === 'FREE'
-                                  ? 'Ativo: a impressora TSPL usará posições, tamanhos, fontes e proteção automática do editor.'
-                                  : 'Opcional. Ative para imprimir exatamente com o layout organizado no editor; o modelo homologado continua como fallback seguro.')
+                                  ? 'Ativo: a etiqueta sai exatamente como você organizou no editor.'
+                                  : 'Ative para imprimir exatamente como você organizou no editor. Desativado, sai o modelo padrão.')
                               : 'Primeiro organize e salve as posições no editor da etiqueta. Depois esta opção poderá ser ativada.'}
                             checked={printLayoutMode === 'FREE'}
                             onChange={(checked) => {
@@ -3226,8 +3234,8 @@ async function handleSave() {
                         <p className="totem-identification-simple__next">
                           <strong>Layout da impressão:</strong>{' '}
                           {printLayoutMode === 'FREE'
-                            ? 'Personalizado (TSPL ou qualquer impressora pelo Windows) — usa o editor e mantém fallback automático para o modelo homologado se alguma composição não couber.'
-                            : 'Modelo homologado atual — nenhuma mudança na impressão existente.'}
+                            ? 'Personalizado. Se algum item não couber, o sistema usa o modelo padrão automaticamente.'
+                            : 'Modelo padrão.'}
                         </p>
 
                         {draft.labelConfigJson.printWhatsAppQrCode ? (
@@ -3259,7 +3267,7 @@ async function handleSave() {
                                 placeholder="Selecione o campo de telefone"
                               />
                             </label>
-                            <small>O QR continua usando o padrão já homologado. Aqui você escolhe apenas qual telefone será usado.</small>
+                            <small>O QR Code abre uma conversa no WhatsApp com este telefone.</small>
                           </div>
                         ) : null}
                       </section>
@@ -3425,9 +3433,6 @@ async function handleSave() {
                         </div>
                       </section>
 
-                      <p className="totem-label-clean-footnote">
-                        A prévia utiliza o mesmo componente e a mesma lógica de etiqueta já homologados.
-                      </p>
                     </Card>
                   ) : null}
 
@@ -3807,17 +3812,11 @@ async function handleSave() {
                     <TotemPreview tenant={tenant} event={selectedEvent} settings={draft} />
                   )}
 
-                  <div className="totem-editor-preview__hint">
-                    <span>{activeEditorMeta.step}</span>
-                    <div>
-                      <strong>{activeEditorMeta.label}</strong>
-                      <small>{activeEditorSection === 'label'
-                        ? 'A prévia da etiqueta continua usando o mesmo componente e a mesma lógica já homologada.'
-                        : activeEditorSection === 'printer'
-                          ? 'A impressão, o Helper e o QR homologado não foram alterados nesta etapa.'
-                          : 'A prévia acompanha o rascunho local antes de você salvar as alterações.'}</small>
-                    </div>
-                  </div>
+                  <p className="totem-editor-preview__note">
+                    {activeEditorSection === 'label'
+                      ? 'Prévia da etiqueta com dados de exemplo.'
+                      : 'A prévia mostra o rascunho, antes de salvar.'}
+                  </p>
                 </aside>
               </div>
             </div>

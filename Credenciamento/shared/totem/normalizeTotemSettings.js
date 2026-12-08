@@ -37,18 +37,26 @@ const DEFAULT_TEXTS = {
   title: 'Escaneie seu QR Code',
   subtitle: 'Aponte o QR Code gerado no credenciamento para registrar sua entrada.',
   scannerEyebrow: 'Scanner USB',
-  scannerHeadline: 'Scanner fisico ativo',
+  scannerHeadline: 'Scanner físico ativo',
   scannerReadyMessage: 'Aproxime o QR Code do leitor.',
   manualSearchLabel: 'Ou use a busca manual',
-  manualSearchPlaceholder: 'Digite CPF, CNPJ, telefone ou codigo',
+  manualSearchPlaceholder: 'Digite CPF, CNPJ, telefone ou código',
   searchDescription: 'Use o teclado numérico abaixo. A busca será feita por {campos}.',
   searchSectionLabel: 'Busca por {campos}',
   searchHint: 'Busca exata no banco por {campos}. Somente números.',
   actionButtonLabel: 'Buscar',
   processingMessage: 'Processando leitura...',
   successMessage: 'Entrada registrada com sucesso.',
-  alreadyCheckedInMessage: 'Participante ja realizou entrada.',
-  invalidQrMessage: 'QR Code nao encontrado.'
+  alreadyCheckedInMessage: 'Participante já realizou entrada.',
+  invalidQrMessage: 'QR Code não encontrado.'
+}
+
+// Textos padrao antigos, gravados sem acento, aparecem corrigidos no Totem.
+const LEGACY_TEXT_FIXES = {
+  'Scanner fisico ativo': 'Scanner físico ativo',
+  'Digite CPF, CNPJ, telefone ou codigo': 'Digite CPF, CNPJ, telefone ou código',
+  'Participante ja realizou entrada.': 'Participante já realizou entrada.',
+  'QR Code nao encontrado.': 'QR Code não encontrado.'
 }
 
 function firstNonEmpty(...values) {
@@ -56,7 +64,7 @@ function firstNonEmpty(...values) {
     if (typeof value === 'string') {
       const trimmed = value.trim()
       if (trimmed) {
-        return trimmed
+        return LEGACY_TEXT_FIXES[trimmed] || trimmed
       }
       continue
     }

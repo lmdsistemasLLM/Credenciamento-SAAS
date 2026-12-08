@@ -1,0 +1,769 @@
+/* Modo escuro da pagina do Totem (gerado a partir de totem-page.css).
+   A etiqueta (papel) e a previa do terminal mantem as cores reais. */
+
+html[data-theme='dark'] .totem-header {
+  border: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-shell-card.ds-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-event-link {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-checkbox {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-field-pick {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-fields-adjusted {
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-helper-status {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-helper-status.is-connected {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-discovery > div,
+html[data-theme='dark'] .totem-diagnostic-item {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-printer-diagnostics {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-inline-note {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-preview-card__notice {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-preview-card__notice strong {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-preview-card__warning {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-preview-card__warning strong {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-context-card.ds-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-context-card__footer {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-editor-nav {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-editor-subsection {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-mode-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-editor-preview__hint {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-mode-foundation {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-context-card__footer {
+  border-left: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-editor-section {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-toggle-grid .totem-checkbox {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-pool,
+html[data-theme='dark'] .totem-selected-label-fields--modern {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-pool__head,
+html[data-theme='dark'] .totem-selected-label-fields--modern .totem-selected-label-fields__head {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-pool__head > span,
+html[data-theme='dark'] .totem-selected-label-fields--modern .totem-selected-label-fields__head > span {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-field-groups--modern .totem-label-field-row {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-selected-label-field__actions button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-selected-label-field__actions button.is-remove {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-printer-primary {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-printer-actions-section,
+html[data-theme='dark'] .totem-printer-status-section {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-printer-selection-state {
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-printer-selection-state.is-ready {
+  color: var(--text);
+  background: var(--surface);
+}
+
+@media (max-width: 1180px) {
+html[data-theme='dark'] .totem-context-card__footer {
+  border-top: 1px solid var(--border);
+}
+}
+
+html[data-theme='dark'] .totem-identification-section {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-identification-mode-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-identification-mode-card.is-current {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-identification-mode-card__meta span {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-identification-config-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-identification-note {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-identification-mode-line__title > span {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-identification-mode-switch {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-identification-mode-option {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-identification-mode-option + .totem-identification-mode-option {
+  border-left: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-identification-mode-option.is-current {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-identification-mode-option__dot {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-identification-simple__column--search {
+  border-left: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-identification-simple__next strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-identification-simple__footnote {
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 1100px) {
+html[data-theme='dark'] .totem-identification-simple__column--search {
+  border-top: 1px solid var(--border);
+}
+}
+
+@media (max-width: 640px) {
+html[data-theme='dark'] .totem-identification-mode-option + .totem-identification-mode-option {
+  border-top: 1px solid var(--border);
+}
+}
+
+html[data-theme='dark'] .totem-experience-feedback-field__type {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-appearance-color-group + .totem-appearance-color-group {
+  border-left: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-appearance-color-group__head strong {
+  color: var(--text);
+}
+
+@media (max-width: 1080px) {
+html[data-theme='dark'] .totem-appearance-color-group + .totem-appearance-color-group {
+  border-top: 1px solid var(--border);
+}
+}
+
+html[data-theme='dark'] .totem-label-clean-options {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-clean-options .totem-checkbox + .totem-checkbox {
+  border-left: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-clean-column--selected {
+  border-left: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-clean-column__head {
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-clean-field {
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-clean-field__check {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-clean-field.is-selected {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-clean-selected-row {
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-clean-selected-row__actions button {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-clean-selected-row__actions button.is-remove {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-clean-empty strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-clean-footnote {
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 1180px) {
+html[data-theme='dark'] .totem-label-clean-column--selected {
+  border-top: 1px solid var(--border);
+}
+}
+
+@media (max-width: 760px) {
+html[data-theme='dark'] .totem-label-clean-options .totem-checkbox + .totem-checkbox {
+  border-top: 1px solid var(--border);
+}
+}
+
+html[data-theme='dark'] .totem-printer-clean-state {
+  color: var(--text-2);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-printer-clean-state.is-ready {
+  color: var(--text);
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-printer-clean-name > span,
+html[data-theme='dark'] .totem-printer-clean-name .ds-input-label {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-printer-clean-unc strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-printer-clean-steps {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-printer-clean-action + .totem-printer-clean-action {
+  border-left: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-printer-clean-status {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-printer-clean-summary > div {
+  border-left: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-printer-clean-summary dd {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-printer-clean-support {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-printer-clean-details {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-printer-clean-details summary {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-printer-clean-technical strong {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-printer-clean-technical span {
+  color: var(--text);
+}
+
+@media (max-width: 1180px) {
+html[data-theme='dark'] .totem-printer-clean-action:nth-child(3) {
+  border-top: 1px solid var(--border);
+}
+html[data-theme='dark'] .totem-printer-clean-action:nth-child(4) {
+  border-top: 1px solid var(--border);
+}
+html[data-theme='dark'] .totem-printer-clean-summary > div:nth-child(3) {
+  border-top: 1px solid var(--border);
+}
+html[data-theme='dark'] .totem-printer-clean-summary > div:nth-child(4) {
+  border-top: 1px solid var(--border);
+}
+}
+
+@media (max-width: 760px) {
+html[data-theme='dark'] .totem-printer-clean-action + .totem-printer-clean-action,
+html[data-theme='dark'] .totem-printer-clean-action:nth-child(3),
+html[data-theme='dark'] .totem-printer-clean-action:nth-child(4) {
+  border-top: 1px solid var(--border);
+}
+html[data-theme='dark'] .totem-printer-clean-summary > div,
+html[data-theme='dark'] .totem-printer-clean-summary > div:first-child,
+html[data-theme='dark'] .totem-printer-clean-summary > div:nth-child(3),
+html[data-theme='dark'] .totem-printer-clean-summary > div:nth-child(4) {
+  border-top: 1px solid var(--border);
+}
+}
+
+html[data-theme='dark'] .totem-identification-search-warning {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-identification-search-warning strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-identification-simple__footnote strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-appearance-search-colors {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-guides-toggle {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-preview-card__legend small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__actions > button {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-snap-toggle {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__select > span,
+html[data-theme='dark'] .totem-label-position-editor__metrics label > span {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__select select {
+  background: var(--surface);
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__metrics label > div {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__metrics input {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__metrics b {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__status span {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__size-preset > span,
+html[data-theme='dark'] .totem-label-position-editor__current-size > span {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__size-preset select {
+  background: var(--surface);
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__current-size strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__size-preset small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__size-preset.is-font-preset small {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__quick-action {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__quick-action:hover {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-title-alignment {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-title-alignment__copy strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-title-alignment__copy small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-title-alignment__actions button {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-title-alignment__actions button:hover {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-title-alignment__actions button.is-primary {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-header__publication-note {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-identification-search-fields__head > span {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-identification-search-field-option {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-identification-search-field-option__check {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-identification-search-field-option__copy strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-identification-search-fields__status.is-warning {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__font-custom > span {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__font-custom input {
+  background: var(--surface);
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__font-custom b {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__font-hint {
+  color: var(--text-2) !important;
+}
+
+html[data-theme='dark'] .totem-header-style-editor__head strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-header-style-editor__head small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-header-style-editor__head > span {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .totem-header-style-card {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-header-style-card.is-current {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-header-style-card__mark {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-header-style-card strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-header-style-card small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-header-style-card b {
+  color: var(--muted);
+}
+
+html[data-theme='dark'] .totem-header-logo-size {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-header-logo-size > div:first-child strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-header-logo-size > div:first-child small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-header-logo-size__options button {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-header-logo-size__options button.is-current {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-header-logo-size__options strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-header-logo-size__options small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-header-logo-size__warning {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel__head strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel__head small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel__tip {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-clean-selected-row__label-toggle {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment__copy strong {
+  color: var(--text);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment__copy small {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment__row > span {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment__row button {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment__row button.is-current {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment__full-center {
+  background: var(--surface);
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment__full-center:hover {
+  background: var(--surface-2);
+}
+
+html[data-theme='dark'] .totem-label-text-alignment__full-center-hint {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-position-editor__status span {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-label-preview-defaults {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel__options {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel__options .totem-checkbox + .totem-checkbox {
+  border-top: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel__options {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel__options .totem-checkbox:nth-child(even) {
+  border-left: 1px solid var(--border) !important;
+}
+
+html[data-theme='dark'] .totem-label-visibility-panel__options .totem-checkbox:nth-child(3) {
+  border-top: 1px solid var(--border) !important;
+}
+
+html[data-theme='dark'] .totem-label-position-editor {
+  background: var(--surface);
+}
+
+html[data-theme='dark'] .totem-select-field .totem-language-hint.is-auto {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-select-field .totem-language-hint.is-warning {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-printer-card__tag.is-label {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-printer-simple__result.is-success {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-printer-simple__result.is-danger {
+  color: var(--text-2);
+}
+
+html[data-theme='dark'] .totem-preview-card.ds-card,
+html[data-theme='dark'] .totem-preview-card {
+  background: var(--surface);
+  border-color: var(--border);
+}

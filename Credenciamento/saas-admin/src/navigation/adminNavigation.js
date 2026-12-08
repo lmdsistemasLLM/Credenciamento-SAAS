@@ -46,7 +46,8 @@ export const ADMIN_NAVIGATION = [
     component: TotemPage,
     icon: 'totem',
     keywords: 'etiqueta impressora checkin',
-    requiredPermissions: ['configuracao.editar']
+    requiredPermissions: ['configuracao.editar'],
+    darkReady: true
   },
   {
     key: 'imports',

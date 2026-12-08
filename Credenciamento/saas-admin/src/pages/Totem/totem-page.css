@@ -6815,3 +6815,68 @@ body:has(.totem-page),
 .totem-printer-simple__result.is-primary,
 .totem-printer-simple__result.is-neutral { background: var(--surface-2); color: var(--text); }
 .totem-printer-card:disabled { cursor: not-allowed; }
+
+/* ---------- Moldura nova (mesmo visual da tela de Credenciamento) ---------- */
+.totem-page.cp-page { display: flex; gap: 16px; }
+.totem-page .totem-workspace { gap: 16px; }
+.totem-page .cp-tabs.totem-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.totem-editor-preview__note {
+  margin: 10px 4px 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 1180px) {
+  .totem-page .cp-tabs.totem-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .totem-page .cp-tabs.totem-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.totem-page .totem-section-head h2 { font-size: 22px; letter-spacing: -0.02em; }
+.totem-page .totem-section-head p { font-size: 13.5px; line-height: 1.5; }
+.totem-page .totem-preview-card .totem-section-head { margin-bottom: 4px; }
+
+/* Prévia do terminal acompanha o novo visual do Totem. */
+.totem-preview__scanner-glyph {
+  position: relative;
+  z-index: 2;
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: var(--totem-preview-frame, #93c5fd);
+  stroke-width: 2.4;
+}
+.totem-preview__scanner-glyph .is-fill { fill: var(--totem-preview-frame, #93c5fd); stroke: none; }
+.totem-page .totem-preview__scanner p.totem-preview__scanner-status {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 14px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+.totem-preview__scanner-status span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+}
+.totem-page .totem-preview__scanner { aspect-ratio: 1 / 1; min-height: 0; align-content: center; width: min(100%, 340px); }
+.totem-page .totem-preview__copy h3 { font-size: clamp(26px, 2.2vw, 32px); }
+.totem-page .totem-preview__copy p { font-size: 14px; }
+
+/* O campo de busca da prévia é um botão: não deve herdar a cor do botão Buscar. */
+.totem-preview__manual-row button.totem-preview__input {
+  background: var(--totem-preview-search-field, rgba(248, 250, 252, 0.96));
+  color: var(--totem-preview-search-text, #0f172a);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+}
