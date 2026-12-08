@@ -6,12 +6,14 @@
 // - Empresa ainda sem vinculo (cadastrada antes da integracao): acessa normalmente,
 //   a menos que LICENSE_REQUIRE_TENANT_SYNC=true, que passa a exigir o vinculo.
 
+const { isLicenseBypassed } = require('../licenseBypass');
+
 const isTruthyEnv = (value) => ['1', 'true', 'sim', 'yes'].includes(String(value || '').trim().toLowerCase());
 
 const requiresTenantSync = (env = process.env) => isTruthyEnv(env.LICENSE_REQUIRE_TENANT_SYNC);
 
 const getTenantLicenseBlock = (tenant, env = process.env) => {
-  if (!tenant) {
+  if (!tenant || isLicenseBypassed(env)) {
     return null;
   }
 

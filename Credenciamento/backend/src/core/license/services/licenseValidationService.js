@@ -20,6 +20,7 @@ const {
 const licenseConfigService = require('./licenseConfigService');
 const licenseLogService = require('./licenseLogService');
 const licenseRuntimeService = require('./licenseRuntimeService');
+const { isLicenseBypassed } = require('../licenseBypass');
 const {
   decodeTokenHeader,
   verifyLicenseTokenLocally
@@ -939,6 +940,10 @@ class LicenseValidationService {
   }
 
   async assertAccessAllowed(requestContext) {
+    if (isLicenseBypassed()) {
+      return { isAllowed: true, bypassed: true };
+    }
+
     const state = await this.touchRuntime(requestContext);
 
     if (state.isAllowed) {
@@ -964,7 +969,14 @@ class LicenseValidationService {
   async getStatus(options = {}) {
     await this.ensureInitialized();
 
-    return toLicenseStatusDto(licenseRuntimeService.getState(), options);
+    const status = toLicenseStatusDto(licenseRuntimeService.getState(), options);
+
+    if (isLicenseBypassed()) {
+      // Homologacao: mostra a situacao real, mas sem bloquear.
+      return { ...status, isAllowed: true, status: 'homologacao', blockReason: null, bypassed: true };
+    }
+
+    return status;
   }
 
   async getCurrentLicenseData() {

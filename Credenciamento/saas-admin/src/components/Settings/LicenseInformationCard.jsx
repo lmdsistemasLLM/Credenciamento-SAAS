@@ -2,7 +2,7 @@ import React from 'react'
 
 function formatDate(value) { return value ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : 'Não informado' }
 
-const STATUS_TEXT = { active: 'Ativo', valid: 'Válida', trial: 'Teste', suspended: 'Suspenso', blocked: 'Bloqueado', expired: 'Vencido', cancelled: 'Cancelado', inactive: 'Inativo', grace: 'Em carência' }
+const STATUS_TEXT = { active: 'Ativo', valid: 'Válida', trial: 'Teste', suspended: 'Suspenso', blocked: 'Bloqueado', expired: 'Vencido', cancelled: 'Cancelado', inactive: 'Inativo', grace: 'Em carência', homologacao: 'Dispensada na homologação' }
 const SOURCE_TEXT = { online: 'Online', cache: 'Cópia local', offline: 'Offline', remote: 'Online', local: 'Local' }
 const tr = (map, value) => (value == null || value === '' ? value : map[String(value).toLowerCase()] || value)
 

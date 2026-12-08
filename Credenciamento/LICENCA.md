@@ -59,3 +59,13 @@ Quando a licença bloqueia, a API responde `403 { "error": "LICENSE_BLOCKED", "m
 2. No License Control, use uma empresa de teste com o projeto marcado. Depois do **Reenviar**, ela aparece no sistema e o login funciona.
 3. Desmarque o projeto na aba Projetos do cliente (fica suspenso). O login da empresa passa a mostrar "A licença do Credenciamento desta empresa está suspensa" e quem estava logado vê a tela de bloqueio.
 4. Marque o projeto de novo. O acesso volta sozinho.
+
+## Homologação sem licença
+
+Com `AMBIENTE=homologacao` (ou `local`) no `backend/.env`, o sistema **não exige licença**:
+nem a do servidor nem a de cada empresa. Assim a empresa teste da homologação funciona sem
+cadastro no License Control. A tela Configurações > Licença mostra "Dispensada na homologação".
+
+Para testar o bloqueio de licença na homologação, coloque `LICENSE_ENFORCE=true` no `.env`
+e reinicie o sistema. Na produção (sem a linha `AMBIENTE` ou `AMBIENTE=producao`) a licença
+continua obrigatória e `LICENSE_ENFORCE` não muda nada.
