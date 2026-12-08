@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Input } from '../ui'
+import { Input } from '../ui'
 
 const SUBDOMAIN_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
 const HOST_PATTERN = /^(?=.{4,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
@@ -16,21 +16,26 @@ export default function DomainSettings({ tenant, platformHost, onSaveSubdomain, 
   useEffect(() => setSubdomain(sourceSubdomain), [sourceSubdomain])
   useEffect(() => setCustomDomain(sourceCustomDomain), [sourceCustomDomain])
   const normalizedHost = customDomain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '')
-  const subdomainError = subdomain && (subdomain.length < 3 || subdomain.length > 63 || !SUBDOMAIN_PATTERN.test(subdomain)) ? 'Use 3 a 63 caracteres: letras minusculas, numeros e hifen.' : ''
-  const domainError = normalizedHost && !HOST_PATTERN.test(normalizedHost) ? 'Informe somente um hostname valido, sem protocolo, porta ou caminho.' : ''
+  const subdomainError = subdomain && (subdomain.length < 3 || subdomain.length > 63 || !SUBDOMAIN_PATTERN.test(subdomain)) ? 'Use de 3 a 63 caracteres: letras minúsculas, números e hífen.' : ''
+  const domainError = normalizedHost && !HOST_PATTERN.test(normalizedHost) ? 'Informe só o endereço, sem http://, porta ou caminho.' : ''
   const platformAddress = useMemo(() => platformHost ? `${subdomain || 'empresa'}.${platformHost}` : '', [platformHost, subdomain])
-  return <section className="settings-card"><div className="settings-card__head"><span>Publicacao</span><h2>Dominio</h2><p>Escolha como os participantes encontrarao os eventos da empresa.</p></div>
-    <div className="domain-options">
-      <label className={mode === 'platform' ? 'is-selected' : ''}><input type="radio" checked={mode === 'platform'} onChange={() => setMode('platform')} /><span><strong>Subdominio da plataforma</strong><small>Utiliza o roteamento multi-tenant ja existente.</small></span></label>
-      <label className={mode === 'custom' ? 'is-selected' : ''}><input type="radio" checked={mode === 'custom'} onChange={() => setMode('custom')} /><span><strong>Dominio proprio</strong><small>Requer DNS e HTTPS antes de poder ser ativado.</small></span></label>
+  return <section className="ap-card">
+    <div className="ap-card__head"><div><span className="ap-eyebrow">Endereço</span><h2>Onde os participantes acessam</h2><p>Escolha o endereço usado nas páginas de inscrição e no Totem.</p></div></div>
+    <div className="ap-options" role="radiogroup">
+      <label className={`ap-option ${mode === 'platform' ? 'is-selected' : ''}`}><input type="radio" checked={mode === 'platform'} onChange={() => setMode('platform')} /><span><strong>Subdomínio da plataforma</strong><small>Pronto para usar, sem configurar nada.</small></span></label>
+      <label className={`ap-option ${mode === 'custom' ? 'is-selected' : ''}`}><input type="radio" checked={mode === 'custom'} onChange={() => setMode('custom')} /><span><strong>Domínio próprio</strong><small>Ex.: eventos.suaempresa.com.br. Precisa de configuração de DNS.</small></span></label>
     </div>
-    {mode === 'platform' ? <div className="settings-domain-form"><Input label="Subdominio" value={subdomain} onChange={(event) => setSubdomain(event.target.value.trim().toLowerCase())} error={subdomainError} />
-      <div className="domain-address"><span>Endereco</span><code>{platformAddress || 'Dominio base da plataforma nao configurado no backend.'}</code></div>
-      <Button onClick={() => onSaveSubdomain(subdomain)} disabled={saving || !subdomain || Boolean(subdomainError)}>Salvar subdominio</Button></div> :
-      <div className="settings-domain-form"><Input label="Dominio personalizado" value={customDomain} onChange={(event) => setCustomDomain(event.target.value)} error={domainError} placeholder="eventos.minhaempresa.com.br" />
-        <div className="domain-status"><strong>Aguardando infraestrutura de DNS</strong><p>O projeto ainda nao possui destino CNAME/A nem provisionador de certificado configurado. O hostname pode ser salvo como pendente, mas nao sera ativado.</p></div>
-        <Button onClick={() => onSavePendingDomain(normalizedHost)} disabled={saving || Boolean(domainError)}>{normalizedHost ? 'Salvar dominio pendente' : 'Remover dominio pendente'}</Button>
-        <Button variant="secondary" disabled>Verificar dominio</Button>
+    {mode === 'platform' ? <div className="settings-domain-form">
+      <Input label="Subdomínio" value={subdomain} onChange={(event) => setSubdomain(event.target.value.trim().toLowerCase())} error={subdomainError} />
+      <div className="ap-note"><span>Endereço final</span><strong className="settings-address">{platformAddress || 'O domínio base da plataforma ainda não foi configurado no servidor.'}</strong></div>
+      <div className="ap-actions"><button type="button" className="cp-btn cp-btn--primary" onClick={() => onSaveSubdomain(subdomain)} disabled={saving || !subdomain || Boolean(subdomainError) || subdomain === sourceSubdomain}>Salvar subdomínio</button></div>
+    </div> :
+      <div className="settings-domain-form">
+        <Input label="Domínio próprio" value={customDomain} onChange={(event) => setCustomDomain(event.target.value)} error={domainError} placeholder="eventos.suaempresa.com.br" />
+        <div className="ap-note is-warning"><strong>Ativação ainda manual</strong><p>Você pode salvar o domínio agora. Ele passa a funcionar depois que nossa equipe configurar o DNS e o certificado.</p></div>
+        <div className="ap-actions">
+          <button type="button" className="cp-btn cp-btn--primary" onClick={() => onSavePendingDomain(normalizedHost)} disabled={saving || Boolean(domainError)}>{normalizedHost ? 'Salvar domínio' : 'Remover domínio'}</button>
+        </div>
       </div>}
   </section>
 }

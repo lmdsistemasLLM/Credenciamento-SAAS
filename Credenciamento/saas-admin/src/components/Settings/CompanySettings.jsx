@@ -1,13 +1,16 @@
 import React, { useEffect, useState } from 'react'
-import { Button, Upload } from '../ui'
+import { Upload } from '../ui'
 
 export default function CompanySettings({ tenant, onSave, saving }) {
   const currentLogo = String(tenant?.settings?.customSettings?.admin?.branding?.logoUrl ?? '')
   const [logoUrl, setLogoUrl] = useState(currentLogo)
   useEffect(() => setLogoUrl(currentLogo), [currentLogo])
-  return <section className="settings-card">
-    <div className="settings-card__head"><span>Identidade visual do Admin</span><h2>Logo da empresa</h2><p>Usada no menu lateral e em cabecalhos internos. Nao altera a logo configurada para a pagina publica do evento.</p></div>
-    <Upload label="Logo da empresa no SaaS Admin" description="PNG, JPEG, WebP ou SVG. Transparencia e proporcao sao preservadas." value={logoUrl ?? ''} onChange={(value) => setLogoUrl(String(value ?? ''))} accept="image/png,image/jpeg,image/webp,image/svg+xml" maxSizeMb={2} />
-    <div className="settings-actions"><Button onClick={() => onSave(logoUrl)} disabled={saving}>{saving ? 'Salvando...' : 'Salvar identidade do Admin'}</Button></div>
+  const changed = logoUrl !== currentLogo
+  return <section className="ap-card">
+    <div className="ap-card__head"><div><span className="ap-eyebrow">Identidade do painel</span><h2>Logo da empresa</h2><p>Aparece no menu lateral do painel. A logo dos eventos é configurada em cada evento.</p></div></div>
+    <Upload label="Logo" description="PNG, JPEG, WebP ou SVG, até 2 MB. Fundo transparente fica melhor." value={logoUrl ?? ''} onChange={(value) => setLogoUrl(String(value ?? ''))} accept="image/png,image/jpeg,image/webp,image/svg+xml" maxSizeMb={2} />
+    <div className="ap-actions settings-actions">
+      <button type="button" className="cp-btn cp-btn--primary" onClick={() => onSave(logoUrl)} disabled={saving || !changed}>{saving ? 'Salvando...' : 'Salvar logo'}</button>
+    </div>
   </section>
 }

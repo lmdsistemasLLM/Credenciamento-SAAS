@@ -6,6 +6,9 @@ import LicenseInformationCard from '../../components/Settings/LicenseInformation
 import { Button, EmptyState, Skeleton, Tabs, useToast } from '../../components/ui'
 import { useTheme } from '../../design/ThemeProvider'
 import { authorizedJsonFetch, buildApiUrl, getApiErrorMessage, isSessionExpiredResponse } from '../../services/adminSession'
+import CredIcon from '../Credenciamento/CredIcon'
+import '../Credenciamento/credenciamento-shell.css'
+import '../../design/admin-page.css'
 import './settings-page.css'
 
 function asObject(value) {
@@ -58,13 +61,13 @@ export default function SettingsPage({ route, activeKey, navigateTo, onLogout })
       const { response, body } = await authorizedJsonFetch('/api/v1/admin/settings')
       if (isSessionExpiredResponse(response, body)) return
       if (!response.ok) {
-        setPageState({ status: 'error', message: getApiErrorMessage(body, 'Nao foi possivel carregar as configuracoes.') })
+        setPageState({ status: 'error', message: getApiErrorMessage(body, 'Não foi possível carregar as configurações.') })
         return
       }
       setTenant(normalizeTenant(body?.data))
       setPageState({ status: 'loaded', message: '' })
     } catch {
-      setPageState({ status: 'error', message: 'Nao foi possivel conectar ao servidor para carregar as configuracoes.' })
+      setPageState({ status: 'error', message: 'Não foi possível conectar ao servidor para carregar as configurações.' })
     }
   }
 
@@ -78,16 +81,16 @@ export default function SettingsPage({ route, activeKey, navigateTo, onLogout })
     try {
       const { response, body } = await authorizedJsonFetch(path, { method: 'PUT', body: bodyPayload })
       if (!response.ok) {
-        add({ type: 'error', message: getApiErrorMessage(body, 'Nao foi possivel salvar as configuracoes.') })
+        add({ type: 'error', message: getApiErrorMessage(body, 'Não foi possível salvar as configurações.') })
         return null
       }
       const nextSettings = asObject(body?.data?.settings)
       setTenant((current) => normalizeTenant({ ...current, settings: nextSettings }))
       updateTenantSettings?.(nextSettings)
-      add({ type: 'success', message: body?.message || 'Configuracoes salvas.' })
+      add({ type: 'success', message: body?.message || 'Configurações salvas.' })
       return nextSettings
     } catch {
-      add({ type: 'error', message: 'Nao foi possivel conectar ao servidor para salvar as configuracoes.' })
+      add({ type: 'error', message: 'Não foi possível conectar ao servidor para salvar as configurações.' })
       return null
     } finally {
       setSaving(false)
@@ -102,10 +105,10 @@ export default function SettingsPage({ route, activeKey, navigateTo, onLogout })
     setSaving(true)
     try {
       const { response, body } = await authorizedJsonFetch('/api/v1/admin/settings/domain/subdomain', { method: 'PUT', body: { subdomain: String(subdomain ?? '') } })
-      if (!response.ok) return add({ type: 'error', message: getApiErrorMessage(body, 'Nao foi possivel salvar o subdominio.') })
-      setTenant(normalizeTenant(body?.data)); add({ type: 'success', message: body?.message || 'Subdominio atualizado.' })
+      if (!response.ok) return add({ type: 'error', message: getApiErrorMessage(body, 'Não foi possível salvar o subdomínio.') })
+      setTenant(normalizeTenant(body?.data)); add({ type: 'success', message: body?.message || 'Subdomínio atualizado.' })
     } catch {
-      add({ type: 'error', message: 'Nao foi possivel conectar ao servidor para salvar o subdominio.' })
+      add({ type: 'error', message: 'Não foi possível conectar ao servidor para salvar o subdomínio.' })
     } finally {
       setSaving(false)
     }
@@ -115,13 +118,35 @@ export default function SettingsPage({ route, activeKey, navigateTo, onLogout })
     return saveSettings('/api/v1/admin/settings/domain/pending', { pendingCustomDomain: String(hostname ?? '') || null })
   }
 
-  return <Layout title={route.title} breadcrumb={route.breadcrumb} activeKey={activeKey} onNavigate={navigateTo} onLogout={onLogout}>
-    <section className="settings-page"><header className="settings-hero"><span>Empresa e plataforma</span><h1>Configuracoes</h1><p>Centralize a identidade interna da empresa e os enderecos de acesso sem misturar configuracoes especificas dos eventos.</p></header>
+  const tabs = [
+    { value: 'company', label: 'Empresa', hint: 'Logo do painel', icon: 'building' },
+    { value: 'domain', label: 'Endereço', hint: 'Subdomínio e domínio', icon: 'globe' },
+    { value: 'license', label: 'Licença', hint: 'Plano e validade', icon: 'key' }
+  ]
+
+  return <Layout title={route.title} breadcrumb={route.breadcrumb} activeKey={activeKey} onNavigate={navigateTo} onLogout={onLogout} hideTopbarPageMeta>
+    <section className="settings-page cp-page">
+      <header className="cp-head">
+        <div className="cp-head__copy">
+          <p className="cp-eyebrow">Empresa e plataforma</p>
+          <h1>Configurações</h1>
+          <p className="cp-head__sub">Logo do painel, endereço de acesso dos participantes e dados da licença.</p>
+        </div>
+      </header>
       {pageState.status === 'loading' ? <div className="settings-stack"><Skeleton height={140} /><Skeleton height={260} /></div> : null}
-      {pageState.status === 'error' ? <EmptyState title="Configuracoes indisponiveis" description={pageState.message} action={<Button onClick={loadSettings}>Tentar novamente</Button>} /> : null}
+      {pageState.status === 'error' ? <EmptyState title="Configurações indisponíveis" description={pageState.message} action={<Button onClick={loadSettings}>Tentar novamente</Button>} /> : null}
       {pageState.status === 'loaded' ? <>
-        <Tabs value={tab ?? 'company'} onChange={setTab} items={[{ value: 'company', label: 'Empresa' }, { value: 'domain', label: 'Dominio' }]} />
-        {tab === 'company' ? <div className="settings-stack"><CompanySettings tenant={tenant} onSave={saveAdminLogo} saving={saving} /><LicenseInformationCard tenant={tenant} license={license} loading={loadingLicense} /></div> : <DomainSettings tenant={tenant} platformHost={platformHost} onSaveSubdomain={saveSubdomain} onSavePendingDomain={savePendingDomain} saving={saving} />}
+        <nav className="cp-tabs settings-tabs" aria-label="Seções das configurações">
+          {tabs.map((item) => (
+            <button key={item.value} type="button" className={`cp-tab ${tab === item.value ? 'is-active' : ''}`} onClick={() => setTab(item.value)} aria-current={tab === item.value ? 'page' : undefined}>
+              <span className="cp-tab__icon"><CredIcon name={item.icon} /></span>
+              <span className="cp-tab__text"><strong>{item.label}</strong><small>{item.hint}</small></span>
+            </button>
+          ))}
+        </nav>
+        {tab === 'company' ? <CompanySettings tenant={tenant} onSave={saveAdminLogo} saving={saving} /> : null}
+        {tab === 'domain' ? <DomainSettings tenant={tenant} platformHost={platformHost} onSaveSubdomain={saveSubdomain} onSavePendingDomain={savePendingDomain} saving={saving} /> : null}
+        {tab === 'license' ? <LicenseInformationCard tenant={tenant} license={license} loading={loadingLicense} /> : null}
       </> : null}
     </section>
   </Layout>

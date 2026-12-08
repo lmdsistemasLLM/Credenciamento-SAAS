@@ -2,11 +2,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Layout from '../../components/Layout'
 import { Badge, Button, EmptyState, Select, Skeleton, Table, useToast } from '../../components/ui'
 import { authorizedJsonFetch, buildApiUrl, getAdminToken, getApiErrorMessage } from '../../services/adminSession'
+import CredIcon from '../Credenciamento/CredIcon'
+import '../Credenciamento/credenciamento-shell.css'
+import '../../design/admin-page.css'
 import './imports-page.css'
 import { useEventContext } from '../../context/EventContext'
 
-const STATUS_LABELS = { ready: 'Pronto', validation_blocked: 'Bloqueado', processing: 'Processando', completed: 'Concluido', completed_with_errors: 'Concluido com erros', failed: 'Falhou', valid: 'Valido', invalid: 'Com erro', duplicate: 'Duplicado', imported: 'Importado', updated: 'Atualizado', skipped: 'Ignorado' }
-const FILTERS = [['all', 'Todos'], ['valid', 'Validos'], ['invalid', 'Com erro'], ['duplicate', 'Duplicados']]
+const STATUS_LABELS = { ready: 'Pronta para importar', validation_blocked: 'Bloqueada', processing: 'Processando', completed: 'Concluída', completed_with_errors: 'Concluída com erros', failed: 'Falhou', valid: 'Válido', invalid: 'Com erro', duplicate: 'Duplicado', imported: 'Importado', updated: 'Atualizado', skipped: 'Ignorado' }
+const FILTERS = [['all', 'Todas'], ['valid', 'Válidas'], ['invalid', 'Com erro'], ['duplicate', 'Duplicadas']]
 const tone = (status) => ['ready', 'valid', 'completed', 'imported', 'updated'].includes(status) ? 'success' : ['invalid', 'failed', 'validation_blocked'].includes(status) ? 'danger' : ['duplicate', 'completed_with_errors', 'skipped'].includes(status) ? 'warning' : 'neutral'
 const formatBytes = (bytes) => Number(bytes || 0) < 1024 * 1024 ? `${(Number(bytes || 0) / 1024).toFixed(1)} KB` : `${(Number(bytes || 0) / 1024 / 1024).toFixed(1)} MB`
 
@@ -45,7 +48,7 @@ export default function ImportsPage({ route, activeKey, navigateTo, onLogout }) 
     setLoading(true)
     try {
       const historyResult = await authorizedJsonFetch('/api/v1/admin/imports/registrants?limit=20')
-      if (!historyResult.response.ok) throw new Error(getApiErrorMessage(historyResult.body, 'Nao foi possivel carregar o historico.'))
+      if (!historyResult.response.ok) throw new Error(getApiErrorMessage(historyResult.body, 'Não foi possível carregar o histórico.'))
       setHistory(Array.isArray(historyResult.body?.data) ? historyResult.body.data : [])
     } catch (error) { add({ type: 'error', message: error.message }) } finally { setLoading(false) }
   }, [add])
@@ -60,14 +63,14 @@ export default function ImportsPage({ route, activeKey, navigateTo, onLogout }) 
   function acceptFile(nextFile) {
     if (!nextFile) return
     if (!nextFile.name.toLowerCase().endsWith('.xlsx')) return add({ type: 'error', message: 'Selecione um arquivo XLSX.' })
-    if (nextFile.size > 10 * 1024 * 1024) return add({ type: 'error', message: 'O arquivo deve possuir no maximo 10 MB.' })
+    if (nextFile.size > 10 * 1024 * 1024) return add({ type: 'error', message: 'O arquivo deve ter no máximo 10 MB.' })
     setFile(nextFile)
     setJob(null)
   }
 
   async function authenticatedDownload(path, filename) {
     const response = await fetch(buildApiUrl(path), { credentials: 'include', headers: { Authorization: `Bearer ${getAdminToken()}` } })
-    if (!response.ok) throw new Error('Nao foi possivel baixar o arquivo.')
+    if (!response.ok) throw new Error('Não foi possível baixar o arquivo.')
     downloadBlob(await response.blob(), filename)
   }
 
@@ -79,9 +82,9 @@ export default function ImportsPage({ route, activeKey, navigateTo, onLogout }) 
     form.append('file', file)
     try {
       const { response, body } = await authorizedJsonFetch('/api/v1/admin/imports/registrants/validate', { method: 'POST', body: form })
-      if (!response.ok) throw new Error(getApiErrorMessage(body, 'Nao foi possivel analisar a planilha.'))
+      if (!response.ok) throw new Error(getApiErrorMessage(body, 'Não foi possível analisar a planilha.'))
       setJob(body.data)
-      add({ type: body.data?.status === 'ready' ? 'success' : 'warning', message: body.data?.status === 'ready' ? 'Planilha pronta para importacao.' : 'Existem pendencias que bloqueiam a importacao.' })
+      add({ type: body.data?.status === 'ready' ? 'success' : 'warning', message: body.data?.status === 'ready' ? 'Planilha pronta para importar.' : 'Existem pendências que impedem a importação.' })
       await loadContext()
     } catch (error) { add({ type: 'error', message: error.message }) } finally { setValidating(false) }
   }
@@ -91,7 +94,7 @@ export default function ImportsPage({ route, activeKey, navigateTo, onLogout }) 
     setExecuting(true)
     try {
       const { response, body } = await authorizedJsonFetch(`/api/v1/admin/imports/registrants/${job.id}/execute`, { method: 'POST', body: { duplicatePolicy } })
-      if (!response.ok) throw new Error(getApiErrorMessage(body, 'Nao foi possivel importar os cadastros.'))
+      if (!response.ok) throw new Error(getApiErrorMessage(body, 'Não foi possível importar os cadastros.'))
       setJob(body.data)
       add({ type: body.data.status === 'completed' ? 'success' : 'warning', message: `${body.data.importedRows} importados, ${body.data.updatedRows} atualizados e ${body.data.skippedRows} ignorados.` })
       await loadContext()
@@ -107,30 +110,139 @@ export default function ImportsPage({ route, activeKey, navigateTo, onLogout }) 
   ]
   const historyColumns = [
     { key: 'createdAt', title: 'Data', render: (row) => new Date(row.createdAt).toLocaleString('pt-BR') }, { key: 'fileName', title: 'Arquivo' },
-    { key: 'event', title: 'Evento', render: (row) => row.event?.name || '-' }, { key: 'user', title: 'Usuario', render: (row) => row.user?.name || '-' },
+    { key: 'event', title: 'Evento', render: (row) => row.event?.name || '-' }, { key: 'user', title: 'Usuário', render: (row) => row.user?.name || '-' },
     { key: 'totalRows', title: 'Total' }, { key: 'importedRows', title: 'Importados' },
     { key: 'errors', title: 'Erros', render: (row) => Number(row.invalidRows || 0) + Number(row.duplicateRows || 0) },
     { key: 'status', title: 'Status', render: (row) => <Badge tone={tone(row.status)}>{STATUS_LABELS[row.status] || row.status}</Badge> },
-    { key: 'actions', title: 'Acoes', render: (row) => <Button variant="secondary" size="sm" disabled={!row.invalidRows && !row.duplicateRows} onClick={() => authenticatedDownload(`/api/v1/admin/imports/registrants/${row.id}/errors`, `erros-${row.id}.csv`).catch((error) => add({ type: 'error', message: error.message }))}>Baixar erros</Button> }
+    { key: 'actions', title: 'Ações', render: (row) => <Button variant="secondary" size="sm" disabled={!row.invalidRows && !row.duplicateRows} onClick={() => authenticatedDownload(`/api/v1/admin/imports/registrants/${row.id}/errors`, `erros-${row.id}.csv`).catch((error) => add({ type: 'error', message: error.message }))}>Baixar erros</Button> }
   ]
 
-  return <Layout title={route.title} breadcrumb={route.breadcrumb} activeKey={activeKey} onNavigate={navigateTo} onLogout={onLogout}>
-    <section className="imports-page">
-      <header className="imports-hero"><span>Cadastros por Excel</span><h1>Importacao de credenciados</h1><p>Importe participantes em massa por meio da planilha oficial.</p></header>
+  const downloadTemplate = () => authenticatedDownload('/api/v1/admin/imports/registrants/template', 'modelo-importacao-credenciados.xlsx').catch((error) => add({ type: 'error', message: error.message }))
+  const counts = { all: job?.rows?.length || 0, valid: 0, invalid: 0, duplicate: 0 }
+  ;(job?.rows || []).forEach((row) => { if (counts[row.status] !== undefined) counts[row.status] += 1 })
+
+  return <Layout title={route.title} breadcrumb={route.breadcrumb} activeKey={activeKey} onNavigate={navigateTo} onLogout={onLogout} hideTopbarPageMeta>
+    <section className="imports-page cp-page">
+      <header className="cp-head">
+        <div className="cp-head__copy">
+          <p className="cp-eyebrow">Cadastros por planilha</p>
+          <h1>Importação</h1>
+          <p className="cp-head__sub">
+            {selectedEvent
+              ? <>Importe participantes para <strong>{selectedEvent.name}</strong> usando a planilha modelo.</>
+              : 'Importe participantes em massa usando a planilha modelo.'}
+          </p>
+        </div>
+        <div className="cp-head__links">
+          <button type="button" className="cp-btn cp-btn--ghost" onClick={downloadTemplate}><CredIcon name="download" />Baixar modelo</button>
+        </div>
+      </header>
+
       {(loading || eventsLoading) ? <Skeleton height={180} /> : eventsError ? (
-        <EmptyState title="Eventos indisponiveis" description={eventsError} />
+        <EmptyState title="Eventos indisponíveis" description={eventsError} />
+      ) : !eventId ? (
+        <EmptyState title="Selecione um evento" description="Escolha o evento no seletor do topo para importar participantes." />
       ) : <>
-        <section className="imports-event-card imports-event-card--global">
-          <div>
-            <strong>Evento de destino</strong>
-            <span>{selectedEvent?.name || 'Nenhum evento selecionado'}</span>
+        <div className="ap-steps">
+          <div className="ap-step">
+            <span className="ap-step__num">1</span>
+            <div>
+              <strong>Baixe o modelo</strong>
+              <p>Planilha oficial com a aba ATIVOS e as colunas certas.</p>
+              <button type="button" className="cp-btn cp-btn--ghost" onClick={downloadTemplate}><CredIcon name="download" />Baixar modelo Excel</button>
+            </div>
           </div>
-          <p>Para trocar o evento, use o seletor global no topo do sistema.</p>
+          <div className="ap-step">
+            <span className="ap-step__num">2</span>
+            <div>
+              <strong>Preencha uma pessoa por linha</strong>
+              <ul>
+                <li>Não altere os cabeçalhos.</li>
+                <li>Nome é obrigatório e o CPF deve ser válido.</li>
+                <li>Celular com DDD. Sem fórmulas ou células mescladas.</li>
+              </ul>
+            </div>
+          </div>
+          <div className="ap-step">
+            <span className="ap-step__num">3</span>
+            <div>
+              <strong>Envie e confira</strong>
+              <p>O sistema mostra cada linha antes de importar. Nada é gravado até você confirmar.</p>
+            </div>
+          </div>
+        </div>
+
+        <section className="ap-card">
+          <div className="ap-card__head">
+            <div>
+              <span className="ap-eyebrow">Enviar planilha</span>
+              <h2>Arquivo XLSX</h2>
+              <p>Até 10 MB e 10.000 linhas.</p>
+            </div>
+          </div>
+          <div
+            className={`ap-dropzone ${dragging ? 'is-dragging' : ''} ${file ? 'has-file' : ''}`}
+            onDragOver={(event) => { event.preventDefault(); setDragging(true) }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => { event.preventDefault(); setDragging(false); acceptFile(event.dataTransfer.files?.[0]) }}
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') inputRef.current?.click() }}
+            role="button"
+            tabIndex={0}
+          >
+            <input ref={inputRef} type="file" accept=".xlsx" hidden onChange={(event) => { acceptFile(event.target.files?.[0]); event.target.value = '' }} />
+            <span className="ap-dropzone__icon"><CredIcon name={file ? 'sheet' : 'upload'} /></span>
+            <strong>{file ? file.name : 'Arraste a planilha aqui ou clique para escolher'}</strong>
+            <span>{file ? `${formatBytes(file.size)} · pronto para analisar` : 'Somente arquivos .xlsx'}</span>
+          </div>
+          {file ? <div className="imports-file-actions">
+            <button type="button" className="cp-btn cp-btn--quiet" onClick={() => { setFile(null); setJob(null) }}>Trocar arquivo</button>
+            <button type="button" className="cp-btn cp-btn--primary" onClick={validateSpreadsheet} disabled={validating}><CredIcon name="filter" />{validating ? 'Analisando...' : 'Analisar planilha'}</button>
+          </div> : null}
         </section>
-        <div className="imports-steps"><section className="imports-card"><b className="imports-step-number">1</b><h2>Baixe o modelo</h2><p>Use o modelo oficial com a aba ATIVOS e as seis colunas padronizadas.</p><Button variant="secondary" onClick={() => authenticatedDownload('/api/v1/admin/imports/registrants/template', 'modelo-importacao-credenciados.xlsx').catch((error) => add({ type: 'error', message: error.message }))}>Baixar modelo Excel</Button></section><section className="imports-card"><b className="imports-step-number">2</b><h2>Preencha corretamente</h2><ul><li>Nao altere os cabecalhos.</li><li>Preencha uma pessoa por linha.</li><li>Nome e obrigatorio e CPF deve ser valido.</li><li>Celular deve conter DDD.</li><li>Nao use formulas, macros ou celulas mescladas.</li></ul></section></div>
-        <section className="imports-card imports-upload-card"><b className="imports-step-number">3</b><h2>Envie a planilha</h2><div className={`imports-dropzone ${dragging ? 'is-dragging' : ''} ${!eventId ? 'is-disabled' : ''}`} onDragOver={(event) => { event.preventDefault(); if (eventId) setDragging(true) }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); if (eventId) acceptFile(event.dataTransfer.files?.[0]) }} onClick={() => eventId && inputRef.current?.click()} role="button" tabIndex={eventId ? 0 : -1}><input ref={inputRef} type="file" accept=".xlsx" hidden onChange={(event) => acceptFile(event.target.files?.[0])} /><strong>{file ? file.name : 'Arraste a planilha preenchida ou clique para selecionar.'}</strong><span>{file ? formatBytes(file.size) : 'XLSX · maximo 10 MB · ate 10.000 linhas'}</span></div>{file ? <div className="imports-file-actions"><span>Evento: <strong>{selectedEvent?.name}</strong></span><Button variant="secondary" onClick={() => { setFile(null); setJob(null) }}>Remover</Button><Button onClick={validateSpreadsheet} disabled={validating}>{validating ? 'Analisando...' : 'Analisar planilha'}</Button></div> : null}</section>
-        {job ? <section className="imports-review"><div className="imports-review-head"><div><span>Revisao</span><h2>{job.fileName}</h2><p>Evento: {job.event?.name}</p></div><Badge tone={tone(job.status)}>{STATUS_LABELS[job.status] || job.status}</Badge></div><div className="imports-metrics"><div><span>Linhas</span><strong>{job.totalRows}</strong></div><div><span>Validas</span><strong>{job.validRows}</strong></div><div><span>Com erro</span><strong>{job.invalidRows}</strong></div><div><span>Duplicadas</span><strong>{job.duplicateRows}</strong></div></div>{job.warnings?.length ? <div className="imports-warning"><strong>Importacao bloqueada pelo formulario</strong>{job.warnings.map((warning) => <p key={warning.fieldKey}>{warning.message}</p>)}</div> : null}<div className="imports-filter-row">{FILTERS.map(([value, label]) => <Button key={value} size="sm" variant={filter === value ? 'primary' : 'secondary'} onClick={() => setFilter(value)}>{label}</Button>)}</div>{rows.length ? <Table columns={previewColumns} data={rows} rowKey="rowNumber" /> : <EmptyState title="Nenhuma linha neste filtro" description="Selecione outro filtro." />}<div className="imports-confirm"><div><strong>Ao encontrar duplicidade</strong><label><input type="radio" checked={duplicatePolicy === 'ignore'} onChange={() => setDuplicatePolicy('ignore')} /> Ignorar existente</label><label><input type="radio" checked={duplicatePolicy === 'update'} onChange={() => setDuplicatePolicy('update')} /> Atualizar existente</label></div><Button onClick={executeImport} disabled={job.status !== 'ready' || executing}>{executing ? 'Importando...' : 'Importar cadastros'}</Button></div></section> : null}
-        <section className="imports-history"><div><span>Auditoria</span><h2>Importacoes recentes</h2></div>{history.length ? <Table columns={historyColumns} data={history} rowKey="id" /> : <EmptyState title="Nenhuma importacao realizada" description="As planilhas analisadas aparecerao aqui." />}</section>
+
+        {job ? <section className="ap-card">
+          <div className="ap-card__head">
+            <div>
+              <span className="ap-eyebrow">Conferência</span>
+              <h2>{job.fileName}</h2>
+              <p>Confira as linhas antes de importar para {job.event?.name || selectedEvent?.name}.</p>
+            </div>
+            <Badge tone={tone(job.status)}>{STATUS_LABELS[job.status] || job.status}</Badge>
+          </div>
+          <div className="ap-stats">
+            <div className="ap-stat"><span>Linhas</span><strong>{job.totalRows}</strong></div>
+            <div className="ap-stat is-success"><span>Válidas</span><strong>{job.validRows}</strong></div>
+            <div className={`ap-stat ${job.invalidRows ? 'is-danger' : ''}`}><span>Com erro</span><strong>{job.invalidRows}</strong></div>
+            <div className={`ap-stat ${job.duplicateRows ? 'is-warning' : ''}`}><span>Duplicadas</span><strong>{job.duplicateRows}</strong></div>
+          </div>
+          {job.warnings?.length ? <div className="ap-note is-warning"><strong>A importação está bloqueada pelo formulário do evento</strong>{job.warnings.map((warning) => <p key={warning.fieldKey}>{warning.message}</p>)}</div> : null}
+          <div className="ap-segmented" role="group" aria-label="Filtrar linhas">
+            {FILTERS.map(([value, label]) => <button key={value} type="button" className={filter === value ? 'is-active' : ''} onClick={() => setFilter(value)}>{label}<span>{counts[value]}</span></button>)}
+          </div>
+          {rows.length ? <Table columns={previewColumns} data={rows} rowKey="rowNumber" /> : <div className="ap-empty"><strong>Nenhuma linha neste filtro</strong>Escolha outro filtro acima.</div>}
+          <div className="imports-confirm">
+            <div className="imports-confirm__policy">
+              <strong>Se o participante já existir</strong>
+              <div className="ap-segmented" role="radiogroup" aria-label="Duplicidade">
+                <button type="button" role="radio" aria-checked={duplicatePolicy === 'ignore'} className={duplicatePolicy === 'ignore' ? 'is-active' : ''} onClick={() => setDuplicatePolicy('ignore')}>Manter o cadastro atual</button>
+                <button type="button" role="radio" aria-checked={duplicatePolicy === 'update'} className={duplicatePolicy === 'update' ? 'is-active' : ''} onClick={() => setDuplicatePolicy('update')}>Atualizar com a planilha</button>
+              </div>
+            </div>
+            <button type="button" className="cp-btn cp-btn--primary" onClick={executeImport} disabled={job.status !== 'ready' || executing}><CredIcon name="upload" />{executing ? 'Importando...' : 'Importar cadastros'}</button>
+          </div>
+        </section> : null}
+
+        <section className="ap-card">
+          <div className="ap-card__head">
+            <div>
+              <span className="ap-eyebrow">Histórico</span>
+              <h2>Importações recentes</h2>
+              <p>As 20 últimas planilhas analisadas, de todos os eventos.</p>
+            </div>
+          </div>
+          {history.length ? <Table columns={historyColumns} data={history} rowKey="id" /> : <div className="ap-empty"><strong>Nenhuma importação ainda</strong>As planilhas analisadas aparecem aqui.</div>}
+        </section>
       </>}
     </section>
   </Layout>

@@ -58,7 +58,8 @@ export const ADMIN_NAVIGATION = [
     icon: 'imports',
     keywords: 'excel planilha importar',
     section: 'management',
-    requiredPermissions: ['credenciamento.importacao.visualizar']
+    requiredPermissions: ['credenciamento.importacao.visualizar'],
+    darkReady: true
   },
   {
     key: 'reports',
@@ -69,7 +70,8 @@ export const ADMIN_NAVIGATION = [
     icon: 'reports',
     keywords: 'exportar csv inscritos',
     section: 'management',
-    requiredPermissions: ['inscricao.visualizar']
+    requiredPermissions: ['inscricao.visualizar'],
+    darkReady: true
   },
   {
     key: 'settings',
@@ -80,7 +82,8 @@ export const ADMIN_NAVIGATION = [
     icon: 'settings',
     keywords: 'empresa dominio marca',
     section: 'management',
-    requiredPermissions: ['configuracao.visualizar']
+    requiredPermissions: ['configuracao.visualizar'],
+    darkReady: true
   }
 ]
 
