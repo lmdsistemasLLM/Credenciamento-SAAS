@@ -60,6 +60,16 @@ const PRINTER_LANGUAGE_OPTIONS = [
   { value: 'DRIVER', label: 'Qualquer impressora (pelo Windows)' }
 ]
 
+// Tamanho da etiqueta (mm) escolhido na aba Etiqueta. Fora da faixa, volta para 100 x 40.
+function resolveLabelSize(config = {}) {
+  const width = Number(config?.labelWidth)
+  const height = Number(config?.labelHeight)
+  return {
+    labelWidth: Number.isFinite(width) && width >= 20 && width <= 220 ? Math.round(width * 10) / 10 : 100,
+    labelHeight: Number.isFinite(height) && height >= 15 && height <= 300 ? Math.round(height * 10) / 10 : 40
+  }
+}
+
 const FIXED_PRINTER_PROFILE = Object.freeze({
   transportMode: 'raw',
   timeoutMs: 5000,
@@ -150,6 +160,27 @@ function isNumericSearchField(field) {
 function getSearchFieldValue(field) {
   if (!field) return ''
   return field.fieldId ? `id:${field.fieldId}` : `key:${field.key || ''}`
+}
+
+const LABEL_SIZE_PRESETS = [
+  { id: '100x40', width: 100, height: 40, hint: 'mais comum' },
+  { id: '100x50', width: 100, height: 50 },
+  { id: '100x30', width: 100, height: 30 },
+  { id: '90x30', width: 90, height: 30 },
+  { id: '60x40', width: 60, height: 40 },
+  { id: '50x30', width: 50, height: 30 }
+]
+
+const LABEL_TEMPLATES = [
+  { id: 'destaque', label: 'Nome em destaque', description: 'Logo, evento, nome grande e empresa.', header: true, qr: false },
+  { id: 'completa', label: 'Completa', description: 'Nome, empresa e contato, com QR Code do WhatsApp.', header: true, qr: true },
+  { id: 'nome', label: 'Só o nome', description: 'Nome bem grande, sem cabeçalho.', header: false, qr: false }
+]
+
+const EMPTY_EDITOR_LAYOUT = Object.freeze({ version: 1, enabled: false, safeMarginMm: 2, snapMm: 1, elements: [] })
+
+function findLabelFieldByPattern(fields, pattern) {
+  return (Array.isArray(fields) ? fields : []).find((field) => pattern.test(`${field.key || ''} ${field.label || ''}`)) || null
 }
 
 const TOTEM_EDITOR_SECTIONS = [
@@ -723,6 +754,7 @@ function normalizeSettings(rawSettings, event, tenant, theme) {
       ...defaults.printerConfigJson,
       ...nextPrinterConfig,
       ...FIXED_PRINTER_PROFILE,
+      ...resolveLabelSize(nextPrinterConfig),
       connectionType: normalizePrinterConnectionType(nextPrinterConfig.connectionType || defaults.printerConfigJson.connectionType),
       printerLanguage,
       model: printerLanguage,
@@ -771,6 +803,7 @@ function buildPayload(settings) {
     printerConfigJson: {
       ...settings.printerConfigJson,
       ...FIXED_PRINTER_PROFILE,
+      ...resolveLabelSize(settings.printerConfigJson),
       connectionType: normalizedConnectionType,
       printerLanguage,
       model: printerLanguage,
@@ -1513,6 +1546,7 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
   const [printersLoading, setPrintersLoading] = useState(false)
   const [availableLabelFields, setAvailableLabelFields] = useState([])
   const [labelFieldsAdjusted, setLabelFieldsAdjusted] = useState(false)
+  const [labelSizeCustomOpen, setLabelSizeCustomOpen] = useState(false)
   const [defaultLabelTemplate, setDefaultLabelTemplate] = useState(null)
   const [defaultLabelLoading, setDefaultLabelLoading] = useState(false)
   const [defaultLabelSaving, setDefaultLabelSaving] = useState(false)
@@ -1863,6 +1897,7 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
           printerConfigJson: {
             ...current.printerConfigJson,
             ...FIXED_PRINTER_PROFILE,
+            ...resolveLabelSize(current.printerConfigJson),
             printerName: nextValue,
             printerLanguage: detectedLanguage
           }
@@ -1881,6 +1916,7 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
         printerConfigJson: {
           ...current.printerConfigJson,
           ...FIXED_PRINTER_PROFILE,
+          ...resolveLabelSize(current.printerConfigJson),
           [field]: nextValue
         }
       }
@@ -1900,6 +1936,116 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
         [field]: value
       }
     }))
+  }
+
+  function resetLabelLayoutToAuto() {
+    setDraft((current) => ({
+      ...current,
+      labelConfigJson: { ...current.labelConfigJson, printLayoutMode: 'LEGACY', editorLayout: { ...EMPTY_EDITOR_LAYOUT } }
+    }))
+  }
+
+  function applyLabelSize(widthValue, heightValue) {
+    const next = resolveLabelSize({ labelWidth: widthValue, labelHeight: heightValue })
+    if (next.labelWidth === labelSize.labelWidth && next.labelHeight === labelSize.labelHeight) return
+    const hadCustomLayout = printLayoutMode === 'FREE'
+    setDraft((current) => ({
+      ...current,
+      printerConfigJson: { ...current.printerConfigJson, ...next },
+      labelConfigJson: hadCustomLayout
+        ? { ...current.labelConfigJson, printLayoutMode: 'LEGACY', editorLayout: { ...EMPTY_EDITOR_LAYOUT } }
+        : current.labelConfigJson
+    }))
+    if (hadCustomLayout) {
+      add({ type: 'info', message: 'Com o novo tamanho, as posições voltaram para o automático.' })
+    }
+  }
+
+  function setLabelQr(enabled, phoneValue = null) {
+    setDraft((current) => {
+      const base = resolveWhatsappQrConfig(current.labelConfigJson, availableLabelFields)
+      const phoneField = phoneValue
+        ? availableLabelFields.find((field) => phoneValue === (field.fieldId ? `id:${field.fieldId}` : `key:${field.key}`))
+        : null
+      return {
+        ...current,
+        labelConfigJson: {
+          ...current.labelConfigJson,
+          printWhatsAppQrCode: Boolean(enabled),
+          qr: {
+            ...base,
+            enabled: Boolean(enabled),
+            type: 'whatsapp',
+            ...(phoneField ? { phoneFieldId: phoneField.fieldId || '', phoneFieldKey: phoneField.key || '', defaultCountryCode: '55' } : {})
+          }
+        }
+      }
+    })
+  }
+
+  function setLabelQrPhoneField(value) {
+    setLabelQr(true, value)
+  }
+
+  function applyLabelTemplate(templateId) {
+    const template = LABEL_TEMPLATES.find((candidate) => candidate.id === templateId)
+    if (!template) return
+    const nameField = findLabelFieldByPattern(availableLabelFields, /nome|name/i)
+    const companyField = findLabelFieldByPattern(availableLabelFields, /empresa|company|organiza|institui/i)
+    const phoneField = availableLabelFields.find((field) => String(field.dataType || '').toLowerCase() === 'phone')
+      || findLabelFieldByPattern(availableLabelFields, /telefone|celular|whats|phone/i)
+    const emailField = findLabelFieldByPattern(availableLabelFields, /e-?mail/i)
+    const picks = templateId === 'nome'
+      ? [nameField]
+      : templateId === 'completa'
+        ? [nameField, companyField, phoneField || emailField]
+        : [nameField, companyField]
+    const showLabels = templateId === 'completa'
+    const fields = picks
+      .filter(Boolean)
+      .filter((field, index, list) => list.findIndex((other) => getLabelFieldIdentity(other) === getLabelFieldIdentity(field)) === index)
+      .map((field, index) => ({
+        fieldId: field.fieldId || undefined,
+        key: field.key,
+        label: field.label,
+        source: 'form',
+        dataType: field.dataType,
+        role: index === 0 ? 'primary' : 'secondary',
+        visible: true,
+        optional: !field.required,
+        showLabel: showLabels && index > 0,
+        labelPosition: 'above',
+        order: index + 1
+      }))
+    const useQr = template.qr && Boolean(phoneField)
+
+    setDraft((current) => ({
+      ...current,
+      labelConfigJson: {
+        ...current.labelConfigJson,
+        header: { showLogo: template.header, showEventName: template.header },
+        showFieldLabels: showLabels,
+        fields,
+        printWhatsAppQrCode: useQr,
+        qr: {
+          ...resolveWhatsappQrConfig(current.labelConfigJson, availableLabelFields),
+          enabled: useQr,
+          type: 'whatsapp',
+          ...(useQr ? { phoneFieldId: phoneField.fieldId || '', phoneFieldKey: phoneField.key || '', defaultCountryCode: '55' } : {})
+        },
+        printLayoutMode: 'LEGACY',
+        editorLayout: { ...EMPTY_EDITOR_LAYOUT }
+      }
+    }))
+    setLabelFieldsAdjusted(false)
+    add({
+      type: 'success',
+      message: !nameField
+        ? 'Modelo aplicado, mas não achamos um campo de nome no formulário. Adicione os campos no passo 4.'
+        : template.qr && !phoneField
+          ? 'Modelo aplicado. O formulário não tem telefone, então o QR Code ficou desligado.'
+          : `Modelo "${template.label}" aplicado. Confira a prévia ao lado.`
+    })
   }
 
   function setSelectedLabelFields(updater) {
@@ -2477,6 +2623,10 @@ async function handleSave() {
     ? 'FREE'
     : 'LEGACY'
 
+  const labelSize = resolveLabelSize(draft.printerConfigJson)
+  const labelSizeIsCustom = labelSizeCustomOpen || !LABEL_SIZE_PRESETS.some((preset) => preset.width === labelSize.labelWidth && preset.height === labelSize.labelHeight)
+  const labelCanCustomize = !['ZPL', 'EPL', 'ESCPOS'].includes(normalizePrinterLanguage(draft.printerConfigJson?.printerLanguage))
+
   const selectedLabelFields = (Array.isArray(draft.labelConfigJson?.fields)
     ? draft.labelConfigJson.fields
     : [])
@@ -2684,7 +2834,7 @@ async function handleSave() {
                 ))}
               </nav>
 
-              <div className="totem-editor-layout">
+              <div className={`totem-editor-layout ${activeEditorSection === 'label' ? 'is-label-studio' : ''}`}>
                 <div className="totem-editor-main">
                   {activeEditorSection === 'experience' ? (
                     <Card className="totem-shell-card totem-experience-editor">
@@ -3161,279 +3311,228 @@ async function handleSave() {
                   ) : null}
 
                   {activeEditorSection === 'label' ? (
-                    <Card className="totem-shell-card totem-label-editor-card totem-label-editor-card--clean">
-                      <div className="totem-section-head totem-section-head--compact">
-                        <span className="totem-section-head__eyebrow">Etiqueta</span>
-                        <h2>Etiqueta do participante</h2>
-                        <p>Defina quando imprimir, escolha os dados e organize a sequência. A prévia final da etiqueta fica ao final desta etapa, junto com as ações de reutilização do layout.</p>
-                      </div>
+                    <div className="totem-label-studio">
+                      <section className={`ls-switch ${draft.useLabelPrint ? 'is-on' : ''}`}>
+                        <span className="ls-switch__icon"><CredIcon name="printer" /></span>
+                        <div className="ls-switch__copy">
+                          <strong>Imprimir etiqueta no check-in</strong>
+                          <small>{draft.useLabelPrint
+                            ? 'Ligado: depois de cada entrada, a etiqueta sai na impressora do Totem.'
+                            : 'Desligado: o Totem só registra a entrada, sem imprimir.'}</small>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={Boolean(draft.useLabelPrint)}
+                          className={`ls-toggle ${draft.useLabelPrint ? 'is-on' : ''}`}
+                          onClick={() => {
+                            setRuntimePrinterDiagnostics(null)
+                            setDraft((current) => ({ ...current, useLabelPrint: !current.useLabelPrint }))
+                          }}
+                        >
+                          <span />
+                        </button>
+                      </section>
 
-
-                      <section className="totem-label-clean-section">
-                        <div className="totem-label-clean-section__head">
-                          <span>01</span>
-                          <div>
-                            <strong>Emissão</strong>
-                            <small>Configure a impressão automática e o QR Code opcional.</small>
+                      <Card className="totem-shell-card ls-card">
+                        <section className="ls-step">
+                          <header className="ls-step__head">
+                            <span className="ls-step__num">1</span>
+                            <div>
+                              <strong>Tamanho da etiqueta</strong>
+                              <small>Largura × altura em milímetros. Está escrito na caixa do rolo.</small>
+                            </div>
+                          </header>
+                          <div className="ls-chips" role="radiogroup" aria-label="Tamanho da etiqueta">
+                            {LABEL_SIZE_PRESETS.map((preset) => {
+                              const active = !labelSizeCustomOpen && labelSize.labelWidth === preset.width && labelSize.labelHeight === preset.height
+                              return (
+                                <button
+                                  key={preset.id}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={active}
+                                  className={`ls-chip ${active ? 'is-active' : ''}`}
+                                  onClick={() => { setLabelSizeCustomOpen(false); applyLabelSize(preset.width, preset.height) }}
+                                >
+                                  {preset.width} × {preset.height}
+                                  {preset.hint ? <small>{preset.hint}</small> : null}
+                                </button>
+                              )
+                            })}
+                            <button
+                              type="button"
+                              role="radio"
+                              aria-checked={labelSizeIsCustom}
+                              className={`ls-chip ${labelSizeIsCustom ? 'is-active' : ''}`}
+                              onClick={() => setLabelSizeCustomOpen(true)}
+                            >
+                              Outro tamanho
+                            </button>
                           </div>
-                        </div>
+                          {labelSizeIsCustom ? (
+                            <div className="ls-size-custom">
+                              <label>
+                                <span>Largura</span>
+                                <input type="number" min="20" max="220" step="1" defaultValue={labelSize.labelWidth} key={`w-${labelSize.labelWidth}`} onBlur={(event) => applyLabelSize(event.target.value, labelSize.labelHeight)} />
+                                <b>mm</b>
+                              </label>
+                              <span aria-hidden="true">×</span>
+                              <label>
+                                <span>Altura</span>
+                                <input type="number" min="15" max="300" step="1" defaultValue={labelSize.labelHeight} key={`h-${labelSize.labelHeight}`} onBlur={(event) => applyLabelSize(labelSize.labelWidth, event.target.value)} />
+                                <b>mm</b>
+                              </label>
+                            </div>
+                          ) : null}
+                        </section>
 
-                        <div className="totem-label-clean-options">
-                          <CheckboxField
-                            label="Imprimir etiqueta após o check-in"
-                            description="Quando ativado, o Totem envia a etiqueta automaticamente após uma entrada válida."
-                            checked={Boolean(draft.useLabelPrint)}
-                            onChange={(checked) => {
-                              setRuntimePrinterDiagnostics(null)
-                              setDraft((current) => ({ ...current, useLabelPrint: checked }))
-                            }}
-                          />
+                        <section className="ls-step">
+                          <header className="ls-step__head">
+                            <span className="ls-step__num">2</span>
+                            <div>
+                              <strong>Escolha um modelo</strong>
+                              <small>Um clique monta a etiqueta com os dados do formulário. Depois é só ajustar.</small>
+                            </div>
+                          </header>
+                          <div className="ls-templates">
+                            {LABEL_TEMPLATES.map((template) => (
+                              <button key={template.id} type="button" className="ls-template" onClick={() => applyLabelTemplate(template.id)}>
+                                <span className={`ls-template__thumb is-${template.id}`} aria-hidden="true">
+                                  {template.header ? <i className="t-head" /> : null}
+                                  <i className="t-name" />
+                                  {template.id !== 'nome' ? <i className="t-line" /> : null}
+                                  {template.id === 'completa' ? <i className="t-line is-short" /> : null}
+                                  {template.qr ? <i className="t-qr" /> : null}
+                                </span>
+                                <strong>{template.label}</strong>
+                                <small>{template.description}</small>
+                              </button>
+                            ))}
+                          </div>
+                        </section>
 
-                          <CheckboxField
-                            label="Usar layout personalizado na impressão"
-                            description={customPrintLayoutReady
-                              ? (printLayoutMode === 'FREE'
-                                  ? 'Ativo: a etiqueta sai exatamente como você organizou no editor.'
-                                  : 'Ative para imprimir exatamente como você organizou no editor. Desativado, sai o modelo padrão.')
-                              : 'Primeiro organize e salve as posições no editor da etiqueta. Depois esta opção poderá ser ativada.'}
-                            checked={printLayoutMode === 'FREE'}
-                            onChange={(checked) => {
-                              if (checked && !customPrintLayoutReady) {
-                                add({
-                                  type: 'warning',
-                                  message: 'Organize e salve o layout da etiqueta antes de ativar a impressão personalizada.'
-                                })
-                                return
-                              }
-
-                              updateLabel('printLayoutMode', checked ? 'FREE' : 'LEGACY')
-                            }}
-                          />
-
-                          <CheckboxField
-                            label="Adicionar QR Code do WhatsApp"
-                            description="Inclui um QR Code usando o telefone registrado no credenciamento."
-                            checked={Boolean(draft.labelConfigJson.printWhatsAppQrCode)}
-                            onChange={(checked) => {
-                              updateLabel('printWhatsAppQrCode', checked)
-                              setDraft((current) => ({
-                                ...current,
-                                labelConfigJson: {
-                                  ...current.labelConfigJson,
-                                  qr: {
-                                    ...resolveWhatsappQrConfig(current.labelConfigJson, availableLabelFields),
-                                    enabled: checked,
-                                    type: 'whatsapp'
-                                  }
-                                }
-                              }))
-                            }}
-                          />
-                        </div>
-
-                        <p className="totem-identification-simple__next">
-                          <strong>Layout da impressão:</strong>{' '}
-                          {printLayoutMode === 'FREE'
-                            ? 'Personalizado. Se algum item não couber, o sistema usa o modelo padrão automaticamente.'
-                            : 'Modelo padrão.'}
-                        </p>
-
-                        {draft.labelConfigJson.printWhatsAppQrCode ? (
-                          <div className="totem-label-clean-phone">
-                            <label className="totem-field">
-                              <span>Campo de telefone usado no QR Code</span>
+                        <section className="ls-step">
+                          <header className="ls-step__head">
+                            <span className="ls-step__num">3</span>
+                            <div>
+                              <strong>O que aparece</strong>
+                              <small>Toque para ligar ou desligar.</small>
+                            </div>
+                          </header>
+                          <div className="ls-chips">
+                            {[
+                              ['logo', 'Logo do evento', draft.labelConfigJson?.header?.showLogo !== false, (next) => updateLabelHeader('showLogo', next)],
+                              ['event', 'Nome do evento', draft.labelConfigJson?.header?.showEventName !== false, (next) => updateLabelHeader('showEventName', next)],
+                              ['labels', 'Nome de cada campo', draft.labelConfigJson?.showFieldLabels !== false, (next) => updateAllSelectedFieldLabels(next)],
+                              ['qr', 'QR Code do WhatsApp', Boolean(draft.labelConfigJson.printWhatsAppQrCode), (next) => setLabelQr(next)]
+                            ].map(([id, label, active, onToggle]) => (
+                              <button key={id} type="button" aria-pressed={active} className={`ls-chip is-toggle ${active ? 'is-active' : ''}`} onClick={() => onToggle(!active)}>
+                                <span className="ls-chip__check" aria-hidden="true">{active ? '✓' : ''}</span>
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                          {draft.labelConfigJson.printWhatsAppQrCode ? (
+                            <div className="ls-inline-field">
+                              <span>O QR Code abre o WhatsApp do telefone:</span>
                               <Select
                                 value={selectedWhatsappPhoneField}
-                                onChange={(value) => {
-                                  const selected = availableLabelFields.find((field) => (
-                                    value === (field.fieldId ? `id:${field.fieldId}` : `key:${field.key}`)
-                                  ))
-                                  setDraft((current) => ({
-                                    ...current,
-                                    labelConfigJson: {
-                                      ...current.labelConfigJson,
-                                      qr: {
-                                        ...resolveWhatsappQrConfig(current.labelConfigJson),
-                                        enabled: true,
-                                        type: 'whatsapp',
-                                        phoneFieldId: selected?.fieldId || '',
-                                        phoneFieldKey: selected?.key || '',
-                                        defaultCountryCode: '55'
-                                      }
-                                    }
-                                  }))
-                                }}
+                                onChange={(value) => setLabelQrPhoneField(value)}
                                 options={whatsappPhoneFieldOptions}
-                                placeholder="Selecione o campo de telefone"
+                                placeholder={whatsappPhoneFieldOptions.length ? 'Escolha o campo de telefone' : 'O formulário não tem campo de telefone'}
                               />
-                            </label>
-                            <small>O QR Code abre uma conversa no WhatsApp com este telefone.</small>
-                          </div>
-                        ) : null}
-                      </section>
+                            </div>
+                          ) : null}
+                        </section>
 
-                      <div className="totem-label-clean-divider" />
-
-                      <section className="totem-label-clean-section">
-                        <div className="totem-label-clean-section__head">
-                          <span>02</span>
-                          <div>
-                            <strong>Conteúdo impresso</strong>
-                            <small>Escolha até cinco campos e organize a ordem em que aparecerão na etiqueta.</small>
-                          </div>
-                          <span className="totem-label-clean-count">{selectedLabelFields.length}/5</span>
-                        </div>
-
-                        {labelFieldsAdjusted ? (
-                          <p className="totem-label-fields-adjusted" role="status">
-                            Os campos publicados do formulário foram carregados para a etiqueta. Revise a seleção e salve a configuração.
-                          </p>
-                        ) : null}
-
-                        <div className="totem-label-visibility-panel">
-                          <div className="totem-label-visibility-panel__head">
+                        <section className="ls-step">
+                          <header className="ls-step__head">
+                            <span className="ls-step__num">4</span>
                             <div>
-                              <strong>O que aparece na etiqueta?</strong>
-                              <small>Essas opcoes alteram somente a etiqueta impressa.</small>
+                              <strong>Dados do participante</strong>
+                              <small>Até 5 campos, na ordem em que saem na etiqueta. O primeiro fica em destaque.</small>
                             </div>
-                          </div>
+                            <span className="ls-count">{selectedLabelFields.length}/5</span>
+                          </header>
 
-                          <div className="totem-label-visibility-panel__options">
-                            <CheckboxField
-                              eyebrow="Cabecalho"
-                              label="Mostrar logo"
-                              description="Exibe a marca do evento na etiqueta impressa."
-                              example="Logo do evento no topo da etiqueta."
-                              checked={draft.labelConfigJson?.header?.showLogo !== false}
-                              onChange={(checked) => updateLabelHeader('showLogo', checked)}
-                            />
+                          {labelFieldsAdjusted ? (
+                            <p className="ls-hint" role="status">Carregamos os campos do formulário publicado. Confira e salve.</p>
+                          ) : null}
 
-                            <CheckboxField
-                              eyebrow="Cabecalho"
-                              label="Mostrar nome do evento"
-                              description="Exibe o nome do evento no cabeçalho da etiqueta."
-                              example="Nome do evento em destaque no topo."
-                              checked={draft.labelConfigJson?.header?.showEventName !== false}
-                              onChange={(checked) => updateLabelHeader('showEventName', checked)}
-                            />
+                          {selectedLabelFields.length ? (
+                            <ol className="ls-fields">
+                              {selectedLabelFields
+                                .slice()
+                                .sort((left, right) => Number(left.order || 0) - Number(right.order || 0))
+                                .map((configured, index, orderedFields) => {
+                                  const displayField = availableLabelFields.find((field) => fieldReferenceMatches(configured, field)) || { ...configured, label: configured.label || configured.key }
+                                  const labelVisible = draft.labelConfigJson?.showFieldLabels !== false && configured.showLabel !== false
+                                  return (
+                                    <li key={configured.fieldId || configured.key} className={index === 0 ? 'is-primary' : ''}>
+                                      <span className="ls-fields__num">{index + 1}</span>
+                                      <span className="ls-fields__label">
+                                        <strong>{displayField.label}</strong>
+                                        {index === 0 ? <small>Destaque</small> : null}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        className={`ls-mini ${labelVisible ? 'is-active' : ''}`}
+                                        disabled={draft.labelConfigJson?.showFieldLabels === false}
+                                        onClick={() => updateSelectedFieldShowLabel(displayField, !labelVisible)}
+                                        title="Mostrar o nome do campo acima do valor"
+                                      >
+                                        Nome do campo
+                                      </button>
+                                      <span className="ls-fields__actions">
+                                        <button type="button" title="Subir" onClick={() => moveSelectedLabelField(displayField, -1)} disabled={index === 0}>↑</button>
+                                        <button type="button" title="Descer" onClick={() => moveSelectedLabelField(displayField, 1)} disabled={index === orderedFields.length - 1}>↓</button>
+                                        <button type="button" title="Tirar da etiqueta" className="is-remove" onClick={() => removeSelectedField(displayField)}>×</button>
+                                      </span>
+                                    </li>
+                                  )
+                                })}
+                            </ol>
+                          ) : (
+                            <div className="ls-empty">Nenhum dado escolhido. Use um modelo acima ou adicione um campo.</div>
+                          )}
 
-                            <CheckboxField
-                              eyebrow="Campos"
-                              label="Mostrar textos auxiliares dos campos"
-                              description="Exibe o nome do campo junto ao valor impresso."
-                              example="Nome completo, Empresa, Telefone."
-                              checked={draft.labelConfigJson?.showFieldLabels !== false}
-                              onChange={(checked) => updateAllSelectedFieldLabels(checked)}
-                            />
-                          </div>
-
-                          <p className="totem-label-visibility-panel__tip">
-                            Dica rapida: para uma etiqueta mais limpa, mantenha somente as informacoes realmente necessarias.
-                          </p>
-                        </div>
-
-                        <div className="totem-label-clean-columns">
-                          <div className="totem-label-clean-column">
-                            <div className="totem-label-clean-column__head">
-                              <div>
-                                <strong>Campos do formulário</strong>
-                                <small>Clique para incluir ou remover.</small>
+                          {availableLabelFields.length ? (
+                            selectedLabelFields.length < 5 ? (
+                              <div className="ls-add">
+                                <Select
+                                  value=""
+                                  onChange={(value) => {
+                                    const field = availableLabelFields.find((candidate) => getLabelFieldIdentity(candidate) === value)
+                                    if (field) addSelectedField(field)
+                                  }}
+                                  options={availableLabelFields
+                                    .filter((field) => !selectedLabelFields.some((configured) => fieldReferenceMatches(configured, field)))
+                                    .map((field) => ({ value: getLabelFieldIdentity(field), label: field.label || field.key }))}
+                                  placeholder="+ Adicionar campo"
+                                />
                               </div>
-                              <span>{availableLabelFields.length} disponíveis</span>
-                            </div>
+                            ) : null
+                          ) : (
+                            <p className="ls-hint">O formulário deste evento ainda não tem campos publicados. Publique o formulário em Credenciamento.</p>
+                          )}
+                        </section>
 
-                            <div className="totem-label-clean-pool">
-                              {availableLabelFields.length ? availableLabelFields.map((field) => {
-                                const selected = selectedLabelFields.some((configured) => fieldReferenceMatches(configured, field))
-                                const disabled = !selected && selectedLabelFields.length >= 5
-                                return (
-                                  <label
-                                    key={field.id || field.fieldId || field.key}
-                                    className={`totem-label-clean-field ${selected ? 'is-selected' : ''} ${disabled ? 'is-disabled' : ''}`}
-                                  >
-                                    <input
-                                      type="checkbox"
-                                      checked={selected}
-                                      disabled={disabled}
-                                      onChange={(event) => toggleLabelField(field, event.target.checked)}
-                                    />
-                                    <span className="totem-label-clean-field__check" aria-hidden="true">{selected ? '✓' : ''}</span>
-                                    <span className="totem-label-clean-field__copy">
-                                      <strong>{field.label}</strong>
-                                      <small>{field.key}</small>
-                                    </span>
-                                  </label>
-                                )
-                              }) : (
-                                <div className="totem-label-clean-empty">
-                                  <strong>Nenhum campo publicado</strong>
-                                  <span>Publique os campos do formulário deste evento para montar a etiqueta.</span>
-                                </div>
-                              )}
-                            </div>
+                        <details className="ls-more">
+                          <summary>Usar a mesma etiqueta em outros eventos</summary>
+                          <p>Salve esta etiqueta como padrão da empresa e aplique em outro evento com um clique. A impressora não é copiada.</p>
+                          <div className="ls-more__actions">
+                            <button type="button" className="cp-btn cp-btn--ghost" onClick={handleSaveDefaultLabel} disabled={defaultLabelSaving || settingsLoading}>
+                              {defaultLabelSaving ? 'Salvando...' : 'Salvar como padrão'}
+                            </button>
+                            <button type="button" className="cp-btn cp-btn--ghost" onClick={handleApplyDefaultLabel} disabled={defaultLabelLoading || !defaultLabelTemplate}>
+                              {defaultLabelLoading ? 'Carregando...' : 'Aplicar o padrão aqui'}
+                            </button>
                           </div>
-
-                          <div className="totem-label-clean-column totem-label-clean-column--selected">
-                            <div className="totem-label-clean-column__head">
-                              <div>
-                                <strong>Na etiqueta</strong>
-                                <small>A ordem abaixo será usada na impressão.</small>
-                              </div>
-                              <span>{selectedLabelFields.length} selecionados</span>
-                            </div>
-
-                            <div className="totem-label-clean-selected">
-                              {selectedLabelFields.length ? (
-                                selectedLabelFields
-                                  .slice()
-                                  .sort((left, right) => Number(left.order || 0) - Number(right.order || 0))
-                                  .map((configured, index, orderedFields) => {
-                                    const displayField = availableLabelFields.find((field) => fieldReferenceMatches(configured, field))
-                                    if (!displayField) return null
-                                    return (
-                                      <div key={configured.fieldId || configured.key} className="totem-label-clean-selected-row">
-                                        <span className="totem-label-clean-selected-row__order">{index + 1}</span>
-                                        <span className="totem-label-clean-selected-row__copy">
-                                          <strong>{displayField.label}</strong>
-                                          <small>{displayField.key}</small>
-                                        </span>
-
-                                        <label className="totem-label-clean-selected-row__label-toggle" title="Mostrar ou ocultar o texto auxiliar deste campo">
-                                          <input
-                                            type="checkbox"
-                                            checked={
-                                              draft.labelConfigJson?.showFieldLabels !== false
-                                              && configured.showLabel !== false
-                                            }
-                                            disabled={draft.labelConfigJson?.showFieldLabels === false}
-                                            onChange={(event) => {
-                                              event.stopPropagation()
-                                              updateSelectedFieldShowLabel(displayField, event.target.checked)
-                                            }}
-                                          />
-                                          <span>Rótulo</span>
-                                        </label>
-
-                                        <span className="totem-label-clean-selected-row__actions">
-                                          <button type="button" title="Mover para cima" onClick={(event) => { event.stopPropagation(); moveSelectedLabelField(displayField, -1) }} disabled={index === 0}>↑</button>
-                                          <button type="button" title="Mover para baixo" onClick={(event) => { event.stopPropagation(); moveSelectedLabelField(displayField, 1) }} disabled={index === orderedFields.length - 1}>↓</button>
-                                          <button type="button" className="is-remove" title="Remover campo" onClick={(event) => { event.preventDefault(); event.stopPropagation(); removeSelectedField(displayField) }}>×</button>
-                                        </span>
-                                      </div>
-                                    )
-                                  })
-                              ) : (
-                                <div className="totem-label-clean-empty totem-label-clean-empty--selected">
-                                  <strong>Nenhum campo selecionado</strong>
-                                  <span>Escolha os dados na coluna ao lado. Você pode usar até cinco campos.</span>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </section>
-
-                    </Card>
+                          <small>{defaultLabelTemplate ? 'Existe uma etiqueta padrão salva.' : 'Nenhuma etiqueta padrão salva ainda.'}</small>
+                        </details>
+                      </Card>
+                    </div>
                   ) : null}
 
                   {activeEditorSection === 'printer' ? (
@@ -3772,51 +3871,23 @@ async function handleSave() {
                         event={selectedEvent}
                         settings={draft}
                         availableFields={availableLabelFields}
-                        onEditorLayoutChange={(editorLayout) => updateLabel('editorLayout', editorLayout)}
+                        onEditorLayoutChange={(editorLayout) => setDraft((current) => ({
+                          ...current,
+                          labelConfigJson: { ...current.labelConfigJson, editorLayout, printLayoutMode: 'FREE' }
+                        }))}
+                        printLayoutMode={printLayoutMode}
+                        canCustomize={labelCanCustomize}
+                        onResetLayout={resetLabelLayoutToAuto}
                       />
 
-                      <section className="totem-label-preview-defaults">
-                        <div className="totem-label-preview-defaults__head">
-                          <span>★</span>
-                          <div>
-                            <strong>Etiqueta padrão da empresa</strong>
-                            <small>Reutilize este mesmo layout em outros eventos sem copiar impressora, porta ou configuração física.</small>
-                          </div>
-                        </div>
-
-                        <div className="totem-label-preview-defaults__actions">
-                          <Button
-                            variant="secondary"
-                            onClick={handleApplyDefaultLabel}
-                            disabled={defaultLabelLoading || !defaultLabelTemplate}
-                          >
-                            {defaultLabelLoading ? 'Carregando...' : 'Aplicar etiqueta padrão'}
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            onClick={handleSaveDefaultLabel}
-                            disabled={defaultLabelSaving || settingsLoading}
-                          >
-                            {defaultLabelSaving ? 'Salvando padrão...' : 'Salvar esta etiqueta como padrão'}
-                          </Button>
-                        </div>
-
-                        <p className="totem-label-preview-defaults__status">
-                          {defaultLabelTemplate
-                            ? 'Existe uma etiqueta padrão salva. Aplicar altera somente o rascunho da etiqueta deste evento.'
-                            : 'Nenhuma etiqueta padrão salva ainda. Configure esta etiqueta e clique em “Salvar esta etiqueta como padrão”.'}
-                        </p>
-                      </section>
                     </>
                   ) : (
                     <TotemPreview tenant={tenant} event={selectedEvent} settings={draft} />
                   )}
 
-                  <p className="totem-editor-preview__note">
-                    {activeEditorSection === 'label'
-                      ? 'Prévia da etiqueta com dados de exemplo.'
-                      : 'A prévia mostra o rascunho, antes de salvar.'}
-                  </p>
+                  {activeEditorSection !== 'label' ? (
+                    <p className="totem-editor-preview__note">A prévia mostra o rascunho, antes de salvar.</p>
+                  ) : null}
                 </aside>
               </div>
             </div>

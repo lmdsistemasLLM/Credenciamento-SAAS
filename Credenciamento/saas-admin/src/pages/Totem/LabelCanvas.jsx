@@ -189,23 +189,25 @@ function buildFreeEditorElements(previewModel) {
     }
   ]
 
+  let cursorY = fieldStartY
   visibleFields.forEach((field, index) => {
-    const y = clampMm(
-      fieldStartY + (index * fieldHeight),
-      safe,
-      height - safe - fieldHeight
-    )
+    const isPrimary = field.role === 'primary' || (index === 0 && !visibleFields.some((item) => item.role === 'primary'))
+    const rowHeight = isPrimary
+      ? clampMm(Math.min(availableFieldHeight - ((fieldCount - 1) * fieldHeight), fieldHeight * 1.6), fieldHeight, 12)
+      : fieldHeight
+    const y = clampMm(cursorY, safe, height - safe - rowHeight)
+    cursorY += rowHeight
 
     elements.push({
       id: `field:${field.key}`,
       type: 'field',
-      label: field.label || field.key || `Campo ${index + 1}`,
+      label: field.name || field.label || field.key || `Campo ${index + 1}`,
       fieldKey: field.key,
       x: safe,
       y,
       width: contentWidth,
-      height: fieldHeight,
-      fontSizeMm: 2.2,
+      height: rowHeight,
+      fontSizeMm: isPrimary ? 3.6 : 2.2,
       alignY: 'start'
     })
   })
@@ -844,6 +846,7 @@ function buildLabelPreviewModel({ settings, data, availableFields = [] }) {
           normalizedSettings.showFieldLabels === false
           || field.showLabel === false
         ) ? '' : label,
+        name: label,
         value: `Prévia: ${label}`,
         role: field.role || 'secondary',
         labelPosition: field.labelPosition || 'above',
@@ -1167,12 +1170,16 @@ export default function LabelPreviewCard({
   event,
   settings,
   availableFields = [],
-  onEditorLayoutChange
+  onEditorLayoutChange,
+  printLayoutMode = 'LEGACY',
+  canCustomize = true,
+  onResetLayout
 }) {
   const wrapperRef = useRef(null)
+  const editorDirtyRef = useRef(false)
   const [availableWidth, setAvailableWidth] = useState(0)
-  const [showPhysicalGuides, setShowPhysicalGuides] = useState(true)
-  const [freeEditorEnabled, setFreeEditorEnabled] = useState(true)
+  const [showPhysicalGuides, setShowPhysicalGuides] = useState(false)
+  const [freeEditorEnabled, setFreeEditorEnabled] = useState(false)
   const [snapEnabled, setSnapEnabled] = useState(() => (
     Number(settings?.labelConfigJson?.editorLayout?.snapMm || 1) >= 1
   ))
@@ -1186,13 +1193,15 @@ export default function LabelPreviewCard({
       width: previewModel.normalizedSettings.width,
       height: previewModel.normalizedSettings.height,
       showQrCode: previewModel.showQrCode,
-      fields: previewModel.visibleFields.map((field) => field.key)
+      fields: previewModel.visibleFields.map((field) => field.key),
+      storedLayout: Boolean(settings?.labelConfigJson?.editorLayout?.enabled)
     })
   ), [
     previewModel.normalizedSettings.width,
     previewModel.normalizedSettings.height,
     previewModel.showQrCode,
-    previewModel.visibleFields
+    previewModel.visibleFields,
+    settings?.labelConfigJson?.editorLayout?.enabled
   ])
 
   useEffect(() => {
@@ -1241,6 +1250,7 @@ export default function LabelPreviewCard({
   const hasCustomLayout = editorElements.length > 0
 
   function persistEditorLayout(nextElements, nextSnapEnabled = snapEnabled) {
+    editorDirtyRef.current = false
     onEditorLayoutChange?.(
       buildPersistedEditorLayout(nextElements, nextSnapEnabled)
     )
@@ -1302,12 +1312,13 @@ export default function LabelPreviewCard({
 
   function handleEditorModeToggle() {
     if (freeEditorEnabled) {
-      persistEditorLayout(editorElements)
       setFreeEditorEnabled(false)
+      setShowPhysicalGuides(false)
       return
     }
 
     setFreeEditorEnabled(true)
+    setShowPhysicalGuides(true)
   }
 
   function updateSelectedMetric(metric, value) {
@@ -1423,54 +1434,22 @@ export default function LabelPreviewCard({
 
   return (
     <Card className="totem-preview-card totem-label-preview-card">
-      <div className="totem-section-head">
-        <span className="totem-section-head__eyebrow">Etiqueta</span>
-        <h2>Prévia da etiqueta</h2>
-        <p>Use este modelo visual para revisar campos, proporção e leitura antes de salvar ou imprimir.</p>
-      </div>
-
-      <div className="totem-label-preview-card__toolbar">
-        <div className="totem-label-preview-card__meta">
-          <Badge tone={previewModel.normalizedSettings.enabled ? 'primary' : 'warning'}>
-            {previewModel.normalizedSettings.enabled ? 'Impressão ligada' : 'Impressão desligada'}
-          </Badge>
-          <Badge tone="neutral">{previewModel.normalizedSettings.width} x {previewModel.normalizedSettings.height} mm</Badge>
-          <Badge tone="neutral">{previewModel.normalizedSettings.model}</Badge>
-          <Badge tone="neutral">{previewModel.normalizedSettings.copies} cópia(s)</Badge>
+      <div className="ls-preview-head">
+        <div>
+          <span className="totem-section-head__eyebrow">Prévia</span>
+          <h2>Como a etiqueta vai sair</h2>
         </div>
-
-        <div className="totem-label-preview-card__toolbar-actions">
-          <button
-            type="button"
-            className={`totem-label-guides-toggle ${showPhysicalGuides ? 'is-active' : ''}`}
-            onClick={() => setShowPhysicalGuides((current) => !current)}
-            aria-pressed={showPhysicalGuides}
-          >
-            {showPhysicalGuides ? 'Ocultar guias' : 'Mostrar guias'}
-          </button>
-
-          <button
-            type="button"
-            className={`totem-label-guides-toggle ${freeEditorEnabled ? 'is-active' : ''}`}
-            onClick={handleEditorModeToggle}
-            aria-pressed={freeEditorEnabled}
-          >
-            {freeEditorEnabled ? 'Sair do editor' : 'Editar posições'}
-          </button>
-        </div>
+        <span className="ls-preview-size">{previewModel.normalizedSettings.width} × {previewModel.normalizedSettings.height} mm</span>
       </div>
 
       {!previewModel.normalizedSettings.enabled ? (
-        <div className="totem-label-preview-card__notice">
-          <strong>Emissao de etiquetas desativada</strong>
-          <span>O preview continua disponivel para edicao. Ao ativar a impressao, este modelo sera usado como referencia visual.</span>
-        </div>
+        <div className="ls-preview-note">A impressão está desligada. Ligue no topo da etapa quando quiser imprimir.</div>
       ) : null}
 
       {previewModel.hiddenFieldCount > 0 ? (
         <div className="totem-label-preview-card__warning">
-          <strong>A quantidade de campos selecionada pode nao caber nesta etiqueta.</strong>
-          <span>O preview exibira ate {previewModel.recommendedFieldLimit} campo(s). Aumente a altura ou remova alguns campos para evitar cortes.</span>
+          <strong>Nem todos os campos cabem nesta etiqueta.</strong>
+          <span>Cabem até {previewModel.recommendedFieldLimit} campo(s) neste tamanho. Tire algum campo ou escolha uma etiqueta mais alta.</span>
         </div>
       ) : null}
 
@@ -1495,7 +1474,7 @@ export default function LabelPreviewCard({
               settings={settings}
               data={sampleData}
               availableFields={availableFields}
-              mode={freeEditorEnabled ? 'editor' : (hasCustomLayout ? 'free-preview' : 'preview')}
+              mode={freeEditorEnabled ? 'editor' : (printLayoutMode === 'FREE' && hasCustomLayout ? 'free-preview' : 'preview')}
               showGuides={showPhysicalGuides}
               editorElements={editorElements}
               selectedElementId={selectedElementId}
@@ -1506,23 +1485,35 @@ export default function LabelPreviewCard({
           </div>
         </div>
 
-        <div className="totem-label-preview-card__legend">
-          <span>Os dados acima são exemplos. A etiqueta real usa o participante do check-in.</span>
-          {showPhysicalGuides ? <small>As guias em milímetros aparecem só aqui e não são impressas.</small> : null}
-          {hasCustomLayout ? (
-            <small>
-              Layout personalizado. Textos longos quebram linha e respeitam a área do QR Code.
-            </small>
+        <div className="ls-preview-actions">
+          {freeEditorEnabled ? (
+            <span className="ls-preview-mode is-custom">Arraste os itens na etiqueta</span>
+          ) : printLayoutMode === 'FREE' ? (
+            <span className="ls-preview-mode is-custom">Posições ajustadas à mão</span>
+          ) : (
+            <span className="ls-preview-mode">Posições automáticas</span>
+          )}
+          {canCustomize ? (
+            <button type="button" className={`cp-btn ${freeEditorEnabled ? 'cp-btn--primary' : 'cp-btn--ghost'}`} onClick={handleEditorModeToggle}>
+              {freeEditorEnabled ? 'Concluir ajuste' : 'Ajustar posições'}
+            </button>
+          ) : null}
+          {printLayoutMode === 'FREE' && !freeEditorEnabled && onResetLayout ? (
+            <button type="button" className="cp-btn cp-btn--quiet" onClick={onResetLayout}>Voltar ao automático</button>
           ) : null}
         </div>
+        {!canCustomize ? (
+          <small className="ls-preview-legend">Esta impressora usa o modelo automático. Para ajustar posições, use a linguagem "Qualquer impressora (pelo Windows)" ou TSPL.</small>
+        ) : null}
+        <small className="ls-preview-legend">Dados de exemplo. Na hora do check-in, saem os dados do participante.</small>
       </div>
 
       {freeEditorEnabled ? (
         <section className="totem-label-position-editor">
           <div className="totem-label-position-editor__head">
             <div>
-              <strong>Editor de posição</strong>
-              <small>Selecione um elemento no preview e arraste. As coordenadas abaixo usam milímetros reais.</small>
+              <strong>Ajustar posições</strong>
+              <small>Clique num item da etiqueta e arraste. As mudanças valem para a impressão.</small>
             </div>
 
             <div className="totem-label-position-editor__actions">
@@ -1532,18 +1523,18 @@ export default function LabelPreviewCard({
                   checked={snapEnabled}
                   onChange={(event) => handleSnapChange(event.target.checked)}
                 />
-                <span>Snap de 1 mm</span>
+                <span>Encaixar de 1 em 1 mm</span>
               </label>
 
               <button type="button" onClick={resetEditorElements}>
-                Restaurar posições
+                Reorganizar
               </button>
             </div>
           </div>
 
           <div className="totem-label-position-editor__body">
             <label className="totem-label-position-editor__select">
-              <span>Elemento selecionado</span>
+              <span>Item</span>
               <select
                 value={selectedElementId}
                 onChange={(event) => setSelectedElementId(event.target.value)}
@@ -1609,9 +1600,7 @@ export default function LabelPreviewCard({
                         </div>
                       </div>
 
-                      <small className="totem-label-position-editor__font-hint">
-                        Você pode usar qualquer tamanho entre 1,2 e 8,0 mm. Ao aumentar a fonte, a altura do bloco cresce automaticamente para evitar corte.
-                      </small>
+
                     </label>
 
 
@@ -1679,9 +1668,7 @@ export default function LabelPreviewCard({
                 >
                   Centralizar na etiqueta
                 </button>
-                <small className="totem-label-text-alignment__full-center-hint">
-                  Este botão ocupa toda a largura útil da etiqueta e centraliza o texto de verdade no papel.
-                </small>
+
 
                 <div className="totem-label-text-alignment__row">
                   <span>Vertical</span>
@@ -1733,19 +1720,6 @@ export default function LabelPreviewCard({
               </div>
             ) : null}
 
-            <div className="totem-label-position-editor__status">
-              <span>Área segura: 2 mm</span>
-              <span>Grade visual: 5 mm</span>
-              <span>Snap: {snapEnabled ? '1 mm' : 'livre'}</span>
-              <span>Texto: quebra automática</span>
-              <span>Proteção QR: automática</span>
-              <span>Refluxo vertical: automático</span>
-              <span>QR/Logo: tamanho pré-definido</span>
-              <span>Texto: alinhamento horizontal e vertical</span>
-              <span>Texto longo: quebra automática em até 3 linhas</span>
-              <span>Título: alinhamento com a logo</span>
-              <span>Persistência: rascunho do evento</span>
-            </div>
           </div>
         </section>
       ) : null}

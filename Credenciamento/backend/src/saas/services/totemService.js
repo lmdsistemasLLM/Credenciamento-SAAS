@@ -196,7 +196,8 @@ function assertFreePrintLayoutConfiguration(settings) {
 
   const languageResolution = printerLanguages.resolve({
     ...settings.printerConfigJson,
-    ...FIXED_PRINTER_PROFILE
+    ...FIXED_PRINTER_PROFILE,
+    ...resolveLabelSize(settings.printerConfigJson)
   });
   // TSPL recebe o layout como bitmap; DRIVER imprime a mesma imagem pelo Windows.
   if (languageResolution.language && !['TSPL', 'DRIVER'].includes(languageResolution.language)) {
@@ -206,6 +207,18 @@ function assertFreePrintLayoutConfiguration(settings) {
       { code: 'TOTEM_FREE_LABEL_TSPL_REQUIRED' }
     );
   }
+}
+
+// Tamanho da etiqueta escolhido no painel (mm). Fora da faixa, volta para 100 x 40.
+function resolveLabelSize(config = {}) {
+  const width = Number(config?.labelWidth);
+  const height = Number(config?.labelHeight);
+  const validWidth = Number.isFinite(width) && width >= 20 && width <= 220;
+  const validHeight = Number.isFinite(height) && height >= 15 && height <= 300;
+  return {
+    labelWidth: validWidth ? Math.round(width * 10) / 10 : FIXED_LABEL_WIDTH,
+    labelHeight: validHeight ? Math.round(height * 10) / 10 : FIXED_LABEL_HEIGHT
+  };
 }
 
 function normalizeHexColor(value, fallback) {
@@ -574,6 +587,7 @@ function mergeTotemSettings(baseSettings, persistedSettings, event, tenant) {
     printerConfigJson: {
       ...mergedPrinterConfig,
       ...FIXED_PRINTER_PROFILE,
+      ...resolveLabelSize(mergedPrinterConfig),
       printerLanguage,
       model: printerLanguage,
       destination: {
@@ -587,8 +601,8 @@ function mergeTotemSettings(baseSettings, persistedSettings, event, tenant) {
         ...cloneObject(mergedPrinterConfig.profile),
         language: printerLanguage,
         dpi: FIXED_PRINTER_PROFILE.dpi,
-        widthMm: FIXED_PRINTER_PROFILE.labelWidth,
-        heightMm: FIXED_PRINTER_PROFILE.labelHeight,
+        widthMm: resolveLabelSize(mergedPrinterConfig).labelWidth,
+        heightMm: resolveLabelSize(mergedPrinterConfig).labelHeight,
         gapMm: FIXED_PRINTER_PROFILE.gapMm,
         speed: FIXED_PROFILE_SPEED,
         density: FIXED_PRINTER_PROFILE.density,
@@ -816,7 +830,7 @@ function resolveLanguageProvider(printerConfig) {
 }
 
 function buildLocalPrintJob({ labelModel, printerConfig, kind = 'label' }) {
-  const normalizedPrinterConfig = { ...printerConfig, ...FIXED_PRINTER_PROFILE };
+  const normalizedPrinterConfig = { ...printerConfig, ...FIXED_PRINTER_PROFILE, ...resolveLabelSize(printerConfig) };
   const languageResolution = resolveLanguageProvider(normalizedPrinterConfig);
   const isTspl = languageResolution.language === 'TSPL';
   const isDriver = languageResolution.language === 'DRIVER';
@@ -931,8 +945,8 @@ function buildLocalPrintJob({ labelModel, printerConfig, kind = 'label' }) {
       model: String(printerConfig.printerModel || printerConfig.printerName || '').trim(),
       language: languageResolution.language,
       dpi: FIXED_PRINTER_PROFILE.dpi,
-      widthMm: FIXED_PRINTER_PROFILE.labelWidth,
-      heightMm: FIXED_PRINTER_PROFILE.labelHeight,
+      widthMm: resolveLabelSize(printerConfig).labelWidth,
+      heightMm: resolveLabelSize(printerConfig).labelHeight,
       gapMm: FIXED_PRINTER_PROFILE.gapMm,
       speed: FIXED_PROFILE_SPEED,
       density: FIXED_PRINTER_PROFILE.density
@@ -987,6 +1001,7 @@ function normalizePrinterTestConfig(payload = {}) {
   return {
     ...input,
     ...FIXED_PRINTER_PROFILE,
+    ...resolveLabelSize(input),
     connectionType: normalizePrinterConnectionType(input.connectionType),
     printerLanguage,
     model: printerLanguage,
@@ -1293,8 +1308,8 @@ function buildLabelPreview(settings, labelModel, printedLabel = false) {
             name: labelModel?.event || 'Evento'
           },
           printer: {
-            width: FIXED_LABEL_WIDTH,
-            height: FIXED_LABEL_HEIGHT,
+            width: resolveLabelSize(settings?.printerConfigJson).labelWidth,
+            height: resolveLabelSize(settings?.printerConfigJson).labelHeight,
             dpi: Number(settings?.printerConfigJson?.dpi || 203),
             copies: Number(settings?.printerConfigJson?.copies || 1),
             transportMode: normalizeTransportMode(settings?.printerConfigJson?.transportMode),
