@@ -600,7 +600,13 @@ function buildAutoFlowEditorElements({
   const qr = source.find((element) => element.type === 'qr') || null
   const resolvedTextElements = []
 
-  return source.map((baseElement) => {
+  // Processa os textos de cima para baixo (pela posição Y), não pela ordem da lista.
+  // Assim, arrastar um campo para cima de outro funciona e não "volta" sozinho.
+  const flowOrder = source.map((_, index) => index).sort((left, right) => (
+    (Number(source[left].y) - Number(source[right].y)) || (Number(source[left].x) - Number(source[right].x)) || (left - right)
+  ))
+  const flowed = new Array(source.length)
+  const flowElement = (baseElement) => {
     if (!['title', 'field'].includes(baseElement.type)) {
       return {
         ...baseElement,
@@ -715,7 +721,9 @@ function buildAutoFlowEditorElements({
     })
 
     return next
-  })
+  }
+  flowOrder.forEach((index) => { flowed[index] = flowElement(source[index]) })
+  return flowed
 }
 
 function mergeStoredEditorElements(previewModel, storedLayout, snapEnabled) {
@@ -1172,6 +1180,7 @@ export default function LabelPreviewCard({
   availableFields = [],
   onEditorLayoutChange,
   printLayoutMode = 'LEGACY',
+  onFinishLayoutEdit,
   canCustomize = true,
   onResetLayout
 }) {
@@ -1314,6 +1323,7 @@ export default function LabelPreviewCard({
     if (freeEditorEnabled) {
       setFreeEditorEnabled(false)
       setShowPhysicalGuides(false)
+      onFinishLayoutEdit?.()
       return
     }
 
@@ -1495,7 +1505,7 @@ export default function LabelPreviewCard({
           )}
           {canCustomize ? (
             <button type="button" className={`cp-btn ${freeEditorEnabled ? 'cp-btn--primary' : 'cp-btn--ghost'}`} onClick={handleEditorModeToggle}>
-              {freeEditorEnabled ? 'Concluir ajuste' : 'Ajustar posições'}
+              {freeEditorEnabled ? 'Concluir e salvar' : 'Ajustar posições'}
             </button>
           ) : null}
           {printLayoutMode === 'FREE' && !freeEditorEnabled && onResetLayout ? (

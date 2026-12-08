@@ -1849,7 +1849,13 @@ function buildFreePrintFlow(labelModel, sourceElements, widthMm, heightMm) {
   const qr = sourceElements.find((element) => element.type === 'qr') || null;
   const resolvedTextElements = [];
 
-  return sourceElements.map((baseElement) => {
+  // Processa os textos de cima para baixo (pela posição Y), não pela ordem da lista.
+  // Assim, arrastar um campo para cima de outro funciona e não "volta" sozinho.
+  const flowOrder = sourceElements.map((_, index) => index).sort((left, right) => (
+    (Number(sourceElements[left].y) - Number(sourceElements[right].y)) || (Number(sourceElements[left].x) - Number(sourceElements[right].x)) || (left - right)
+  ));
+  const flowed = new Array(sourceElements.length);
+  const flowElement = (baseElement) => {
     const bounded = {
       ...baseElement,
       x: Math.max(safe, Math.min(widthMm - safe - baseElement.width, baseElement.x)),
@@ -1928,7 +1934,9 @@ function buildFreePrintFlow(labelModel, sourceElements, widthMm, heightMm) {
 
     resolvedTextElements.push({ x: next.x, y: next.y, width: next.width, height: next.height });
     return next;
-  });
+  };
+  flowOrder.forEach((index) => { flowed[index] = flowElement(sourceElements[index]); });
+  return flowed;
 }
 
 function resolveFreeTsplFont(fontSizeMm) {

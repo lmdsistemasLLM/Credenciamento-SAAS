@@ -2328,7 +2328,7 @@ async function handleSave() {
         publishedPrint: body.data?.publication?.publishedPrint || null
       })
       setRuntimePrinterDiagnostics(body.data?.settings?.printerDiagnostics || normalized.printerDiagnostics || null)
-      add({ type: 'success', message: body?.message || 'Rascunho do Totem salvo com sucesso.' })
+      add({ type: 'success', message: `${body?.message || 'Rascunho do Totem salvo com sucesso.'} Clique em Publicar para o Totem usar.` })
     } catch (error) {
       add({ type: 'error', message: error.message || 'Erro ao salvar o Totem.' })
     } finally {
@@ -3898,6 +3898,7 @@ async function handleSave() {
                         printLayoutMode={printLayoutMode}
                         canCustomize={labelCanCustomize}
                         onResetLayout={resetLabelLayoutToAuto}
+                        onFinishLayoutEdit={() => { if (hasUnsavedChanges) handleSave() }}
                       />
 
                     </>
