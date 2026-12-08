@@ -7271,3 +7271,69 @@ body:has(.totem-page),
 .totem-ready__item.is-neutral .totem-ready__mark { background: var(--muted); }
 .totem-ready__item.is-pending { border-color: var(--warning, #f59e0b); background: var(--warning-soft); }
 .totem-ready__item.is-pending .totem-ready__mark { background: var(--warning, #f59e0b); }
+
+/* ============================================================
+   Ajuste fino (2026-12-08): alinhamento em grade e mais respiro
+   ============================================================ */
+/* Conteúdo de cada passo alinhado com o título (depois do número) */
+.ls-step { gap: 14px; padding: 24px 0; }
+.ls-step > :not(.ls-step__head) { margin-left: 40px; }
+.ls-step__head { align-items: center; }
+.ls-step__head > div { gap: 3px; }
+
+/* Tamanhos: grade de 4 colunas iguais */
+.is-label-studio .ls-step .ls-chips[role="radiogroup"] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.is-label-studio .ls-chips[role="radiogroup"] .ls-chip { justify-content: center; flex-direction: column; gap: 0; min-height: 50px; padding: 6px 8px; line-height: 1.15; }
+
+/* "O que aparece": 2 colunas iguais */
+.is-label-studio .ls-chips:not([role]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.is-label-studio .ls-chip.is-toggle { min-height: 44px; justify-content: flex-start; padding: 0 14px; }
+
+/* Selects ocupando a largura toda da coluna */
+.ls-inline-field, .ls-add { max-width: none; }
+
+/* Lista de campos: colunas fixas */
+.ls-fields li { grid-template-columns: 22px minmax(0, 1fr) 118px 92px; min-height: 48px; padding: 6px 8px 6px 14px; box-sizing: border-box; }
+.ls-fields .ls-mini { width: 100%; }
+.ls-fields__actions { justify-content: flex-end; }
+
+/* Modelos: mesma altura e conteúdo alinhado ao topo */
+.ls-templates { align-items: stretch; }
+.ls-template { align-content: start; padding: 12px 12px 14px; }
+
+.ls-more { padding: 18px 0 22px; }
+.totem-page .ls-card.ds-card { padding: 4px 26px; }
+
+/* Prévia da etiqueta centralizada e ocupando a largura */
+.is-label-studio .totem-label-preview-wrapper { display: flex; justify-content: center; }
+.ls-preview-actions { padding-top: 14px; border-top: 1px solid var(--border); }
+
+/* Identificação: opções em linhas largas, com espaço */
+.id-card .ls-step { padding: 28px 0; }
+.id-modes { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.id-mode {
+  grid-template-columns: 48px minmax(0, 1fr) 22px;
+  grid-template-areas: "icon title radio" "icon desc radio";
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+  padding: 18px 20px;
+}
+.id-mode__top { display: contents; }
+.id-mode__icon { grid-area: icon; width: 48px; height: 48px; border-radius: 14px; }
+.id-mode__icon svg { width: 24px; height: 24px; }
+.id-mode__radio { grid-area: radio; margin: 0; width: 22px; height: 22px; }
+.id-mode.is-active .id-mode__radio { border-width: 6px; }
+.id-mode > strong { grid-area: title; display: flex; align-items: center; gap: 10px; font-size: 15.5px; }
+.id-mode > small { grid-area: desc; font-size: 13.5px; }
+.id-mode__badge { font-weight: 700; }
+.id-card .ls-chips .ls-chip { min-height: 44px; padding: 0 16px; }
+.id-card .ls-hint { margin-top: 2px; }
+
+/* Barra "pronto para usar" com mais espaço */
+.totem-ready { margin: 18px 0 14px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.totem-ready__items { gap: 8px 10px; }
+.totem-editor-layout.is-label-studio { grid-template-columns: minmax(0, 1.3fr) minmax(360px, 0.9fr); }
+.ls-add > *, .ls-add .ds-select, .ls-add button { width: 100%; }
+.ls-template small { line-height: 1.45; }
+.ls-add .ds-select select { width: 100%; }

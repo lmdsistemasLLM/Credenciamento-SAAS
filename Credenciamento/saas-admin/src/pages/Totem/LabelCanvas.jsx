@@ -1428,7 +1428,7 @@ export default function LabelPreviewCard({
   const previewWidthLimit = availableWidth > 0
     ? Math.min(MAX_PREVIEW_WIDTH, availableWidth)
     : MAX_PREVIEW_WIDTH
-  const previewScale = Math.min(1, previewWidthLimit / previewModel.realWidthPx)
+  const previewScale = Math.min(1.6, previewWidthLimit / previewModel.realWidthPx)
   const previewViewportWidth = previewModel.realWidthPx * previewScale
   const previewViewportHeight = previewModel.realHeightPx * previewScale
 

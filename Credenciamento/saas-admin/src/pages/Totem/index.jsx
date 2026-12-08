@@ -3233,10 +3233,9 @@ async function handleSave() {
                               >
                                 <span className="id-mode__top">
                                   <span className="id-mode__icon"><CredIcon name={option.icon} /></span>
-                                  {option.recommended ? <span className="id-mode__badge">Recomendado</span> : null}
                                   <span className="id-mode__radio" aria-hidden="true" />
                                 </span>
-                                <strong>{option.label}</strong>
+                                <strong>{option.label}{option.recommended ? <span className="id-mode__badge">Recomendado</span> : null}</strong>
                                 <small>{option.description}</small>
                               </button>
                             )
