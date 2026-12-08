@@ -96,10 +96,26 @@ const SCANNER_STYLE_OPTIONS = [
 ]
 
 
+const LEGACY_ADMIN_TEXT_FIXES = {
+  'Scanner fisico ativo': 'Scanner físico ativo',
+  'Digite CPF, CNPJ, telefone ou codigo': 'Digite CPF, CNPJ, telefone ou código',
+  'Participante ja realizou entrada.': 'Participante já realizou entrada.',
+  'QR Code nao encontrado.': 'QR Code não encontrado.'
+}
+
+const TOTEM_THEME_PRESETS = [
+  { id: 'azul', label: 'Azul noite', colors: { primaryColor: '#1E6FFF', secondaryColor: '#0F172A', backgroundColor: '#081120', buttonColor: '#1E6FFF', textColor: '#F8FAFC', headerColor: '#0F172A', scannerColor: '#93C5FD', onlineStatusColor: '#22C55E', searchInputBackgroundColor: '#F8FAFC', searchInputTextColor: '#0F172A', keypadKeyColor: '#F8FAFC', keypadKeyTextColor: '#0F172A', keypadActionColor: '#2563EB' } },
+  { id: 'verde', label: 'Verde', colors: { primaryColor: '#10B981', secondaryColor: '#052E2B', backgroundColor: '#03201C', buttonColor: '#10B981', textColor: '#F0FDF4', headerColor: '#052E2B', scannerColor: '#6EE7B7', onlineStatusColor: '#22C55E', searchInputBackgroundColor: '#F0FDF4', searchInputTextColor: '#052E2B', keypadKeyColor: '#F0FDF4', keypadKeyTextColor: '#052E2B', keypadActionColor: '#059669' } },
+  { id: 'roxo', label: 'Roxo', colors: { primaryColor: '#8B5CF6', secondaryColor: '#1E1B4B', backgroundColor: '#120F2E', buttonColor: '#8B5CF6', textColor: '#F5F3FF', headerColor: '#1E1B4B', scannerColor: '#C4B5FD', onlineStatusColor: '#22C55E', searchInputBackgroundColor: '#F5F3FF', searchInputTextColor: '#1E1B4B', keypadKeyColor: '#F5F3FF', keypadKeyTextColor: '#1E1B4B', keypadActionColor: '#7C3AED' } },
+  { id: 'laranja', label: 'Laranja', colors: { primaryColor: '#F97316', secondaryColor: '#1C1917', backgroundColor: '#140F0B', buttonColor: '#F97316', textColor: '#FFF7ED', headerColor: '#1C1917', scannerColor: '#FDBA74', onlineStatusColor: '#22C55E', searchInputBackgroundColor: '#FFF7ED', searchInputTextColor: '#1C1917', keypadKeyColor: '#FFF7ED', keypadKeyTextColor: '#1C1917', keypadActionColor: '#EA580C' } },
+  { id: 'vermelho', label: 'Vermelho', colors: { primaryColor: '#EF4444', secondaryColor: '#1F1315', backgroundColor: '#150B0D', buttonColor: '#EF4444', textColor: '#FEF2F2', headerColor: '#1F1315', scannerColor: '#FCA5A5', onlineStatusColor: '#22C55E', searchInputBackgroundColor: '#FEF2F2', searchInputTextColor: '#1F1315', keypadKeyColor: '#FEF2F2', keypadKeyTextColor: '#1F1315', keypadActionColor: '#DC2626' } },
+  { id: 'grafite', label: 'Grafite', colors: { primaryColor: '#E2E8F0', secondaryColor: '#18181B', backgroundColor: '#0A0A0B', buttonColor: '#F8FAFC', textColor: '#F8FAFC', headerColor: '#18181B', scannerColor: '#CBD5E1', onlineStatusColor: '#22C55E', searchInputBackgroundColor: '#F8FAFC', searchInputTextColor: '#18181B', keypadKeyColor: '#F4F4F5', keypadKeyTextColor: '#18181B', keypadActionColor: '#3F3F46' } }
+]
+
 const IDENTIFICATION_MODE_OPTIONS = [
-  { value: 'SCANNER', label: 'Scanner', description: 'Somente QR Code' },
-  { value: 'SEARCH', label: 'Busca', description: 'Somente digitação' },
-  { value: 'HYBRID', label: 'Híbrido', description: 'Scanner + busca' }
+  { value: 'HYBRID', label: 'QR Code ou digitando', short: 'Os dois', description: 'O participante aproxima o QR Code ou digita um número, como o CPF. Mais flexível.', icon: 'combo', recommended: true },
+  { value: 'SCANNER', label: 'Só QR Code', short: 'Só QR Code', description: 'Mais rápido. Precisa de um leitor de QR Code ligado ao computador do Totem.', icon: 'scan' },
+  { value: 'SEARCH', label: 'Só digitando', short: 'Só digitando', description: 'Não precisa de leitor. O participante digita um número na tela.', icon: 'keypad' }
 ]
 
 const HEADER_STYLE_OPTIONS = [
@@ -187,7 +203,7 @@ const TOTEM_EDITOR_SECTIONS = [
   {
     key: 'identification',
     icon: 'scan',
-    hint: 'Scanner ou busca',
+    hint: 'QR Code ou digitação',
     step: '01',
     label: 'Identificação',
     description: 'Defina primeiro como o participante será localizado: Scanner, Busca ou Híbrido.'
@@ -451,6 +467,12 @@ function normalizeLayoutSettings(layout, event, tenant, theme) {
     ...defaults,
     ...(layout || {})
   }
+  Object.keys(nextLayout).forEach((key) => {
+    const value = nextLayout[key]
+    if (typeof value === 'string' && LEGACY_ADMIN_TEXT_FIXES[value.trim()]) {
+      nextLayout[key] = LEGACY_ADMIN_TEXT_FIXES[value.trim()]
+    }
+  })
   const companyDisplayName = nextLayout.companyDisplayName
     || nextLayout.displayCompanyName
     || tenant?.settings?.brandingSettings?.companyName
@@ -1812,6 +1834,14 @@ export default function TotemPage({ route, activeKey, navigateTo, onLogout }) {
     }))
   }
 
+  function applyThemePreset(preset) {
+    setDraft((current) => ({
+      ...current,
+      layoutJson: { ...current.layoutJson, ...preset.colors }
+    }))
+    add({ type: 'success', message: `Tema "${preset.label}" aplicado. Confira a prévia ao lado.` })
+  }
+
   function updateIdentificationMode(mode) {
     const normalizedMode = normalizeIdentificationMode(mode)
     setDraft((current) => ({
@@ -2691,6 +2721,37 @@ async function handleSave() {
     neverPublished || (publication.publishedPrint && draftPrinterLabel !== publishedPrinterLabel)
   ))
 
+  const readinessItems = [
+    {
+      key: 'identification',
+      label: 'Check-in',
+      ok: !searchModeEnabled || selectedSearchFields.length > 0,
+      detail: !searchModeEnabled || selectedSearchFields.length > 0
+        ? (IDENTIFICATION_MODE_OPTIONS.find((option) => option.value === identificationMode)?.short || 'Configurado')
+        : 'Escolha o campo da busca'
+    },
+    {
+      key: 'label',
+      label: 'Etiqueta',
+      ok: !draft.useLabelPrint || selectedLabelFields.length > 0,
+      neutral: !draft.useLabelPrint,
+      detail: !draft.useLabelPrint ? 'Desligada' : selectedLabelFields.length ? `${selectedLabelFields.length} campo(s)` : 'Escolha os campos'
+    },
+    ...(draft.useLabelPrint ? [{
+      key: 'printer',
+      label: 'Impressora',
+      ok: Boolean(helperStatus.connected),
+      detail: helperStatus.connected ? 'Robô conectado' : 'Robô não encontrado'
+    }] : []),
+    {
+      key: 'publish',
+      label: 'Totem',
+      ok: publishState.tone === 'green',
+      detail: publishState.tone === 'green' ? 'Publicado' : 'Falta publicar'
+    }
+  ]
+  const readinessPending = readinessItems.filter((item) => !item.ok).length
+
   useEffect(() => {
     setEventSwitchGuard(
       hasUnsavedChanges,
@@ -2815,6 +2876,26 @@ async function handleSave() {
                 </div>
               </div>
 
+              <div className={`totem-ready ${readinessPending ? '' : 'is-ready'}`}>
+                <strong className="totem-ready__title">
+                  {readinessPending ? `Falta ${readinessPending} ${readinessPending === 1 ? 'passo' : 'passos'} para o Totem ficar pronto` : 'Totem pronto para usar'}
+                </strong>
+                <div className="totem-ready__items">
+                  {readinessItems.map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      className={`totem-ready__item ${item.ok ? (item.neutral ? 'is-neutral' : 'is-ok') : 'is-pending'}`}
+                      onClick={() => { if (item.key !== 'publish') setActiveEditorSection(item.key) }}
+                      disabled={item.key === 'publish'}
+                    >
+                      <span className="totem-ready__mark" aria-hidden="true">{item.ok ? '✓' : '!'}</span>
+                      <span>{item.label}: <b>{item.detail}</b></span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <nav className="cp-tabs totem-tabs" role="tablist" aria-label="Etapas de configuração do Totem">
                 {TOTEM_EDITOR_SECTIONS.map((section) => (
                   <button
@@ -2840,8 +2921,8 @@ async function handleSave() {
                     <Card className="totem-shell-card totem-experience-editor">
                       <div className="totem-section-head totem-section-head--compact">
                         <span className="totem-section-head__eyebrow">Experiência</span>
-                        <h2>Textos e mensagens do participante</h2>
-                        <p>Organize o que o participante lê na chegada, durante o processamento e após o check-in.</p>
+                        <h2>O que o participante lê</h2>
+                        <p>Os textos já vêm prontos. Mude só se quiser.</p>
                       </div>
 
                       <section className="totem-experience-section">
@@ -2849,17 +2930,17 @@ async function handleSave() {
                           <span>01</span>
                           <div>
                             <strong>Tela inicial</strong>
-                            <small>Conteúdo principal exibido antes da identificação.</small>
+                            <small>O que aparece quando ninguém está usando o Totem.</small>
                           </div>
                         </div>
 
                         <div className="totem-form-grid totem-form-grid--two">
-                          <Input label="Rótulo superior" value={draft.layoutJson.welcomeLabel} onChange={(event) => updateLayout('welcomeLabel', event.target.value)} placeholder="Autoatendimento" />
+                          <Input label="Texto pequeno acima do título" value={draft.layoutJson.welcomeLabel} onChange={(event) => updateLayout('welcomeLabel', event.target.value)} placeholder="Autoatendimento" />
                           <Input label="Título principal" value={draft.layoutJson.welcomeTitle} onChange={(event) => updateLayout('welcomeTitle', event.target.value)} placeholder="Escaneie seu QR Code" />
                         </div>
 
                         <div className="totem-experience-intro-grid">
-                          <Textarea label="Texto auxiliar" value={draft.layoutJson.welcomeDescription} onChange={(event) => updateLayout('welcomeDescription', event.target.value)} placeholder="Aponte o QR Code gerado no credenciamento para registrar sua entrada." rows={3} />
+                          <Textarea label="Instrução" value={draft.layoutJson.welcomeDescription} onChange={(event) => updateLayout('welcomeDescription', event.target.value)} placeholder="Aponte o QR Code gerado no credenciamento para registrar sua entrada." rows={3} />
                           <Input label="Texto do botão de busca" value={draft.layoutJson.actionButtonLabel} onChange={(event) => updateLayout('actionButtonLabel', event.target.value)} placeholder="Buscar" />
                         </div>
                       </section>
@@ -2870,24 +2951,24 @@ async function handleSave() {
                         <div className="totem-experience-section__head">
                           <span>02</span>
                           <div>
-                            <strong>Retorno do check-in</strong>
-                            <small>Mensagens mostradas conforme o resultado da identificação.</small>
+                            <strong>Mensagens depois da leitura</strong>
+                            <small>Aparecem por alguns segundos, conforme o resultado.</small>
                           </div>
                         </div>
 
                         <div className="totem-experience-feedback-grid">
                           <label className="totem-experience-feedback-field">
-                            <span className="totem-experience-feedback-field__type is-processing">Processando</span>
+                            <span className="totem-experience-feedback-field__type is-processing">Enquanto procura</span>
                             <Input label="Mensagem" value={draft.layoutJson.processingMessage} onChange={(event) => updateLayout('processingMessage', event.target.value)} placeholder="Processando leitura..." />
                           </label>
 
                           <label className="totem-experience-feedback-field">
-                            <span className="totem-experience-feedback-field__type is-success">Sucesso</span>
+                            <span className="totem-experience-feedback-field__type is-success">Deu certo</span>
                             <Input label="Mensagem" value={draft.layoutJson.successMessage} onChange={(event) => updateLayout('successMessage', event.target.value)} placeholder="Entrada registrada com sucesso." />
                           </label>
 
                           <label className="totem-experience-feedback-field">
-                            <span className="totem-experience-feedback-field__type is-duplicate">Já credenciado</span>
+                            <span className="totem-experience-feedback-field__type is-duplicate">Já tinha entrado</span>
                             <Input label="Mensagem" value={draft.layoutJson.alreadyCheckedInMessage} onChange={(event) => updateLayout('alreadyCheckedInMessage', event.target.value)} placeholder="Participante já realizou entrada." />
                           </label>
 
@@ -2904,8 +2985,8 @@ async function handleSave() {
                         <div className="totem-experience-section__head">
                           <span>03</span>
                           <div>
-                            <strong>Rodapé do terminal</strong>
-                            <small>Texto opcional exibido na base da experiência.</small>
+                            <strong>Rodapé (opcional)</strong>
+                            <small>Uma linha no fim da tela, como um aviso ou site.</small>
                           </div>
                         </div>
 
@@ -2915,7 +2996,7 @@ async function handleSave() {
                           <div className="totem-experience-footer-toggle">
                             <CheckboxField
                               label="Exibir rodapé"
-                              description="Desative para esconder completamente essa área no terminal."
+                              description="Desligado, o rodapé não aparece no Totem."
                               checked={Boolean(draft.layoutJson.showFooter)}
                               onChange={(checked) => updateLayout('showFooter', checked)}
                             />
@@ -3046,10 +3127,28 @@ async function handleSave() {
                           <span>03</span>
                           <div>
                             <strong>Cores do terminal</strong>
-                            <small>Agrupadas por função para facilitar a personalização.</small>
+                            <small>Escolha um tema pronto. Se quiser, ajuste cada cor depois.</small>
                           </div>
                         </div>
 
+                        <div className="ap-themes" role="radiogroup" aria-label="Temas prontos">
+                          {TOTEM_THEME_PRESETS.map((preset) => {
+                            const active = Object.entries(preset.colors).every(([key, value]) => String(draft.layoutJson[key] || '').toUpperCase() === value)
+                            return (
+                              <button key={preset.id} type="button" role="radio" aria-checked={active} className={`ap-theme ${active ? 'is-active' : ''}`} onClick={() => applyThemePreset(preset)}>
+                                <span className="ap-theme__swatch" style={{ background: preset.colors.backgroundColor }}>
+                                  <i style={{ background: preset.colors.primaryColor }} />
+                                  <i style={{ background: preset.colors.scannerColor }} />
+                                  <i style={{ background: preset.colors.keypadKeyColor }} />
+                                </span>
+                                <strong>{preset.label}</strong>
+                              </button>
+                            )
+                          })}
+                        </div>
+
+                        <details className="ls-more ap-colors-more">
+                          <summary>Ajustar cada cor</summary>
                         <div className="totem-appearance-color-columns">
                           <div className="totem-appearance-color-group">
                             <div className="totem-appearance-color-group__head">
@@ -3105,208 +3204,130 @@ async function handleSave() {
                             <ColorPicker label="Ações do teclado" value={draft.layoutJson.keypadActionColor} onChange={(value) => updateLayout('keypadActionColor', value)} />
                           </div>
                         </div>
+                        </details>
                       </section>
                     </Card>
                   ) : null}
 
                   {activeEditorSection === 'identification' ? (
-                    <Card className="totem-shell-card totem-identification-simple">
-                      <div className="totem-section-head totem-section-head--compact">
-                        <span className="totem-section-head__eyebrow">Identificação</span>
-                        <h2>Como o participante será localizado</h2>
-                        <p>Escolha o modo deste Totem. A configuração é salva por evento e aplicada no terminal público.</p>
-                      </div>
-
-                      <div className="totem-identification-mode-line">
-                        <div className="totem-identification-mode-line__title">
-                          <span>Modo de identificação</span>
-                          <small>Scanner usa apenas QR Code. Busca usa teclado numérico. Híbrido oferece as duas opções.</small>
-                        </div>
-
-                        <div className="totem-identification-mode-switch" role="group" aria-label="Modo de identificação do Totem">
+                    <Card className="totem-shell-card ls-card id-card">
+                      <section className="ls-step">
+                        <header className="ls-step__head">
+                          <span className="ls-step__num">1</span>
+                          <div>
+                            <strong>Como o participante faz o check-in?</strong>
+                            <small>Escolha uma opção. Dá para mudar quando quiser.</small>
+                          </div>
+                        </header>
+                        <div className="id-modes" role="radiogroup" aria-label="Como o participante faz o check-in">
                           {IDENTIFICATION_MODE_OPTIONS.map((option) => {
                             const selected = identificationMode === option.value
                             return (
                               <button
                                 key={option.value}
                                 type="button"
-                                className={`totem-identification-mode-option ${selected ? 'is-current' : ''}`}
-                                aria-pressed={selected}
+                                role="radio"
+                                aria-checked={selected}
+                                className={`id-mode ${selected ? 'is-active' : ''}`}
                                 onClick={() => updateIdentificationMode(option.value)}
                               >
-                                <span className="totem-identification-mode-option__dot" />
-                                <span className="totem-identification-mode-option__copy">
-                                  <strong>{option.label}</strong>
-                                  <small>{option.description}</small>
+                                <span className="id-mode__top">
+                                  <span className="id-mode__icon"><CredIcon name={option.icon} /></span>
+                                  {option.recommended ? <span className="id-mode__badge">Recomendado</span> : null}
+                                  <span className="id-mode__radio" aria-hidden="true" />
                                 </span>
-                                {selected ? <span className="totem-identification-mode-option__status">Selecionado</span> : null}
+                                <strong>{option.label}</strong>
+                                <small>{option.description}</small>
                               </button>
                             )
                           })}
                         </div>
-                      </div>
-
-                      <div className="totem-identification-simple__divider" />
-
-                      <div className={`totem-identification-simple__content is-${identificationMode.toLowerCase()}`}>
-                        {scannerModeEnabled ? (
-                          <section className="totem-identification-simple__column">
-                            <div className="totem-identification-simple__column-head">
-                              <span className="totem-identification-simple__icon">QR</span>
-                              <div>
-                                <strong>Scanner</strong>
-                                <small>Leitura exclusiva do QR Code de check-in.</small>
-                              </div>
-                            </div>
-
-                            <div className="totem-form-grid totem-form-grid--two">
-                              <Input label="Rótulo do scanner" value={draft.layoutJson.scannerEyebrow} onChange={(event) => updateLayout('scannerEyebrow', event.target.value)} placeholder="Scanner USB" />
-                              <Input label="Título da leitura" value={draft.layoutJson.scannerHeadline} onChange={(event) => updateLayout('scannerHeadline', event.target.value)} placeholder="Scanner físico ativo" />
-                              <label className="totem-select-field">
-                                <span>Estilo visual</span>
-                                <Select value={draft.layoutJson.scannerStyle} onChange={(value) => updateLayout('scannerStyle', value)} options={SCANNER_STYLE_OPTIONS} placeholder="" />
-                              </label>
-                              <Input label="Mensagem de leitura" value={draft.layoutJson.scannerReadyMessage} onChange={(event) => updateLayout('scannerReadyMessage', event.target.value)} placeholder="Aproxime o QR Code do leitor." />
-                            </div>
-                          </section>
-                        ) : null}
-
-                        {searchModeEnabled ? (
-                          <section className={`totem-identification-simple__column totem-identification-simple__column--search ${scannerModeEnabled ? '' : 'is-only'}`}>
-                            <div className="totem-identification-simple__column-head">
-                              <span className="totem-identification-simple__icon">123</span>
-                              <div>
-                                <strong>Busca numérica</strong>
-                                <small>Correspondência exata em um ou mais campos numéricos do formulário.</small>
-                              </div>
-                            </div>
-
-                            {numericSearchFields.length ? (
-                              <div className="totem-identification-search-fields">
-                                <div className="totem-identification-search-fields__head">
-                                  <span>Campos aceitos na busca</span>
-                                  <small>Marque um ou mais campos numéricos. O mesmo valor será procurado diretamente no banco em todos os campos selecionados.</small>
-                                </div>
-                                <div className="totem-identification-search-fields__grid">
-                                  {numericSearchFields.map((field) => {
-                                    const value = getSearchFieldValue(field)
-                                    const selected = selectedSearchFieldValues.has(value)
-                                    return (
-                                      <button
-                                        key={value}
-                                        type="button"
-                                        className={`totem-identification-search-field-option ${selected ? 'is-selected' : ''}`}
-                                        onClick={() => toggleSearchField(field)}
-                                        aria-pressed={selected}
-                                      >
-                                        <span className="totem-identification-search-field-option__check">{selected ? '✓' : ''}</span>
-                                        <span className="totem-identification-search-field-option__copy">
-                                          <strong>{field.label || field.key}</strong>
-                                          <small>{field.dataType || field.key}</small>
-                                        </span>
-                                      </button>
-                                    )
-                                  })}
-                                </div>
-                                <small className={`totem-identification-search-fields__status ${selectedSearchFields.length ? '' : 'is-warning'}`}>
-                                  {selectedSearchFields.length
-                                    ? `Busca ativa em ${selectedSearchFields.length} campo(s): ${searchFieldSummary}.`
-                                    : 'Selecione pelo menos um campo para usar o modo Busca ou Híbrido.'}
-                                </small>
-                              </div>
-                            ) : (
-                              <p className="totem-identification-search-warning">
-                                <strong>Nenhum campo numérico disponível.</strong>
-                                Publique no formulário um campo como CPF, telefone, documento, código ou número de inscrição.
-                              </p>
-                            )}
-
-                            <p className="totem-identification-simple__next">
-                              <strong>Teclado do Totem:</strong> somente números, sem abrir o teclado do Windows.
-                            </p>
-                          </section>
-                        ) : null}
-                      </div>
+                      </section>
 
                       {searchModeEnabled ? (
-                        <div
-                          className="totem-identification-search-copy"
-                          style={{
-                            marginTop: '18px',
-                            padding: '16px',
-                            borderRadius: '16px',
-                            border: '1px solid rgba(148, 163, 184, 0.14)',
-                            background: 'rgba(248, 250, 252, 0.72)',
-                            display: 'grid',
-                            gap: '12px'
-                          }}
-                        >
-                          <div className="totem-identification-search-copy__head" style={{ display: 'grid', gap: '4px' }}>
-                            <strong style={{ fontSize: '16px', color: '#0f172a' }}>Textos da tela de busca</strong>
-                            <small style={{ color: '#475569', lineHeight: 1.6 }}>
-                              Edite os textos exibidos no Totem. Use <code>{'{campos}'}</code> para inserir automaticamente os campos selecionados, como Telefone ou CPF.
-                            </small>
-                          </div>
-
-                          <div className="totem-form-grid totem-form-grid--two" style={{ alignItems: 'start' }}>
-                            {identificationMode === 'SEARCH' ? (
-                              <>
-                                <Input
-                                  label="Título principal"
-                                  value={draft.layoutJson.welcomeTitle}
-                                  onChange={(event) => updateLayout('welcomeTitle', event.target.value)}
-                                  placeholder="Digite sua identificação"
-                                />
-
-                                <Input
-                                  label="Texto acima do campo"
-                                  value={draft.layoutJson.searchSectionLabel}
-                                  onChange={(event) => updateLayout('searchSectionLabel', event.target.value)}
-                                  placeholder="Busca por {campos}"
-                                />
-
-                                <div style={{ gridColumn: '1 / -1' }}>
-                                  <Textarea
-                                    label="Texto abaixo do título"
-                                    value={draft.layoutJson.searchDescription}
-                                    onChange={(event) => updateLayout('searchDescription', event.target.value)}
-                                    placeholder="Use o teclado numérico abaixo. A busca será feita por {campos}."
-                                    rows={2}
-                                  />
-                                </div>
-                              </>
-                            ) : (
-                              <div style={{ gridColumn: '1 / -1' }}>
-                                <Input
-                                  label="Texto acima da busca manual"
-                                  value={draft.layoutJson.manualSearchLabel}
-                                  onChange={(event) => updateLayout('manualSearchLabel', event.target.value)}
-                                  placeholder="Ou use a busca manual"
-                                />
+                        <section className="ls-step">
+                          <header className="ls-step__head">
+                            <span className="ls-step__num">2</span>
+                            <div>
+                              <strong>O que o participante digita?</strong>
+                              <small>Escolha um ou mais campos do formulário. O Totem procura o número digitado em todos eles.</small>
+                            </div>
+                          </header>
+                          {numericSearchFields.length ? (
+                            <>
+                              <div className="ls-chips">
+                                {numericSearchFields.map((field) => {
+                                  const value = getSearchFieldValue(field)
+                                  const selected = selectedSearchFieldValues.has(value)
+                                  return (
+                                    <button
+                                      key={value}
+                                      type="button"
+                                      className={`ls-chip ${selected ? 'is-active' : ''}`}
+                                      onClick={() => toggleSearchField(field)}
+                                      aria-pressed={selected}
+                                    >
+                                      <span className="ls-chip__check" aria-hidden="true">{selected ? '✓' : ''}</span>
+                                      {field.label || field.key}
+                                    </button>
+                                  )
+                                })}
                               </div>
-                            )}
-
-                            <Input
-                              label="Texto dentro do campo"
-                              value={draft.layoutJson.manualSearchPlaceholder}
-                              onChange={(event) => updateLayout('manualSearchPlaceholder', event.target.value)}
-                              placeholder="Digite CPF, CNPJ, telefone ou código"
-                            />
-
-                            <Input
-                              label="Texto abaixo do teclado"
-                              value={draft.layoutJson.searchHint}
-                              onChange={(event) => updateLayout('searchHint', event.target.value)}
-                              placeholder="Busca exata no banco por {campos}. Somente números."
-                            />
-                          </div>
-                        </div>
+                              {!selectedSearchFields.length ? (
+                                <p className="ls-hint is-warning" role="alert">Escolha pelo menos um campo, senão a busca não funciona.</p>
+                              ) : null}
+                            </>
+                          ) : (
+                            <p className="ls-hint is-warning">
+                              O formulário deste evento não tem nenhum campo de número (CPF, telefone, código…). Adicione um no formulário e publique.
+                            </p>
+                          )}
+                        </section>
                       ) : null}
 
-                      <p className="totem-identification-simple__footnote">
-                        Modo atual: <strong>{IDENTIFICATION_MODE_OPTIONS.find((option) => option.value === identificationMode)?.label || 'Híbrido'}</strong>.
-                        {searchModeEnabled && selectedSearchFields.length ? ` Busca configurada em: ${searchFieldSummary}.` : ''}
-                      </p>
+                      <details className="ls-more">
+                        <summary>Mudar os textos desta tela</summary>
+                        <div className="id-texts">
+                          {scannerModeEnabled ? (
+                            <div className="id-texts__group">
+                              <strong>Área do QR Code</strong>
+                              <div className="totem-form-grid totem-form-grid--two">
+                                <Input label="Etiqueta pequena" value={draft.layoutJson.scannerEyebrow} onChange={(event) => updateLayout('scannerEyebrow', event.target.value)} placeholder="Scanner USB" />
+                                <Input label="Título" value={draft.layoutJson.scannerHeadline} onChange={(event) => updateLayout('scannerHeadline', event.target.value)} placeholder="Scanner físico ativo" />
+                                <Input label="Instrução" value={draft.layoutJson.scannerReadyMessage} onChange={(event) => updateLayout('scannerReadyMessage', event.target.value)} placeholder="Aproxime o QR Code do leitor." />
+                                <label className="totem-select-field">
+                                  <span>Estilo da moldura</span>
+                                  <Select value={draft.layoutJson.scannerStyle} onChange={(value) => updateLayout('scannerStyle', value)} options={SCANNER_STYLE_OPTIONS} placeholder="" />
+                                </label>
+                              </div>
+                            </div>
+                          ) : null}
+
+                          {searchModeEnabled ? (
+                            <div className="id-texts__group">
+                              <strong>Área de digitar</strong>
+                              <small>Escreva <code>{'{campos}'}</code> para mostrar o nome dos campos escolhidos, como "Telefone".</small>
+                              <div className="totem-form-grid totem-form-grid--two">
+                                {identificationMode === 'SEARCH' ? (
+                                  <>
+                                    <Input label="Título principal" value={draft.layoutJson.welcomeTitle} onChange={(event) => updateLayout('welcomeTitle', event.target.value)} placeholder="Digite sua identificação" />
+                                    <Input label="Texto acima do campo" value={draft.layoutJson.searchSectionLabel} onChange={(event) => updateLayout('searchSectionLabel', event.target.value)} placeholder="Busca por {campos}" />
+                                    <div style={{ gridColumn: '1 / -1' }}>
+                                      <Textarea label="Texto abaixo do título" value={draft.layoutJson.searchDescription} onChange={(event) => updateLayout('searchDescription', event.target.value)} placeholder="Use o teclado abaixo. A busca será feita por {campos}." rows={2} />
+                                    </div>
+                                  </>
+                                ) : (
+                                  <div style={{ gridColumn: '1 / -1' }}>
+                                    <Input label="Texto acima da busca" value={draft.layoutJson.manualSearchLabel} onChange={(event) => updateLayout('manualSearchLabel', event.target.value)} placeholder="Ou use a busca manual" />
+                                  </div>
+                                )}
+                                <Input label="Texto dentro do campo" value={draft.layoutJson.manualSearchPlaceholder} onChange={(event) => updateLayout('manualSearchPlaceholder', event.target.value)} placeholder="Digite CPF, telefone ou código" />
+                                <Input label="Texto abaixo do teclado" value={draft.layoutJson.searchHint} onChange={(event) => updateLayout('searchHint', event.target.value)} placeholder="Busca por {campos}. Somente números." />
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      </details>
                     </Card>
                   ) : null}
 
