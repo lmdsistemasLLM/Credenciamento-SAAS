@@ -1,6 +1,7 @@
 const { NotFoundError, BusinessRuleError } = require('../../shared/errors');
 const reportRepository = require('../repositories/reportRepository');
 const { normalizeFormItems, buildRegistrantEntries } = require('../utils/registrantData');
+const { formatarDocumento } = require('../../shared/documents/documento');
 
 const STRUCTURAL_TYPES = new Set(['section', 'title', 'subtitle', 'separator']);
 const STANDARD_FIELDS = [
@@ -8,7 +9,8 @@ const STANDARD_FIELDS = [
   ['company', 'Empresa'], ['city', 'Cidade'], ['state', 'Estado'],
   ['registeredAt', 'Data da inscricao'], ['status', 'Status da inscricao'],
   ['checkinAt', 'Data do check-in'], ['checkinStatus', 'Status do check-in'],
-  ['participantCode', 'Codigo do participante']
+  ['participantCode', 'Codigo do participante'],
+  ['cnpj', 'CNPJ']
 ].map(([key, label]) => ({ key, label, kind: 'standard', section: 'Dados do credenciamento' }));
 
 function buildAvailableFields(form) {
@@ -39,12 +41,24 @@ function serializeValue(value) {
   return String(value);
 }
 
+const DOCUMENT_FIELD_TYPES = new Set(['cpf', 'cnpj', 'cpf_cnpj', 'document', 'documento']);
+
+// CPF sai como 000.000.000-00 e CNPJ (numerico ou com letras) como XX.XXX.XXX/XXXX-00.
+function formatDocumentValue(value) {
+  if (value === undefined || value === null || value === '') return value;
+  if (Array.isArray(value)) return value.map(formatDocumentValue);
+  return typeof value === 'object' ? value : formatarDocumento(value);
+}
+
 function buildRow(registrant, selectedFields) {
   const entries = buildRegistrantEntries({ dataJson: registrant.dataJson, form: registrant.form });
-  const customValues = new Map(entries.map((entry) => [String(entry.key), entry.value]));
+  const customValues = new Map(entries.map((entry) => [
+    String(entry.key),
+    DOCUMENT_FIELD_TYPES.has(String(entry.type || '').toLowerCase()) ? formatDocumentValue(entry.value) : entry.value
+  ]));
   const latestCheckin = registrant.checkins?.[0] || null;
   const standard = {
-    name: registrant.name, cpf: registrant.cpf, email: registrant.email, phone: registrant.phone,
+    name: registrant.name, cpf: formatDocumentValue(registrant.cpf), cnpj: formatDocumentValue(registrant.cnpj), email: registrant.email, phone: registrant.phone,
     company: registrant.company, city: registrant.city, state: registrant.state,
     registeredAt: registrant.registeredAt, status: registrant.status,
     checkinAt: latestCheckin?.checkedInAt || null,

@@ -9,6 +9,7 @@
     "dev": "npm run prisma:prepare && nodemon server.js",
     "seed:license-config": "npx prisma db execute --file prisma/scripts/seed_license_config.sql --schema prisma/schema.prisma",
     "test:license": "node --test tests/license/*.test.js",
+    "test:documento": "node --test tests/documents/*.test.js",
     "backfill:registrants": "node prisma/scripts/backfill_registrants_snapshot.js"
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 const prisma = require('../../shared/database/prisma');
+const { normalizarDocumento } = require('../../shared/documents/documento');
 
 function buildWhere({ tenantId, eventId, filters }) {
   return {
@@ -6,9 +7,15 @@ function buildWhere({ tenantId, eventId, filters }) {
     eventId,
     deletedAt: null,
     ...(filters.search ? {
-      OR: ['name', 'cpf', 'phone', 'email', 'company'].map((field) => ({
-        [field]: { contains: filters.search, mode: 'insensitive' }
-      }))
+      OR: [
+        ...['name', 'cpf', 'phone', 'email', 'company'].map((field) => ({
+          [field]: { contains: filters.search, mode: 'insensitive' }
+        })),
+        // CPF/CNPJ digitado com pontuacao ou letras minusculas.
+        ...(normalizarDocumento(filters.search) ? ['cpf', 'cnpj'].map((field) => ({
+          [field]: { contains: normalizarDocumento(filters.search), mode: 'insensitive' }
+        })) : [])
+      ]
     } : {}),
     ...(filters.registrationStatus ? { status: filters.registrationStatus } : {}),
     ...(filters.registeredFrom || filters.registeredTo ? {

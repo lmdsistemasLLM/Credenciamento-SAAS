@@ -5,6 +5,7 @@ import { buildApiUrl } from './api'
 import { sanitizeAssetUrl } from './assetUrl'
 import { applyTotemTheme, loadTotemConfig } from './tenantLoader?v=20260728-bootstrap2'
 import { normalizeTotemSettings } from '../../shared/totem/normalizeTotemSettings'
+import { chaveDocumento } from '../../shared/documento/documento'
 import {
   getLocalHelperStatus,
   isLocalPrintInProgress,
@@ -111,7 +112,7 @@ function extractSearchValue(scannedValue) {
     const parsed = JSON.parse(rawValue)
 
     return (
-      onlyDigits(parsed?.document)
+      chaveDocumento(parsed?.document)
       || onlyDigits(parsed?.phone)
       || onlyDigits(parsed?.telephone)
       || String(
@@ -134,7 +135,7 @@ function extractSearchValue(scannedValue) {
 
     if (url) {
       return (
-        onlyDigits(url.searchParams.get('document'))
+        chaveDocumento(url.searchParams.get('document'))
         || onlyDigits(url.searchParams.get('phone'))
         || onlyDigits(url.searchParams.get('telephone'))
         || String(
@@ -150,7 +151,8 @@ function extractSearchValue(scannedValue) {
     // Ignora erros de URL e segue para o tratamento simples abaixo.
   }
 
-  return onlyDigits(rawValue) || rawValue
+  // chaveDocumento preserva o CNPJ alfanumerico; para o resto, so digitos.
+  return chaveDocumento(rawValue) || rawValue
 }
 
 function createFeedback({

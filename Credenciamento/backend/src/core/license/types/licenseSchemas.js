@@ -1,4 +1,17 @@
 const { z } = require('zod');
+const {
+  documentoValido,
+  normalizarDocumento
+} = require('../../../shared/documents/documento');
+
+// CPF, CNPJ numerico ou CNPJ alfanumerico, com ou sem pontuacao. Gravado sem
+// pontuacao e em maiusculas, como o License Control guarda.
+const licenseDocumentSchema = z.string()
+  .trim()
+  .refine(documentoValido, {
+    message: 'Informe um CPF ou CNPJ valido (o CNPJ pode ter letras).'
+  })
+  .transform(normalizarDocumento);
 
 const licenseActionBodySchema = z.object({
   payload: z.record(z.string(), z.any()).optional(),
@@ -8,7 +21,7 @@ const licenseActionBodySchema = z.object({
 const licenseConfigBodySchema = z.object({
   licenseApiUrl: z.string().url().optional(),
   licenseKey: z.string().min(1).optional(),
-  licenseCnpj: z.string().min(11).optional(),
+  licenseCnpj: licenseDocumentSchema.optional(),
   licenseProjectSlug: z.string().min(1).optional(),
   licenseCacheEncryptionKey: z.string().min(16).optional(),
   licenseOfflineMaxHours: z.coerce.number().int().min(1).max(720).optional(),
@@ -23,6 +36,7 @@ const licenseLogsQuerySchema = z.object({
 });
 
 module.exports = {
+  licenseDocumentSchema,
   licenseActionBodySchema,
   licenseConfigBodySchema,
   licenseLogsQuerySchema

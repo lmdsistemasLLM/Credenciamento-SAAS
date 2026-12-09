@@ -6,6 +6,7 @@ const fs = require('fs');
 const http = require('http');
 const https = require('https');
 const path = require('path');
+const { chaveDocumento, formatarDocumento } = require('./src/shared/documents/documento');
 const requestContextMiddleware = require('./src/shared/http/requestContextMiddleware');
 const notFoundHandler = require('./src/shared/http/notFoundHandler');
 const errorHandler = require('./src/shared/http/errorHandler');
@@ -161,18 +162,12 @@ function resolveLookupType(normalizedType, cleanValue) {
   return 'raw';
 }
 
+// CPF, CNPJ numerico ou CNPJ alfanumerico (letras sao preservadas).
 function formatDocument(value) {
-  const digits = cleanDigits(value);
-
-  if (digits.length === 11) {
-    return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
-  }
-
-  if (digits.length === 14) {
-    return digits.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
-  }
-
-  return digits;
+  const documento = chaveDocumento(value);
+  return documento.length === 11 || documento.length === 14
+    ? formatarDocumento(documento)
+    : documento;
 }
 
 function normalizePerfil(value) {
@@ -332,7 +327,7 @@ async function findPessoaByTelefone(telefone) {
 }
 
 async function findPessoaByDocumento(documento) {
-  const cleanDocumento = cleanDigits(documento);
+  const cleanDocumento = chaveDocumento(documento);
   const formattedDocumento = formatDocument(cleanDocumento);
   const params = [cleanDocumento];
 
@@ -419,7 +414,7 @@ app.post('/api/checkin', async (req, res) => {
   try {
     const { value, type } = req.body;
     const normalizedType = normalizeCheckinType(type);
-    const cleanValue = cleanDigits(value);
+    const cleanValue = chaveDocumento(value);
     const lookupType = resolveLookupType(normalizedType, cleanValue);
     console.log('Check-in recebido:', {
       endpoint: '/api/checkin',

@@ -36,7 +36,7 @@ const {
   resolveConfiguredLabelFields
 } = require('../totem/labelBuilder');
 const printerLanguages = require('../totem/languages');
-const { normalizeDigits } = require('../utils/registrantData');
+const { normalizeDocumentKey } = require('../utils/registrantData');
 const { sanitizeAssetReference } = require('../utils/tenantSettingsSanitizer');
 const { resolveAvailableLabelFields } = require('../totem/labelFieldCatalog');
 
@@ -2183,7 +2183,7 @@ class TotemService {
         );
       }
 
-      const lookupDigits = normalizeDigits(payload.lookup);
+      const lookupDigits = normalizeDocumentKey(payload.lookup);
       const scannerLookupValue = String(payload.lookup || '').trim();
 
       if (manualLookupRequest && !lookupDigits) {
@@ -2343,8 +2343,8 @@ class TotemService {
 
     if (registrant && normalizedPayload.document) {
       const identity = registrantRepository.extractIdentity(registrant);
-      const expectedDocument = normalizeDigits(identity.document);
-      const informedDocument = normalizeDigits(normalizedPayload.document);
+      const expectedDocument = normalizeDocumentKey(identity.document);
+      const informedDocument = normalizeDocumentKey(normalizedPayload.document);
 
       if (!expectedDocument || !informedDocument || expectedDocument !== informedDocument) {
         registrant = null;

@@ -2,8 +2,11 @@ const prisma = require('../../shared/database/prisma');
 const {
   buildRegistrantEntries,
   extractRegistrantIdentity,
-  normalizeDigits
+  normalizeDocumentKey
 } = require('../utils/registrantData');
+
+// Comparacoes de busca: somente digitos, exceto CNPJ alfanumerico (mantem letras).
+const normalizeDigits = normalizeDocumentKey;
 
 const PRIORITY_LOOKUP_KEYS = new Set([
   'cpf',

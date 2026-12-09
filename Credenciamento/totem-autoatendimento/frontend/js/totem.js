@@ -1715,7 +1715,10 @@ async function onQrCodeScanned(decodedText) {
   });
 }
 
+// Somente digitos, exceto CNPJ alfanumerico (mantem as letras, em maiusculas).
 function cleanDigits(value) {
+  const doc = Utils.cleanDoc(value);
+  if (/^[0-9A-Z]{12}[0-9]{2}$/.test(doc) && /[A-Z]/.test(doc)) return doc;
   return String(value || '').replace(/\D/g, '');
 }
 
@@ -1941,8 +1944,7 @@ function initManualInput() {
   input.setAttribute('enterkeyhint', 'go');
 
   input.addEventListener('input', (event) => {
-    const raw = event.target.value.replace(/\D/g, '');
-    event.target.value = Utils.maskDoc(raw);
+    event.target.value = Utils.maskDoc(event.target.value);
   });
 
   input.addEventListener('keydown', (event) => {
@@ -1957,9 +1959,9 @@ function initManualInput() {
 
 function doManualCheckin() {
   const input = document.getElementById('manual-cpf');
-  const doc = input.value.replace(/\D/g, '');
+  const doc = Utils.cleanDoc(input.value);
 
-  if (doc.length !== 11 && doc.length !== 14) {
+  if (!/^[0-9]{11}$/.test(doc) && !/^[0-9A-Z]{12}[0-9]{2}$/.test(doc)) {
     input.classList.add('error');
     setTimeout(() => input.classList.remove('error'), 2000);
     return;
