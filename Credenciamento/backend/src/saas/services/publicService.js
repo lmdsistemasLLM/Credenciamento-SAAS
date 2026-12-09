@@ -8,7 +8,8 @@ const { resolvePublicBaseUrl } = require('../../shared/http/urlResolver');
 const {
   buildRegistrantStorage,
   buildCheckinQrPayload,
-  normalizeDigits
+  normalizeDigits,
+  normalizeDocumentKey
 } = require('../utils/registrantData');
 
 const buildRegistrationBlockedError = (message, code) => {
@@ -20,7 +21,7 @@ const buildRegistrationBlockedError = (message, code) => {
 };
 
 function normalizeDocument(value) {
-  const digits = normalizeDigits(value);
+  const digits = normalizeDocumentKey(value);
 
   if (digits.length === 11 || digits.length === 14) {
     return digits;

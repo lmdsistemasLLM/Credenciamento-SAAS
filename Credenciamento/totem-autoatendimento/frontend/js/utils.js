@@ -8,23 +8,27 @@ const Utils = {
     return val ? val.replace(/\D/g, '') : '';
   },
 
-  // Máscara para CPF ou CNPJ
+  // CPF/CNPJ: mantem letras e numeros, em maiusculas (CNPJ alfanumerico).
+  cleanDoc(val) {
+    return val ? String(val).replace(/[^0-9A-Za-z]/g, '').toUpperCase() : '';
+  },
+
+  // Máscara para CPF ou CNPJ (ate 11 numeros = CPF; acima disso ou com letra = CNPJ)
   maskDoc(val) {
-    const v = this.clean(val);
-    if (v.length <= 11) {
+    const v = this.cleanDoc(val).slice(0, 14);
+    if (!/[A-Z]/.test(v) && v.length <= 11) {
       return v
-        .replace(/(\d{3})(\d)/, '$1.$2')
-        .replace(/(\d{3})(\d)/, '$1.$2')
-        .replace(/(\d{3})(\d{1,2})/, '$1-$2')
-        .replace(/(-\d{2})\d+?$/, '$1');
-    } else {
-      return v
-        .replace(/(\d{2})(\d)/, '$1.$2')
-        .replace(/(\d{3})(\d)/, '$1.$2')
-        .replace(/(\d{3})(\d)/, '$1/$2')
-        .replace(/(\d{4})(\d{1,2})/, '$1-$2')
-        .replace(/(-\d{2})\d+?$/, '$1');
+        .replace(/^(\d{3})(\d)/, '$1.$2')
+        .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+        .replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
     }
+    const parts = [v.slice(0, 2), v.slice(2, 5), v.slice(5, 8), v.slice(8, 12), v.slice(12, 14)];
+    let out = parts[0];
+    if (parts[1]) out += '.' + parts[1];
+    if (parts[2]) out += '.' + parts[2];
+    if (parts[3]) out += '/' + parts[3];
+    if (parts[4]) out += '-' + parts[4];
+    return out;
   },
 
   // Máscara para Telefone
@@ -68,38 +72,27 @@ const Utils = {
     return r === parseInt(v.charAt(10));
   },
 
-  // Validação completa de CNPJ
+  // Validação completa de CNPJ (numerico ou alfanumerico): cada caractere vale
+  // codigoASCII - 48; pesos de 2 a 9 da direita para a esquerda.
   isValidCNPJ(cnpj) {
-    const v = this.clean(cnpj);
-    if (v.length !== 14) return false;
+    const v = this.cleanDoc(cnpj);
+    if (!/^[0-9A-Z]{12}[0-9]{2}$/.test(v)) return false;
 
-    // Impede CNPJs com todos os dígitos iguais
-    if (/^(\d)\1+$/.test(v)) return false;
+    // Impede CNPJs com todos os caracteres iguais
+    if (/^(.)\1+$/.test(v)) return false;
 
-    // Validação do primeiro dígito (13º)
-    let size = v.length - 2;
-    let numbers = v.substring(0, size);
-    let digits = v.substring(size);
-    let sum = 0;
-    let pos = size - 7;
-    for (let i = size; i >= 1; i--) {
-      sum += numbers.charAt(size - i) * pos--;
-      if (pos < 2) pos = 9;
-    }
-    let result = sum % 11 < 2 ? 0 : 11 - (sum % 11);
-    if (result != digits.charAt(0)) return false;
+    const digit = (base) => {
+      let sum = 0;
+      let weight = 2;
+      for (let i = base.length - 1; i >= 0; i--) {
+        sum += (base.charCodeAt(i) - 48) * weight;
+        weight = weight === 9 ? 2 : weight + 1;
+      }
+      const rest = sum % 11;
+      return rest < 2 ? 0 : 11 - rest;
+    };
 
-    // Validação do segundo dígito (14º)
-    size = size + 1;
-    numbers = v.substring(0, size);
-    sum = 0;
-    pos = size - 7;
-    for (let i = size; i >= 1; i--) {
-      sum += numbers.charAt(size - i) * pos--;
-      if (pos < 2) pos = 9;
-    }
-    result = sum % 11 < 2 ? 0 : 11 - (sum % 11);
-    return result == digits.charAt(1);
+    return digit(v.slice(0, 12)) === Number(v[12]) && digit(v.slice(0, 13)) === Number(v[13]);
   },
 
   // Validação de E-mail

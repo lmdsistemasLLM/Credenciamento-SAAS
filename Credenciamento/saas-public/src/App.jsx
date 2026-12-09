@@ -5,6 +5,12 @@ import './App.css'
 import { buildApiUrl } from './api'
 import { sanitizeAssetUrl } from './assetUrl'
 import { resolveRequestedEventId } from './tenantLoader?v=20260728-bootstrap2'
+import {
+  chaveDocumento,
+  documentoValido,
+  mascararDocumentoDigitado,
+  tipoDocumento
+} from '../../shared/documento/documento'
 
 const DEFAULT_PROMOTIONAL_WIDTH = 260
 const DEFAULT_PROMOTIONAL_HEIGHT = 450
@@ -21,10 +27,36 @@ function isStructuralField(type) {
   return ['section', 'title', 'subtitle', 'separator'].includes(type)
 }
 
-const DEFAULT_NUMERIC_FORM_FIELD_TYPES = new Set(['phone', 'cpf', 'cnpj', 'cep', 'number'])
+const DEFAULT_NUMERIC_FORM_FIELD_TYPES = new Set(['phone', 'cpf', 'cep', 'number'])
+// Campos de documento usam a mascara CPF/CNPJ; o CNPJ aceita letras (alfanumerico).
+const DOCUMENT_FORM_FIELD_TYPES = new Set(['cpf', 'cnpj'])
+
+function getDocumentFieldType(item) {
+  const type = String(item?.type || '').trim().toLowerCase()
+  return DOCUMENT_FORM_FIELD_TYPES.has(type) ? type : null
+}
+
+function formatDocumentFieldInput(item, value) {
+  const raw = String(value ?? '')
+  if (getDocumentFieldType(item) === 'cpf') {
+    return mascararDocumentoDigitado(raw.replace(/\D/g, '').slice(0, 11))
+  }
+  return mascararDocumentoDigitado(raw)
+}
+
+function getDocumentFieldError(item, value) {
+  const fieldType = getDocumentFieldType(item)
+  const text = String(value ?? '').trim()
+  if (!fieldType || !text) return null
+  if (fieldType === 'cpf') {
+    return tipoDocumento(text) === 'cpf' && documentoValido(text) ? null : 'Informe um CPF valido.'
+  }
+  return tipoDocumento(text) === 'cnpj' && documentoValido(text) ? null : 'Informe um CNPJ valido.'
+}
 
 function isNumericFormField(item) {
   if (!item || isStructuralField(item.type)) return false
+  if (getDocumentFieldType(item)) return false
   if (typeof item.numericOnly === 'boolean') return item.numericOnly
   return DEFAULT_NUMERIC_FORM_FIELD_TYPES.has(String(item.type || '').trim().toLowerCase())
 }
@@ -642,6 +674,21 @@ function collectValidationErrors(items, formData) {
     }
 
     return accumulator
+  }, collectDocumentErrors(items, formData))
+}
+
+function collectDocumentErrors(items, formData) {
+  return items.reduce((accumulator, item) => {
+    if (!item || isStructuralField(item.type) || item.visible === false || item.hidden) {
+      return accumulator
+    }
+
+    const documentError = getDocumentFieldError(item, formData[item.name])
+    if (documentError) {
+      accumulator[item.name] = documentError
+    }
+
+    return accumulator
   }, {})
 }
 
@@ -662,7 +709,7 @@ function onlyDigits(value) {
 }
 
 function normalizeRegistrationDocument(value) {
-  const digits = onlyDigits(value)
+  const digits = chaveDocumento(value)
 
   if (digits.length === 11 || digits.length === 14) {
     return digits
@@ -1577,15 +1624,19 @@ function PublicField({ item, value, error, onChange }) {
       </span>
       <input
         className={`public-form__control ${error ? 'has-error' : ''}`}
-        type={isNumericFormField(item) ? 'text' : resolveInputType(item.type)}
-        inputMode={isNumericFormField(item) ? 'numeric' : undefined}
+        type={isNumericFormField(item) || getDocumentFieldType(item) ? 'text' : resolveInputType(item.type)}
+        maxLength={getDocumentFieldType(item) === 'cpf' ? 14 : getDocumentFieldType(item) ? 18 : undefined}
+        autoCapitalize={getDocumentFieldType(item) === 'cnpj' ? 'characters' : undefined}
+        inputMode={isNumericFormField(item) || getDocumentFieldType(item) === 'cpf' ? 'numeric' : undefined}
         pattern={isNumericFormField(item) ? '[0-9]*' : undefined}
         value={value || ''}
         placeholder={item.placeholder || ''}
         readOnly={item.readOnly}
         onChange={(event) => onChange(
           item,
-          isNumericFormField(item) ? sanitizeNumericInput(event.target.value) : event.target.value
+          getDocumentFieldType(item)
+            ? formatDocumentFieldInput(item, event.target.value)
+            : isNumericFormField(item) ? sanitizeNumericInput(event.target.value) : event.target.value
         )}
       />
       {item.helpText ? <small className="public-form__help">{item.helpText}</small> : null}
@@ -2277,9 +2328,11 @@ export default function App({ initialData }) {
   }
 
   function handleFieldChange(item, nextValue) {
-    const safeValue = isNumericFormField(item) && typeof nextValue === 'string'
-      ? sanitizeNumericInput(nextValue)
-      : nextValue
+    const safeValue = getDocumentFieldType(item) && typeof nextValue === 'string'
+      ? formatDocumentFieldInput(item, nextValue)
+      : isNumericFormField(item) && typeof nextValue === 'string'
+        ? sanitizeNumericInput(nextValue)
+        : nextValue
 
     setFormData((current) => ({
       ...current,

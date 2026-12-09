@@ -1,4 +1,5 @@
 const LicenseProvider = require('../interfaces/licenseProvider');
+const { normalizarDocumento } = require('../../../shared/documents/documento');
 const {
   LICENSE_REMOTE_TIMEOUT_MS
 } = require('../types/licenseConstants');
@@ -46,7 +47,8 @@ class HttpLicenseProvider extends LicenseProvider {
 
     return {
       licenseKey: config.licenseKey,
-      cnpj: config.licenseCnpj,
+      // O campo continua se chamando `cnpj`, mas pode levar CPF ou CNPJ alfanumerico.
+      cnpj: normalizarDocumento(config.licenseCnpj),
       projectSlug: config.licenseProjectSlug,
       environment: config.environment,
       ...(currentToken ? { token: currentToken } : {}),

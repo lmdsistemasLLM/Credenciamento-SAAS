@@ -8,7 +8,7 @@ export default function ReportFilters({ value, onChange, onApply, loading }) {
     <details className="reports-card reports-filters" open>
       <summary><span>Filtros do relatorio</span><small>Os filtros sao processados no servidor.</small></summary>
       <div className="reports-filter-grid">
-        <Input label="Buscar participante" value={safeValue.search ?? ''} onChange={(event) => update('search', event.target.value)} placeholder="Nome, CPF, telefone, e-mail ou empresa" />
+        <Input label="Buscar participante" value={safeValue.search ?? ''} onChange={(event) => update('search', event.target.value)} placeholder="Nome, CPF/CNPJ, telefone, e-mail ou empresa" />
         <label className="reports-field-label"><span>Status da inscricao</span><Select value={safeValue.registrationStatus ?? ''} onChange={(next) => update('registrationStatus', next)} options={[{ value: 'pending', label: 'Pendente' }, { value: 'approved', label: 'Aprovada' }, { value: 'cancelled', label: 'Cancelada' }]} placeholder="Todos" /></label>
         <label className="reports-field-label"><span>Status do check-in</span><Select value={safeValue.checkinStatus ?? 'all'} onChange={(next) => update('checkinStatus', next)} options={[{ value: 'all', label: 'Todos' }, { value: 'checked_in', label: 'Com check-in' }, { value: 'not_checked_in', label: 'Sem check-in' }]} placeholder="" /></label>
         <Input type="datetime-local" label="Inscritos a partir de" value={safeValue.registeredFrom ?? ''} onChange={(event) => update('registeredFrom', event.target.value)} />

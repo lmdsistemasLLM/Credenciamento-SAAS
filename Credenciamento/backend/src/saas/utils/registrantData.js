@@ -1,3 +1,5 @@
+const { chaveDocumento } = require('../../shared/documents/documento');
+
 const DOCUMENT_ALIASES = ['cpf', 'cnpj', 'documento', 'document', 'cpf_cnpj', 'cpf cnpj'];
 const CPF_ALIASES = ['cpf'];
 const CNPJ_ALIASES = ['cnpj'];
@@ -24,6 +26,12 @@ function normalizeString(value) {
 
 function normalizeDigits(value) {
   return String(value || '').replace(/\D/g, '');
+}
+
+// CPF/CNPJ de participante: mantem as letras do CNPJ alfanumerico e, para o
+// resto, so os digitos (mesmo formato gravado antes do CNPJ com letras).
+function normalizeDocumentKey(value) {
+  return chaveDocumento(value);
 }
 
 function normalizeEmail(value) {
@@ -139,12 +147,16 @@ function normalizeFieldValue(type, value, fieldKey = '', numericOnly = false) {
     return null;
   }
 
+  if (['cpf', 'cnpj', 'document', 'documento', 'cpf_cnpj'].includes(normalizedType)
+    || DOCUMENT_ALIASES.includes(normalizedKey)) {
+    return normalizeDocumentKey(stringValue) || null;
+  }
+
   if (numericOnly === true) {
     return normalizeDigits(stringValue) || null;
   }
 
-  if (['cpf', 'cnpj', 'document', 'documento', 'cpf_cnpj', 'phone', 'telefone', 'celular', 'whatsapp', 'cep'].includes(normalizedType)
-    || DOCUMENT_ALIASES.includes(normalizedKey)
+  if (['phone', 'telefone', 'celular', 'whatsapp', 'cep'].includes(normalizedType)
     || PHONE_ALIASES.includes(normalizedKey)
     || normalizedKey === 'cep') {
     return normalizeDigits(stringValue) || null;
@@ -220,7 +232,7 @@ function detectDocumentType(documentValue = '', entryType = '') {
     return normalizedType;
   }
 
-  const digits = normalizeDigits(documentValue);
+  const digits = normalizeDocumentKey(documentValue);
 
   if (digits.length === 11) return 'cpf';
   if (digits.length === 14) return 'cnpj';
@@ -262,13 +274,13 @@ function extractRegistrantIdentity({ dataJson, form, normalizedJson = null }) {
   const state = getEntryValue(stateEntry) || String(safeNormalized.state || '').trim();
   const role = getEntryValue(roleEntry) || String(safeNormalized.role || '').trim();
   const cpf = normalizeDigits(getEntryValue(cpfEntry) || String(safeNormalized.cpf || '').trim());
-  const cnpj = normalizeDigits(getEntryValue(cnpjEntry) || String(safeNormalized.cnpj || '').trim());
+  const cnpj = normalizeDocumentKey(getEntryValue(cnpjEntry) || String(safeNormalized.cnpj || '').trim());
 
   return {
     entries,
     participantName,
     document,
-    documentDigits: normalizeDigits(document),
+    documentDigits: normalizeDocumentKey(document),
     documentType: detectDocumentType(document, documentEntry?.type || ''),
     cpf,
     cnpj,
@@ -425,6 +437,7 @@ module.exports = {
   STATE_ALIASES,
   normalizeString,
   normalizeDigits,
+  normalizeDocumentKey,
   normalizeEmail,
   normalizeFormItems,
   extractRawRegistrantData,

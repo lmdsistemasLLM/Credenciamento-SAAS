@@ -12,7 +12,7 @@ export const FORM_TOOLBOX_GROUPS = [
     title: 'Documentos',
     items: [
       { type: 'cpf', label: 'CPF', kind: 'field', size: 'half', mask: '000.000.000-00', icon: 'CPF', description: 'Documento individual com mascara pronta.', keywords: ['cpf', 'documento', 'pessoa fisica'] },
-      { type: 'cnpj', label: 'CNPJ', kind: 'field', size: 'half', mask: '00.000.000/0000-00', icon: 'CNPJ', description: 'Cadastro de empresa ou patrocinador.', keywords: ['cnpj', 'empresa', 'documento'] },
+      { type: 'cnpj', label: 'CNPJ', kind: 'field', size: 'half', mask: 'XX.XXX.XXX/XXXX-00', icon: 'CNPJ', description: 'Cadastro de empresa ou patrocinador. Aceita o CNPJ com letras.', keywords: ['cnpj', 'empresa', 'documento'] },
       { type: 'rg', label: 'RG', kind: 'field', size: 'half', icon: 'RG', description: 'Documento complementar de identificacao.', keywords: ['rg', 'identidade', 'documento'] }
     ]
   },
@@ -91,13 +91,13 @@ export function fieldSupportsOptions(type) {
   return ['checkbox', 'radio', 'select', 'multiselect'].includes(type)
 }
 
-const DEFAULT_NUMERIC_FORM_FIELD_TYPES = new Set(['phone', 'cpf', 'cnpj', 'cep', 'number'])
+// CNPJ fica fora: desde julho/2026 ele pode ter letras (CNPJ alfanumerico).
+const DEFAULT_NUMERIC_FORM_FIELD_TYPES = new Set(['phone', 'cpf', 'cep', 'number'])
 const CONFIGURABLE_NUMERIC_FORM_FIELD_TYPES = new Set([
   'text',
   'last_name',
   'phone',
   'cpf',
-  'cnpj',
   'rg',
   'cep',
   'short_text',
@@ -110,6 +110,7 @@ export function supportsNumericOnly(type) {
 
 export function isNumericFormField(item) {
   if (!item || isStructuralField(item.type)) return false
+  if (String(item.type || '').trim().toLowerCase() === 'cnpj') return false
   if (typeof item.numericOnly === 'boolean') return item.numericOnly
   return DEFAULT_NUMERIC_FORM_FIELD_TYPES.has(String(item.type || '').trim().toLowerCase())
 }
